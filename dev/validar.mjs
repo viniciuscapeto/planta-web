@@ -30,7 +30,7 @@ const avalia = async expr => (await cdp("Runtime.evaluate", { expression: expr, 
 await cdp("Page.enable");
 const url = pathToFileURL(join(raiz, "dev", "validar.html")).href + "?m=" + mods.join(",");
 await cdp("Page.navigate", { url });
-const limite = Date.now() + 15 * 60 * 1000;
+const limite = Date.now() + 30 * 60 * 1000;
 let rel = null;
 while (!rel && Date.now() < limite) { await dorme(1000); rel = await avalia("window.__relatorio && JSON.stringify(window.__relatorio)"); }
 ws.close(); ch.kill();

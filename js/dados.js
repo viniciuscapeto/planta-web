@@ -433,7 +433,7 @@ PW.DICIONARIO = [
 
 /* ================= PLANO ================= */
 PW.FASES = [
-  { n: 0, nome: "Reorientação", objetivo: "Entender o mapa da web moderna e deixar o ambiente pronto.", mods: ["comece"],
+  { n: 0, nome: "Reorientação", objetivo: "Entender o mapa da web moderna e deixar o ambiente pronto. Se você nunca programou, aprender lógica de programação.", mods: ["comece", "logica"],
     projeto: "Ambiente pronto: Node, pnpm, Git e VS Code instalados; um repositório seu no GitHub." },
   { n: 1, nome: "Fundamentos do navegador", objetivo: "HTML, CSS e JavaScript modernos, sem framework, para entender o que os frameworks fazem por você.", mods: ["html", "css", "js"],
     projeto: "Página pessoal responsiva (HTML + CSS + JS puros) publicada no GitHub Pages, com tema claro/escuro e um formulário acessível." },
@@ -445,13 +445,13 @@ PW.FASES = [
     projeto: "Refazer o painel com Tailwind e shadcn/ui: tema escuro, navegação por teclado e layout responsivo." },
   { n: 5, nome: "Full stack com Next.js", objetivo: "Next.js, Server Components, Server Actions, APIs, Postgres, ORM e autenticação.", mods: ["next", "backend"],
     projeto: "App Next.js com Postgres: CRUD de um assunto que você conhece (ex.: inventário de bancos de dados que você administra), com login." },
-  { n: 6, nome: "Qualidade e produção", objetivo: "Testes, CI, deploy, performance, observabilidade e IA no fluxo de trabalho.", mods: ["testes", "producao"],
+  { n: 6, nome: "Qualidade e produção", objetivo: "Testes, CI, deploy, performance, observabilidade e IA no fluxo de trabalho.", mods: ["testes", "producao", "legado"],
     projeto: "Colocar o app da fase 5 em produção: testes no CI, deploy na Vercel, Sentry e Web Vitals verdes." },
   { n: 7, nome: "Projeto final", objetivo: "Construir do zero um app full stack completo, passo a passo, no seu PC.", mods: ["projeto"],
     projeto: "Diário de Estudos full stack publicado, no seu portfólio, com README caprichado." },
 ];
 PW.PERFIS = [
-  { id: "exdev", nome: "Já fui dev (tecnologias antigas)", desc: "Sabe lógica e web 'clássica'. Revisa rápido os fundamentos e foca no que mudou.", rapido: ["html", "comece"], fator: 0.85 },
-  { id: "zero", nome: "Começando do zero", desc: "Segue tudo na ordem, sem pular. Mais tempo de prática por aula.", rapido: [], fator: 1.25 },
-  { id: "dados", nome: "Venho de banco/backend", desc: "SQL e servidor são terreno conhecido; mais tempo em JS, React e interface.", rapido: ["html"], fator: 1 },
+  { id: "exdev", nome: "Já fui dev (tecnologias antigas)", desc: "Sabe lógica e web 'clássica'. Revisa rápido os fundamentos e foca no que mudou.", rapido: ["html", "comece", "logica"], fator: 0.85 },
+  { id: "zero", nome: "Começando do zero", desc: "Nunca programou? Começa pela lógica de programação e segue tudo na ordem, sem pular. Mais tempo de prática por aula.", rapido: [], fator: 1.25 },
+  { id: "dados", nome: "Venho de banco/backend", desc: "SQL e servidor são terreno conhecido; mais tempo em JS, React e interface.", rapido: ["html", "logica"], fator: 1 },
 ];

@@ -182,10 +182,12 @@ function Editor(valor, lang, aoMudar, aoRodar) {
   const gut = el("div", { class: "ed-gut", "aria-hidden": "true" });
   const ta = el("textarea", { class: "ed-ta", spellcheck: "false", autocapitalize: "off", autocomplete: "off", "aria-label": "Editor de código" });
   const box = el("div", { class: "ed" }, gut, el("div", { class: "ed-area" }, pre, ta));
+  let marcas = new Map(); /* linha → mensagem (erros de tipo) */
   const pinta = () => {
     pre.innerHTML = hl(ta.value, lang) + "\n";
     const n = ta.value.split("\n").length;
     if (gut.childElementCount !== n) gut.innerHTML = Array.from({ length: n }, (_, k) => `<span>${k + 1}</span>`).join("");
+    if (marcas.size || gut.querySelector(".err")) [...gut.children].forEach((s, k) => { const m = marcas.get(k + 1); s.classList.toggle("err", !!m); s.title = m || ""; });
   };
   ta.value = valor;
   ta.addEventListener("input", () => { pinta(); aoMudar && aoMudar(ta.value); });
@@ -211,7 +213,18 @@ function Editor(valor, lang, aoMudar, aoRodar) {
     }
   });
   pinta();
-  return { box, get valor() { return ta.value; }, set valor(v) { ta.value = v; pinta(); }, foco: () => ta.focus() };
+  return {
+    box, get valor() { return ta.value; }, set valor(v) { ta.value = v; pinta(); }, foco: () => ta.focus(),
+    marcar(m) { marcas = m || new Map(); pinta(); },
+    ir(lin, col) {
+      const ls = ta.value.split("\n");
+      let i = 0;
+      for (let k = 0; k < Math.min(lin - 1, ls.length); k++) i += ls[k].length + 1;
+      i += Math.max(0, col - 1);
+      ta.focus(); ta.setSelectionRange(i, i);
+      ta.scrollTop = Math.max(0, (lin - 3) * 20.9);
+    },
+  };
 }
 PW.Editor = Editor;
 
@@ -234,6 +247,209 @@ function carregarBabel() {
   });
 }
 PW.carregarBabel = carregarBabel;
+
+/* ---------- checagem de tipos: o compilador TypeScript de verdade, na página (não no iframe) ----------
+   Só é baixado quando um bloco/lab "ts" roda. Programa em memória com strict, ES2022 + DOM.
+   Os arquivos lib*.d.ts vêm do mesmo pacote no jsdelivr, seguindo os /// <reference lib="…">. */
+const TSV = "5.9.3";
+CDN.ts = `https://cdn.jsdelivr.net/npm/typescript@${TSV}/lib/typescript.min.js`;
+CDN.tsLib = `https://cdn.jsdelivr.net/npm/typescript@${TSV}/lib/`;
+const TS_LIBS = ["lib.es2022.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"];
+let tsP = null;
+function carregarTS() {
+  return tsP ??= (async () => {
+    const ts = window.ts && window.ts.createProgram ? window.ts : await new Promise((ok, erro) => {
+      const s = el("script", { src: CDN.ts });
+      s.onload = () => window.ts && window.ts.createProgram ? ok(window.ts) : erro(new Error("O compilador TypeScript baixou, mas não iniciou."));
+      s.onerror = () => { s.remove(); erro(new Error("Não consegui baixar o compilador TypeScript para checar os tipos. Verifique a internet e tente de novo.")); };
+      document.head.append(s);
+    });
+    const libs = new Map();
+    const baixar = async nome => {
+      if (libs.has(nome)) return;
+      libs.set(nome, null);
+      const r = await fetch(CDN.tsLib + nome);
+      if (!r.ok) throw new Error(`Não consegui baixar ${nome} (HTTP ${r.status}).`);
+      const txt = await r.text();
+      libs.set(nome, ts.createSourceFile("/lib/" + nome, txt, ts.ScriptTarget.ES2022));
+      await Promise.all([...txt.matchAll(/\/\/\/\s*<reference\s+lib\s*=\s*"([^"]+)"/g)].map(m => baixar(`lib.${m[1].toLowerCase()}.d.ts`)));
+    };
+    await Promise.all(TS_LIBS.map(baixar));
+    PW.tsPronto = true;
+    return criarChecador(ts, libs);
+  })().catch(e => { tsP = null; throw e; });
+}
+PW.carregarTS = carregarTS;
+
+function criarChecador(ts, libs) {
+  const opcoes = {
+    strict: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,
+    /* cada arquivo é um módulo: evita colisão com globais do DOM (name, status, length…) */
+    moduleDetection: ts.ModuleDetectionKind.Force,
+    lib: TS_LIBS, types: [], noEmit: true, skipLibCheck: true, libReplacement: false,
+  };
+  let antigo;
+  /* arquivos: { "/main.ts": código, "/globais.d.ts": declarações extras } */
+  return function checar(arquivos) {
+    const fontes = new Map(Object.entries(arquivos).map(([n, txt]) => [n, ts.createSourceFile(n, txt, ts.ScriptTarget.ES2022, true)]));
+    const pega = n => fontes.get(n) || (n.startsWith("/lib/") ? libs.get(n.slice(5)) : undefined);
+    const host = {
+      getSourceFile: n => pega(n),
+      getDefaultLibFileName: () => "/lib/lib.d.ts",
+      getDefaultLibLocation: () => "/lib",
+      writeFile: () => {}, getCurrentDirectory: () => "/", getDirectories: () => [],
+      getCanonicalFileName: f => f, useCaseSensitiveFileNames: () => true, getNewLine: () => "\n",
+      fileExists: n => !!pega(n), readFile: n => pega(n)?.text,
+      directoryExists: d => d === "/" || d === "/lib",
+    };
+    const prog = ts.createProgram({ rootNames: [...fontes.keys()], options: opcoes, host, oldProgram: antigo });
+    antigo = prog;
+    const sf = prog.getSourceFile("/main.ts");
+    const diags = [...prog.getSyntacticDiagnostics(sf), ...prog.getSemanticDiagnostics(sf)];
+    return { ts, prog, sf, diags };
+  };
+}
+
+/* tradução das mensagens mais comuns; o que não estiver aqui fica como o TS escreveu */
+const TS_PT = [
+  [/^Parameter '(.+)' implicitly has an '(.+)' type\.?$/, "O parâmetro '$1' está sem tipo (vira '$2' implícito). Anote, ex.: ($1: number)."],
+  [/^Binding element '(.+)' implicitly has an '(.+)' type\.?$/, "'$1' está sem tipo (vira '$2' implícito). Anote o tipo do objeto desestruturado."],
+  [/^(?:Variable|Member) '(.+)' implicitly has (?:an )?'(.+)' type\.?$/, "'$1' fica com tipo '$2' implícito. Anote o tipo."],
+  [/^Rest parameter '(.+)' implicitly has an 'any\[\]' type\.?$/, "O parâmetro '...$1' está sem tipo. Anote, ex.: ...$1: number[]."],
+  [/^'(.+)', which lacks return-type annotation, implicitly has an '(.+)' return type\.?$/, "'$1' não tem tipo de retorno anotado e ele vira '$2'. Anote o retorno."],
+  [/^Element implicitly has an 'any' type because expression of type '(.+)' can't be used to index type '(.+)'\.?$/, "Indexar '$2' com um valor do tipo '$1' dá 'any' implícito. Use um tipo de chave adequado (ex.: Record ou keyof)."],
+  [/^Argument of type '(.+)' is not assignable to parameter of type '(.+)'\.?$/, "Argumento do tipo '$1' não serve para o parâmetro do tipo '$2'."],
+  [/^Type '(.+)' is not assignable to type '(.+)'\.?$/, "O tipo '$1' não pode ser atribuído ao tipo '$2'."],
+  [/^Property '(.+)' does not exist on type '(.+)'\. Did you mean '(.+)'\?$/, "A propriedade '$1' não existe no tipo '$2'. Você quis dizer '$3'?"],
+  [/^Property '(.+)' does not exist on type '(.+)'\.?$/, "A propriedade '$1' não existe no tipo '$2'."],
+  [/^Property '(.+)' is missing in type '(.+)' but required in type '(.+)'\.?$/, "Falta a propriedade '$1': ela é obrigatória em '$3'."],
+  [/^Object literal may only specify known properties, and '(.+)' does not exist in type '(.+)'\.?$/, "'$1' não existe no tipo '$2' (objeto literal com propriedade a mais)."],
+  [/^'(.+)' is possibly 'null' or 'undefined'\.?$/, "'$1' pode ser null ou undefined: trate esse caso antes (if, ?. ou ??)."],
+  [/^'(.+)' is possibly '(null|undefined)'\.?$/, "'$1' pode ser $2: trate esse caso antes (if, ?. ou ??)."],
+  [/^Object is possibly '(null|undefined)'\.?$/, "O valor pode ser $1: trate esse caso antes (if, ?. ou ??)."],
+  [/^Cannot find name '(.+)'\. Did you mean '(.+)'\?$/, "Não existe nada chamado '$1'. Você quis dizer '$2'?"],
+  [/^Cannot find name '(.+)'\.?$/, "Não existe nada chamado '$1'."],
+  [/^Expected (\d+(?:-\d+)?) arguments?, but got (\d+)\.?$/, "Esperava $1 argumento(s), mas recebeu $2."],
+  [/^A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value\.?$/, "A função declara um tipo de retorno, mas não retorna nada."],
+  [/^Function lacks ending return statement and return type does not include 'undefined'\.?$/, "A função pode terminar sem return, e o tipo de retorno não inclui undefined."],
+  [/^Not all code paths return a value\.?$/, "Nem todos os caminhos da função retornam um valor."],
+  [/^Cannot redeclare block-scoped variable '(.+)'\.?$/, "'$1' já foi declarada antes."],
+  [/^Duplicate identifier '(.+)'\.?$/, "Nome repetido: '$1'."],
+  [/^Cannot assign to '(.+)' because it is a read-only property\.?$/, "'$1' é somente leitura (readonly)."],
+  [/^Cannot assign to '(.+)' because it is a constant\.?$/, "'$1' é const: não pode receber outro valor."],
+  [/^This comparison appears to be unintentional because the types '(.+)' and '(.+)' have no overlap\.?$/, "Esta comparação nunca é verdadeira: os tipos '$1' e '$2' não têm valor em comum."],
+  [/^'(.+)' is of type 'unknown'\.?$/, "'$1' é do tipo unknown: verifique o tipo (typeof, in, instanceof…) antes de usar."],
+  [/^Type '(.+)' does not satisfy the expected type '(.+)'\.?$/, "O tipo '$1' não satisfaz o tipo esperado '$2' (satisfies)."],
+  [/^No overload matches this call\.?$/, "Nenhuma versão (overload) desta função aceita esses argumentos."],
+  [/^'(.+)' expected\.?$/, "Esperava '$1' aqui (erro de sintaxe)."],
+];
+function traduzirTS(txt) {
+  for (const [re, pt] of TS_PT) if (re.test(txt)) return txt.replace(re, pt);
+  return txt;
+}
+/* diagnósticos → [{lin, col, cod, msg}] (só os que caem entre ini e fim do arquivo principal) */
+function listarDiags(r, ini = 0, fim = Infinity, base = 0) {
+  const { ts, sf } = r;
+  return r.diags.filter(d => d.category === ts.DiagnosticCategory.Error && (d.file ? d.file === sf && d.start >= ini && d.start < fim : ini === 0))
+    .map(d => {
+      const linhas = ts.flattenDiagnosticMessageText(d.messageText, "\n").split("\n").map(s => s.trim()).filter(Boolean);
+      const pos = d.file ? sf.getLineAndCharacterOfPosition(d.start) : { line: -1, character: -1 };
+      let msg = traduzirTS(linhas[0]);
+      if (linhas.length > 1) msg += " " + traduzirTS(linhas[linhas.length - 1]);
+      return { lin: pos.line + 1 - base, col: pos.character + 1, cod: d.code, msg };
+    });
+}
+const fmtDiag = e => (e.lin > 0 ? `linha ${e.lin}, col ${e.col}: ` : "") + e.msg + ` (TS${e.cod})`;
+PW.fmtDiag = fmtDiag;
+
+/* checagem simples do código do aluno (usada no Rodar) */
+async function checarTipos(codigo, dts) {
+  const checar = await carregarTS();
+  const arqs = { "/main.ts": codigo };
+  if (dts) arqs["/globais.d.ts"] = dts;
+  return listarDiags(checar(arqs));
+}
+PW.checarTipos = checarTipos;
+
+/* itens automáticos + "tipos" do lab, na ordem em que aparecem na lista */
+const ITEM_STRICT = "Sem erros de tipo (strict)";
+PW.itensLab = lab => [
+  ...(lab.tipo === "ts" ? [{ d: ITEM_STRICT, auto: true }, ...(lab.tipos || [])] : []),
+  ...lab.testes,
+];
+
+/* procura um "any" escrito à mão (na declaração chamada `nome`, ou no arquivo todo se nome === true) */
+function acharAny(ts, sf, nome) {
+  let alvos = [sf];
+  if (nome !== true) {
+    alvos = [];
+    const nomes = [].concat(nome);
+    for (const st of sf.statements) {
+      if (ts.isVariableStatement(st)) { for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name) && nomes.includes(d.name.text)) alvos.push(st); }
+      else if (st.name && ts.isIdentifier(st.name) && nomes.includes(st.name.text)) alvos.push(st);
+    }
+    if (!alvos.length) return { faltou: true };
+  }
+  const achados = [];
+  const visita = n => { if (n.kind === ts.SyntaxKind.AnyKeyword) achados.push(sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1); ts.forEachChild(n, visita); };
+  alvos.forEach(visita);
+  return { linhas: achados };
+}
+
+/* resultado dos itens de tipo de um lab: [{ok, msg, lista}] alinhado com PW.itensLab(lab) */
+async function verificarTiposLab(codigo, lab) {
+  const tipos = lab.tipos || [];
+  let checar;
+  try { checar = await carregarTS(); }
+  catch (e) { return [{ ok: false, msg: e.message }, ...tipos.map(() => ({ ok: false, msg: e.message }))]; }
+  const extra = lab.dts ? { "/globais.d.ts": lab.dts } : {};
+  const r0 = checar({ "/main.ts": codigo, ...extra });
+  const erros = listarDiags(r0);
+  const res = [erros.length
+    ? { ok: false, msg: `${erros.length} erro(s) de tipo: ` + erros.slice(0, 3).map(fmtDiag).join(" · "), lista: erros.slice(0, 8).map(fmtDiag).concat(erros.length > 8 ? [`… e mais ${erros.length - 8}`] : []) }
+    : { ok: true }];
+  for (const it of tipos) {
+    try {
+      if (it.semAny != null) {
+        const a = acharAny(r0.ts, r0.sf, it.semAny);
+        if (a.faltou) res.push({ ok: false, msg: it.msg || `Não encontrei a declaração ${[].concat(it.semAny).join(", ")} no seu código.` });
+        else res.push(a.linhas.length ? { ok: false, msg: it.msg || `Ainda tem ‹any› escrito à mão (linha ${[...new Set(a.linhas)].join(", ")}). Troque por um tipo de verdade (ou ‹unknown›).` } : { ok: true });
+        continue;
+      }
+      const pre = codigo + "\n;{\n", fim = "\n}\n";
+      const r = checar({ "/main.ts": pre + it.codigo + fim, ...extra });
+      const base = pre.split("\n").length - 1;
+      const noTrecho = listarDiags(r, pre.length, pre.length + it.codigo.length + 1, base);
+      const cods = it.erroTS == null ? null : [].concat(it.erroTS);
+      const trecho = it.codigo.trim().split("\n")[0].slice(0, 80);
+      if ((it.espera || "ok") === "erro") {
+        const bate = noTrecho.filter(e => !cods || cods.includes(e.cod));
+        res.push(bate.length ? { ok: true } : { ok: false, msg: it.msg || `O TypeScript deveria recusar ‹${trecho}›, mas aceitou${noTrecho.length ? " (com outro erro: " + noTrecho[0].msg + ")" : ""}. Faltam tipos mais precisos no seu código?` });
+      } else {
+        res.push(noTrecho.length ? { ok: false, msg: it.msg ? it.msg + " (" + noTrecho[0].msg + ")" : `O TypeScript deveria aceitar ‹${trecho}›, mas acusou: ` + noTrecho.slice(0, 2).map(e => `${e.msg} (TS${e.cod})`).join(" · ") } : { ok: true });
+      }
+    } catch (e) { res.push({ ok: false, msg: "Erro ao checar os tipos: " + (e && e.message || e) }); }
+  }
+  return res;
+}
+PW.verificarTiposLab = verificarTiposLab;
+
+/* estilos da checagem de tipos (injetados uma vez) */
+function cssTipos() {
+  if (document.getElementById("pw-ts-css")) return;
+  document.head.append(el("style", { id: "pw-ts-css" }, `
+.ts-diag{font:12.5px/1.5 var(--f-mono,ui-monospace,monospace);padding:6px 10px;border-top:1px solid #dde2e8;background:#fff8ea;color:#5d4a1a;max-height:160px;overflow:auto}
+.ts-diag.ok{background:#eef8f2;color:var(--green,#1a8a55)}
+.ts-diag.carga{background:#f6f8fa;color:var(--mute,#5d6977)}
+.ts-diag .ts-hd{font-weight:600;color:var(--gold,#a86b00)}
+.ts-diag .ts-e{display:block;width:100%;text-align:left;background:none;border:0;padding:1px 0;font:inherit;color:var(--red,#b8322a);cursor:pointer;text-decoration:underline wavy rgba(184,50,42,.45);text-underline-offset:3px}
+.ts-diag .ts-e:hover{background:rgba(184,50,42,.06)}
+.ts-diag .ts-pos{color:var(--mute,#5d6977);margin-right:6px;text-decoration:none;display:inline-block}
+.ed-gut span.err{color:#fff;background:var(--red,#b8322a);border-radius:3px}
+.testes .auto-tag{color:var(--mute,#5d6977);font-size:12px}
+.testes .det-l{grid-column:2;font:12.5px/1.5 var(--f-mono,ui-monospace,monospace);color:var(--red,#b8322a)}
+`));
+}
 
 function erroBabel(e, arquivo) {
   const msg = String(e.message || e).replace(/^.*?: /, "").split("\n")[0];
@@ -403,7 +619,7 @@ const TIPONOME = { web: "HTML · CSS · JS", js: "JavaScript", ts: "TypeScript",
 PW.TIPONOME = TIPONOME;
 
 /* Componente genérico: usado pelo laboratório (com testes) e pelos blocos "live" */
-function Bancada({ tipo, arquivos, setup, chave, mini, rotulo, aoRodar }) {
+function Bancada({ tipo, arquivos, setup, dts, chave, mini, rotulo, aoRodar }) {
   const defs = ARQS[tipo].filter(([k]) => arquivos[k] != null);
   const salvo = chave && P.d.codigo[chave];
   const atual = {};
@@ -411,15 +627,42 @@ function Bancada({ tipo, arquivos, setup, chave, mini, rotulo, aoRodar }) {
   let aba = defs[0][0];
   const guardar = () => { if (!chave) return; P.d.codigo[chave] = { ...atual }; P.salvar(); };
 
+  /* TypeScript: erros de tipo aparecem abaixo do editor (não impedem de rodar) */
+  const comTipos = tipo === "ts";
+  const tsDiag = comTipos ? el("div", { class: "ts-diag", hidden: true, role: "status" }) : null;
+  let gTipos = 0, timerTipos = 0;
+  if (comTipos) cssTipos();
+  async function mostrarTipos() {
+    const g = ++gTipos;
+    if (!PW.tsPronto) { tsDiag.hidden = false; tsDiag.className = "ts-diag carga"; tsDiag.textContent = "Baixando o compilador TypeScript para checar os tipos…"; }
+    let erros;
+    try { erros = await checarTipos(atual.ts ?? "", dts); }
+    catch (e) { if (g === gTipos) { tsDiag.hidden = false; tsDiag.className = "ts-diag carga"; tsDiag.textContent = e.message; } return; }
+    if (g !== gTipos) return;
+    tsDiag.hidden = false;
+    const marcas = new Map();
+    for (const e of erros) if (e.lin > 0 && !marcas.has(e.lin)) marcas.set(e.lin, e.msg);
+    edRef.e.marcar(marcas);
+    if (!erros.length) { tsDiag.className = "ts-diag ok"; tsDiag.textContent = "✔ Sem erros de tipo (strict)"; return; }
+    tsDiag.className = "ts-diag";
+    tsDiag.replaceChildren(
+      el("div", { class: "ts-hd" }, `⚠ ${erros.length} erro(s) de tipo (strict). O código roda mesmo assim; no VS Code isto apareceria sublinhado em vermelho.`),
+      ...erros.slice(0, 12).map(e => el("button", { class: "ts-e", type: "button", title: "Ir para a linha", onclick: () => edRef.e.ir(e.lin, e.col) },
+        el("span", { class: "ts-pos" }, e.lin > 0 ? `${e.lin}:${e.col}` : "—"), `${e.msg} (TS${e.cod})`)),
+      erros.length > 12 ? el("div", {}, `… e mais ${erros.length - 12}`) : null
+    );
+  }
+  const mudou = v => { atual[aba] = v; guardar(); if (auto) agendar(); if (comTipos && PW.tsPronto) { clearTimeout(timerTipos); timerTipos = setTimeout(mostrarTipos, 700); } };
+
   const rodar = () => executar();
-  const ed = Editor(atual[aba], defs[0][2], v => { atual[aba] = v; guardar(); if (auto) agendar(); }, rodar);
+  const ed = Editor(atual[aba], defs[0][2], mudou, rodar);
   const abas = el("div", { class: "tabs" }, defs.map(([k, nome, lang]) => el("button", {
     class: "tab" + (k === aba ? " on" : ""), "data-k": k,
     onclick: () => { aba = k; abas.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.k === k)); trocarLang(lang); }
   }, nome)));
   /* troca de arquivo: novo editor com a linguagem certa */
   function trocarLang(lang) {
-    const novo = Editor(atual[aba], lang, v => { atual[aba] = v; guardar(); if (auto) agendar(); }, rodar);
+    const novo = Editor(atual[aba], lang, mudou, rodar);
     edWrap.replaceChildren(novo.box);
     edRef.e = novo;
   }
@@ -462,6 +705,7 @@ function Bancada({ tipo, arquivos, setup, chave, mini, rotulo, aoRodar }) {
     if (rid) OUVINTES.delete(rid);
     rid = 0;
     estado.textContent = tipo === "react" || tipo === "ts" ? "compilando…" : "rodando…";
+    if (comTipos) mostrarTipos();
     let doc;
     try { doc = await montar(tipo, atual, setup); }
     catch (e) {
@@ -483,7 +727,13 @@ function Bancada({ tipo, arquivos, setup, chave, mini, rotulo, aoRodar }) {
     aoRodar && aoRodar();
     return meu;
   }
-  function testar(testes) {
+  /* testar(testes, lab): em labs "ts", a lista de resultados começa com a checagem strict e os itens lab.tipos
+     (mesma ordem de PW.itensLab(lab)); depois vêm os testes que rodam no iframe */
+  async function testar(testes, lab) {
+    const pre = comTipos ? await verificarTiposLab(atual.ts ?? "", { dts, ...(lab || {}) }) : [];
+    return [...pre, ...await testarIframe(testes)];
+  }
+  function testarIframe(testes) {
     return new Promise(async ok => {
       const r = await executar();
       if (r == null) { ok(testes.map(() => ({ ok: false, msg: "O código nem chegou a rodar: veja o erro no console." }))); return; }
@@ -492,13 +742,14 @@ function Bancada({ tipo, arquivos, setup, chave, mini, rotulo, aoRodar }) {
       frame.contentWindow.postMessage({ t: "testar", testes: testes.map(x => x.f), src: { ...atual } }, "*");
     });
   }
-  function definir(arqs) { for (const [k] of defs) atual[k] = arqs[k] ?? atual[k]; guardar(); edRef.e.valor = atual[aba]; }
-  function resetar() { for (const [k] of defs) atual[k] = arquivos[k]; if (chave) { delete P.d.codigo[chave]; P.salvar(); } edRef.e.valor = atual[aba]; }
+  const reTipos = () => { if (comTipos && PW.tsPronto) mostrarTipos(); };
+  function definir(arqs) { for (const [k] of defs) atual[k] = arqs[k] ?? atual[k]; guardar(); edRef.e.valor = atual[aba]; reTipos(); }
+  function resetar() { for (const [k] of defs) atual[k] = arquivos[k]; if (chave) { delete P.d.codigo[chave]; P.salvar(); } edRef.e.valor = atual[aba]; reTipos(); }
 
   const btnRun = el("button", { class: "btn run", onclick: rodar, title: "Ctrl+Enter" }, "▶ Rodar");
   const barra = el("div", { class: "bar" }, btnRun, estado);
   const box = el("div", { class: "bancada" + (mini ? " mini" : "") + " t-" + tipo },
-    el("div", { class: "b-ed" }, el("div", { class: "b-hd" }, abas, el("span", { class: "tipo" }, rotulo || TIPONOME[tipo])), edWrap, barra),
+    el("div", { class: "b-ed" }, el("div", { class: "b-hd" }, abas, el("span", { class: "tipo" }, rotulo || TIPONOME[tipo])), edWrap, tsDiag, barra),
     el("div", { class: "b-out" }, out)
   );
   if (tipo === "web") {
@@ -533,14 +784,15 @@ function Vivo(tipo, codigo, rotulo, ctx) {
 /* ---------- laboratório com testes ---------- */
 function Lab(lab, idAula, aoPassar) {
   const tipo = lab.tipo;
-  const b = Bancada({ tipo, arquivos: lab.arquivos, setup: lab.setup, chave: idAula + "#lab", rotulo: TIPONOME[tipo] });
-  const lista = el("ol", { class: "testes" }, lab.testes.map(x => el("li", {}, el("span", { class: "ic" }, "○"), el("span", { html: inline(x.d) }))));
+  const b = Bancada({ tipo, arquivos: lab.arquivos, setup: lab.setup, dts: lab.dts, chave: idAula + "#lab", rotulo: TIPONOME[tipo] });
+  const itens = PW.itensLab(lab);
+  const lista = el("ol", { class: "testes" }, itens.map(x => el("li", {}, el("span", { class: "ic" }, "○"), el("span", { html: inline(x.d) + (x.auto ? ' <small class="auto-tag">(automático)</small>' : "") }))));
   const msg = el("div", { class: "lab-msg" });
   let tentativas = 0;
   const verificar = async () => {
     btnV.disabled = true; btnV.textContent = "conferindo…";
     msg.textContent = "";
-    const res = await b.testar(lab.testes);
+    const res = await b.testar(lab.testes, lab);
     tentativas++;
     btnV.disabled = false; btnV.textContent = "✓ Verificar";
     let ok = 0;
@@ -548,8 +800,9 @@ function Lab(lab, idAula, aoPassar) {
       const li = lista.children[i];
       li.className = r.ok ? "ok" : "no";
       li.querySelector(".ic").textContent = r.ok ? "✔" : "✘";
-      li.querySelector(".det")?.remove();
-      if (!r.ok && r.msg) li.append(el("div", { class: "det", html: inline(r.msg) }));
+      li.querySelectorAll(".det, .det-l").forEach(x => x.remove());
+      if (!r.ok && r.lista) r.lista.forEach(x => li.append(el("div", { class: "det-l" }, x)));
+      else if (!r.ok && r.msg) li.append(el("div", { class: "det", html: inline(r.msg) }));
       if (r.ok) ok++;
     });
     if (ok === res.length) {

@@ -35,19 +35,21 @@ Este ponto é fundamental: **os tipos somem na hora de rodar.** O navegador e o 
 - Tipos **não validam dados em tempo de execução**. Se a API mandar ‹"42"› onde o tipo diz ‹number›, nada reclama em runtime. Para validar dados externos você usa uma biblioteca como o Zod (aula 5).
 - Quem **checa** os tipos é o editor (VS Code) e o comando ‹tsc›, não o navegador.
 
->! Nesta plataforma, os blocos ‹ts› e os laboratórios **removem os tipos e rodam**, sem checagem. Um erro de tipo não vai aparecer aqui. Para ver o TypeScript reclamando de verdade, faça as tarefas "no computador" desta aula no VS Code.
+>! Nesta plataforma acontecem as duas coisas, separadas como num projeto real: o **compilador TypeScript de verdade** (em modo ‹strict›) checa o seu código e lista os erros de tipo **abaixo do editor**, e, independentemente disso, os tipos são removidos e o JavaScript roda. Ou seja: um erro de tipo aparece como aviso, mas não impede de rodar. Nos laboratórios, o **✓ Verificar** só aprova código sem erros de tipo.
 
-~~~live ts | os tipos são apagados: isto roda mesmo "errado"
+~~~live ts | os tipos são apagados: isto roda mesmo com erro de tipo
 function dobro(x: number): number {
   return x * 2;
 }
 
 console.log(dobro(21));
-// No VS Code, a linha abaixo fica sublinhada:
-// "Argument of type 'string' is not assignable to parameter of type 'number'".
-// Aqui ela roda, porque os tipos foram removidos:
-console.log(dobro("21" as any));
+// A linha abaixo tem um erro de tipo (veja o aviso abaixo do editor;
+// no VS Code ela ficaria sublinhada em vermelho).
+// Mesmo assim ela roda, porque os tipos foram removidos:
+console.log(dobro("21"));
 ~~~
+
+Repare: o JavaScript ainda deu ‹42›, porque ‹"21" * 2› converte o texto em número. Desta vez deu certo por sorte; com ‹"21" + 2› teria virado ‹"212"›. É esse tipo de surpresa que o TypeScript evita.
 
 ## Tipos básicos e inferência
 
@@ -97,18 +99,19 @@ Num projeto criado com Vite ou Next.js, o TypeScript já vem configurado. Para b
 2. ‹media(notas: number[]): number›: a média; para lista vazia, retorna ‹0›.
 3. ‹lerNumero(texto: string): number | null›: aceita vírgula ou ponto como decimal (‹"12,5"› vira ‹12.5›); se não for número, retorna ‹null›.
 
-Lembre: aqui os tipos não são checados, mas escreva-os como se fossem (é o hábito que importa).`,
-    arquivos: { ts: R`function formatarPreco(valor: number): string {
+O código inicial está **sem tipos**, e o Verificar usa o TypeScript em modo ‹strict›: parâmetro sem tipo vira erro (‹noImplicitAny›). Rode e veja os avisos abaixo do editor. Escreva os tipos como na assinatura acima, sem usar ‹any›.`,
+    arquivos: { ts: R`// TODO: escreva os tipos dos parâmetros e do retorno
+function formatarPreco(valor) {
   // TODO: duas casas decimais e vírgula
   return "R$ " + valor;
 }
 
-function media(notas: number[]): number {
+function media(notas) {
   // TODO: cuidado com a lista vazia
   return 0;
 }
 
-function lerNumero(texto: string): number | null {
+function lerNumero(texto) {
   // TODO
   return Number(texto);
 }
@@ -129,7 +132,13 @@ function lerNumero(texto: string): number | null {
 
 console.log(formatarPreco(10.5), media([7, 8, 9]), lerNumero("12,5"));
 ` },
-    dica: R`‹valor.toFixed(2)› dá ‹"10.50"›; troque o ponto com ‹.replace(".", ",")›. Na média, ‹reduce› e divisão, mas retorne 0 antes se ‹notas.length === 0›. Em ‹lerNumero›, troque a vírgula por ponto, converta com ‹Number› e teste com ‹Number.isNaN›.`,
+    dica: R`Tipos: ‹function formatarPreco(valor: number): string›, ‹function media(notas: number[]): number›, ‹function lerNumero(texto: string): number | null›. ‹valor.toFixed(2)› dá ‹"10.50"›; troque o ponto com ‹.replace(".", ",")›. Na média, ‹reduce› e divisão, mas retorne 0 antes se ‹notas.length === 0›. Em ‹lerNumero›, troque a vírgula por ponto, converta com ‹Number› e teste com ‹Number.isNaN›.`,
+    tipos: [
+      { d: "‹formatarPreco(\"10\")› é erro de tipo (o parâmetro é number)", codigo: R`formatarPreco("10");`, espera: "erro" },
+      { d: "‹media› só aceita lista de números: ‹media([\"a\"])› é erro", codigo: R`media(["a"]);`, espera: "erro" },
+      { d: "o retorno de ‹lerNumero› inclui ‹null›: usar direto como number é erro", codigo: R`const n: number = lerNumero("1");`, espera: "erro", erroTS: 2322 },
+      { d: "nenhum ‹any› escrito à mão", semAny: true }
+    ],
     testes: [
       { d: "formatarPreco(10.5) e (3)", f: R`const a = formatarPreco(10.5), b = formatarPreco(3); return (a === "R$ 10,50" && b === "R$ 3,00") || "Recebi " + a + " e " + b;` },
       { d: "media funciona e trata lista vazia", f: R`const a = media([7, 8, 9]), b = media([]); return (a === 8 && b === 0) || "Recebi " + a + " e " + b;` },
@@ -251,9 +260,12 @@ type Pedido = {
     tipo: "ts",
     enun: R`Use os tipos já declarados (‹Status› e ‹Pedido›) e implemente:
 
-1. ‹rotuloStatus(s: Status): string›: ‹"pendente"› → **"Aguardando pagamento"**, ‹"pago"› → **"Pago"**, ‹"enviado"› → **"A caminho"**, ‹"cancelado"› → **"Cancelado"**. Dica: um ‹Record<Status, string>›.
-2. ‹podeCancelar(p: Pedido): boolean›: ‹true› só se o status for ‹"pendente"› ou ‹"pago"›.
-3. ‹valorFinal(p: Pedido): number›: se o ‹cupom› (opcional) for ‹"DEZ"›, 10% de desconto; senão o ‹valor›.`,
+1. Uma constante ‹ROTULOS› com um texto para **cada** status: ‹"pendente"› → **"Aguardando pagamento"**, ‹"pago"› → **"Pago"**, ‹"enviado"› → **"A caminho"**, ‹"cancelado"› → **"Cancelado"**. Tipe com ‹Record<Status, string>› (ou use ‹satisfies Record<Status, string>›): assim o TypeScript reclama se faltar algum.
+2. ‹rotuloStatus(s: Status): string›: devolve o rótulo de ‹ROTULOS›.
+3. ‹podeCancelar(p: Pedido): boolean›: ‹true› só se o status for ‹"pendente"› ou ‹"pago"›.
+4. ‹valorFinal(p: Pedido): number›: se o ‹cupom› (opcional) for ‹"DEZ"›, 10% de desconto; senão o ‹valor›.
+
+As funções começam sem tipo nos parâmetros. Em modo ‹strict› isso é erro: anote ‹s: Status› e ‹p: Pedido›.`,
     arquivos: { ts: R`type Status = "pendente" | "pago" | "enviado" | "cancelado";
 
 interface Pedido {
@@ -263,17 +275,19 @@ interface Pedido {
   cupom?: string;
 }
 
-function rotuloStatus(s: Status): string {
+// TODO: const ROTULOS: Record<Status, string> = { ... };
+
+function rotuloStatus(s) {
   // TODO
   return s;
 }
 
-function podeCancelar(p: Pedido): boolean {
+function podeCancelar(p) {
   // TODO
   return true;
 }
 
-function valorFinal(p: Pedido): number {
+function valorFinal(p) {
   // TODO
   return p.valor;
 }
@@ -306,7 +320,15 @@ function valorFinal(p: Pedido): number {
   return p.cupom === "DEZ" ? p.valor * 0.9 : p.valor;
 }
 ` },
-    dica: R`‹const ROTULOS: Record<Status, string> = { pendente: "...", ... }› e ‹return ROTULOS[s]›. Para cancelar: ‹p.status === "pendente" || p.status === "pago"› (ou ‹["pendente", "pago"].includes(p.status)›).`,
+    dica: R`‹const ROTULOS: Record<Status, string> = { pendente: "...", ... }› e ‹return ROTULOS[s]›. Para cancelar: ‹p.status === "pendente" || p.status === "pago"›. Nos parâmetros: ‹function rotuloStatus(s: Status): string›, ‹function podeCancelar(p: Pedido): boolean›.`,
+    tipos: [
+      { d: "‹ROTULOS› tem um rótulo para cada ‹Status›", codigo: R`const conferir: Record<Status, string> = ROTULOS;`, espera: "ok", msg: "Crie a constante ROTULOS com as 4 chaves de Status" },
+      { d: "‹rotuloStatus(\"pagou\")› é erro (só os 4 status valem)", codigo: R`rotuloStatus("pagou");`, espera: "erro" },
+      { d: "‹valorFinal› exige um ‹Pedido› completo: faltar ‹status› é erro", codigo: R`valorFinal({ id: 1, valor: 10 });`, espera: "erro" },
+      { d: "‹cupom› é opcional: um Pedido sem cupom é aceito", codigo: R`const p: Pedido = { id: 1, status: "pago", valor: 10 };
+const ok: boolean = podeCancelar(p);
+const v: number = valorFinal(p);`, espera: "ok" }
+    ],
     testes: [
       { d: "rotuloStatus para os 4 status", f: R`const r = ["pendente", "pago", "enviado", "cancelado"].map(rotuloStatus).join("|"); return r === "Aguardando pagamento|Pago|A caminho|Cancelado" || "Recebi: " + r;` },
       { d: "podeCancelar", f: R`const ok = podeCancelar({ id: 1, status: "pendente", valor: 1 }) && podeCancelar({ id: 2, status: "pago", valor: 1 }); const nao = !podeCancelar({ id: 3, status: "enviado", valor: 1 }) && !podeCancelar({ id: 4, status: "cancelado", valor: 1 }); return (ok && nao) || "Só pendente e pago podem ser cancelados";` },
@@ -449,20 +471,22 @@ const textos = valores.filter(ehTexto); // string[]
    - número → **"número N"**
    - array → **"lista com N itens"**
 
-Atenção: arrays também têm ‹length›, e ‹typeof []› é ‹"object"›. Use ‹Array.isArray›.`,
+Atenção: arrays também têm ‹length›, e ‹typeof []› é ‹"object"›. Use ‹Array.isArray›.
+
+O código inicial tem **erros de tipo** de propósito: ele lê ‹f.raio› e ‹x.length› sem antes estreitar o tipo. Rode, leia os avisos abaixo do editor e resolva com narrowing (sem ‹as› e sem ‹any›).`,
     arquivos: { ts: R`type Forma =
   | { tipo: "circulo"; raio: number }
   | { tipo: "retangulo"; largura: number; altura: number }
   | { tipo: "triangulo"; base: number; altura: number };
 
 function area(f: Forma): number {
-  // TODO: switch (f.tipo)
-  return 0;
+  // TODO: switch (f.tipo). Sem estreitar, nem toda Forma tem raio:
+  return Math.PI * f.raio * f.raio;
 }
 
 function descrever(x: string | number | string[]): string {
-  // TODO: typeof e Array.isArray
-  return "";
+  // TODO: typeof e Array.isArray. Número não tem length:
+  return "texto com " + x.length + " letras";
 }
 ` },
     sol: { ts: R`type Forma =
@@ -488,6 +512,14 @@ function descrever(x: string | number | string[]): string {
 }
 ` },
     dica: R`Dentro de ‹case "circulo":› o TS já sabe que existe ‹f.raio›. Em ‹descrever›, teste ‹Array.isArray(x)› primeiro, depois ‹typeof x === "string"›; o que sobra é número.`,
+    tipos: [
+      { d: "uma forma que não existe é erro: ‹area({ tipo: \"quadrado\", lado: 2 })›", codigo: R`area({ tipo: "quadrado", lado: 2 });`, espera: "erro" },
+      { d: "faltar um campo da variante é erro: círculo sem ‹raio›", codigo: R`area({ tipo: "circulo" });`, espera: "erro" },
+      { d: "‹descrever› aceita texto, número e lista de textos, e recusa ‹true›", codigo: R`const a: string = descrever("a") + descrever(1) + descrever(["a"]);
+// @ts-expect-error boolean não faz parte da union
+descrever(true);`, espera: "ok" },
+      { d: "sem ‹any› e sem ‹as› para calar o compilador", semAny: true }
+    ],
     testes: [
       { d: "área do retângulo e do triângulo", f: R`const a = area({ tipo: "retangulo", largura: 3, altura: 4 }), b = area({ tipo: "triangulo", base: 6, altura: 2 }); return (a === 12 && b === 6) || "Recebi " + a + " e " + b;` },
       { d: "área do círculo", f: R`const r = area({ tipo: "circulo", raio: 2 }); return Math.abs(r - Math.PI * 4) < 1e-9 || "Recebi " + r;` },

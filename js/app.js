@@ -110,6 +110,7 @@ function inicio() {
 }
 
 /* ================= PLANTA ================= */
+const COR_SALA = { cliente: "var(--line)", rede: "var(--amber)", servidor: "var(--lilac)", oficina: "var(--mint)", dados: "var(--coral)", entrega: "var(--amber2)" };
 function planta(_, params) {
   app.className = "bp";
   const w = el("div", { class: "wrap" });
@@ -159,18 +160,38 @@ function planta(_, params) {
   h += `<g class="carimbo"><rect x="850" y="778" width="320" height="66"/><text class="ct" x="864" y="800">Aplicação web moderna</text><text x="864" y="818">PLANTA WEB · FOLHA 01 · REV. 2026</text><text x="864" y="834">ESCALA 1:1 · DESENHO: VOCÊ</text></g>`;
   svg.innerHTML = h;
 
-  const painel = el("aside", { class: "painel", "aria-live": "polite" });
-  const grid = el("div", { class: "planta-grid" }, el("div", {}, svg, el("div", { class: "legenda" }, el("span", {}, "fluxo de dados"), " ▮ verde = seu progresso na zona")), painel);
+  const painel = el("aside", { class: "painel", "aria-live": "polite", tabindex: "-1" });
+  /* celular: cartões de zonas agrupados por sala (o SVG fica opcional, com rolagem horizontal) */
+  const lista = el("div", { class: "zonas-lista" }, PW.SALAS.map(s => {
+    const zs = PW.ZONAS.filter(z => z.sala === s.id);
+    if (!zs.length) return null;
+    return el("section", { class: "zl-sala", style: `--cor:${COR_SALA[s.id] || "var(--line)"}` },
+      el("h3", {}, s.rot),
+      el("div", { class: "zl-grade" }, zs.map(z => {
+        const as = aulasDaZona(z.zonaAulas || z.id), tot = as.length, ok = as.filter(a => feita(a.id)).length;
+        return el("button", { class: "zl-card", "data-z": z.id, onclick: () => mostrar(z.id, true) },
+          el("b", {}, z.nome), el("small", {}, z.sub),
+          tot ? el("span", { class: "zl-prog", title: `${ok}/${tot} aulas` }, el("i", { style: `width:${ok / tot * 100}%` })) : null,
+          tot ? el("span", { class: "zl-n" }, `${ok}/${tot}`) : null);
+      })));
+  }));
+  const svgBox = el("div", { class: "planta-svg-box" }, svg);
+  const btnSvg = el("button", { class: "btn linha small ver-svg", onclick: () => { const v = svgBox.classList.toggle("aberto"); btnSvg.textContent = v ? "Esconder o desenho da planta" : "Ver o desenho da planta (role para o lado →)"; } }, "Ver o desenho da planta (role para o lado →)");
+  const grid = el("div", { class: "planta-grid" }, el("div", {}, lista, btnSvg, svgBox, el("div", { class: "legenda" }, el("span", {}, "fluxo de dados"), " ▮ verde = seu progresso na zona")), painel);
   w.append(grid);
   app.append(w);
+  const estreito = () => matchMedia("(max-width: 700px)").matches;
 
-  function mostrar(id) {
+  function mostrar(id, rolar) {
     const z = PW.ZONAS.find(x => x.id === id);
     svg.querySelectorAll(".zona").forEach(g => g.classList.toggle("on", g.dataset.z === id));
+    lista.querySelectorAll(".zl-card").forEach(b => { b.classList.toggle("on", b.dataset.z === id); b.setAttribute("aria-pressed", b.dataset.z === id); });
     if (!z) { painelInicial(); return; }
+    if (rolar && estreito()) requestAnimationFrame(() => { painel.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); painel.focus({ preventScroll: true }); });
     history.replaceState(null, "", `#/planta?z=${id}`);
     const as = aulasDaZona(z.zonaAulas || z.id);
     painel.replaceChildren(
+      el("button", { class: "btn linha small so-cel voltar-zonas", onclick: () => { const c = lista.querySelector(`.zl-card[data-z="${id}"]`); if (c) { c.scrollIntoView({ block: "center" }); c.focus({ preventScroll: true }); } } }, "↑ Voltar às zonas"),
       el("div", { class: "eyebrow" }, PW.SALAS.find(s => s.id === z.sala).rot),
       el("h2", {}, z.nome),
       el("p", {}, z.oque),
@@ -196,9 +217,10 @@ function planta(_, params) {
     if (n >= 0) for (const id of PW.FASES[n].mods) { const m = MOD[id]; if (m) { zs.add(m.zona); m.aulas.forEach(a => zs.add(zonaDe(a))); } }
     if (n >= 0 && PW.FASES[n].mods.includes("ferramentas")) zs.add("runtime");
     svg.querySelectorAll(".zona").forEach(g => g.classList.toggle("dim", n >= 0 && !zs.has(g.dataset.z)));
+    lista.querySelectorAll(".zl-card").forEach(b => b.classList.toggle("dim", n >= 0 && !zs.has(b.dataset.z)));
   }
-  svg.addEventListener("click", e => { const g = e.target.closest(".zona"); if (g) mostrar(g.dataset.z); });
-  svg.addEventListener("keydown", e => { const g = e.target.closest(".zona"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); mostrar(g.dataset.z); } });
+  svg.addEventListener("click", e => { const g = e.target.closest(".zona"); if (g) mostrar(g.dataset.z, true); });
+  svg.addEventListener("keydown", e => { const g = e.target.closest(".zona"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); mostrar(g.dataset.z, true); } });
   filtrar(-1);
   const z0 = params.get("z");
   if (z0) mostrar(z0); else painelInicial();
@@ -228,7 +250,10 @@ function simulador() {
   const narra = el("div", { class: "narra", "aria-live": "polite" });
   const tab = el("table", { class: "metricas" });
   const lado = el("div", { class: "sim-lado" }, browser, narra);
-  w.append(modos, el("div", { class: "sim-grid" }, el("div", { class: "sim-palco" }, svg, ctl), lado));
+  /* celular: o diagrama vira uma lista vertical de passos, com os atores como colunas compactas */
+  const lista = el("div", { class: "sim-lista" });
+  const listaPassos = el("div", { class: "sl-passos" });
+  w.append(modos, el("div", { class: "sim-grid" }, el("div", { class: "sim-palco" }, svg, lista, ctl), lado));
   const cmp = el("section", { style: "margin-top:26px" }, el("h3", {}, "Comparando as cinco estratégias"), el("p", { class: "lead", style: "font-size:15px" }, "Tempo até o conteúdo aparecer (LCP) e até a página responder a cliques, mais o JavaScript enviado. Ligue a rede lenta e compare de novo."), el("div", { style: "overflow-x:auto" }, tab));
   w.append(cmp);
   const sobre = el("div", { class: "sim-sobre" });
@@ -286,6 +311,11 @@ function simulador() {
     h += `<g id="passos"></g><circle class="pacote" r="6" cx="-20" cy="-20"/>`;
     svg.innerHTML = h;
     st.y0 = y0; st.m = m;
+    listaPassos.replaceChildren();
+    lista.replaceChildren(
+      el("div", { class: "sl-hd" }, PW.SIM_ATORES.map(a => el("div", {}, el("b", {}, a.nome), el("small", {}, a.sub)))),
+      nb ? el("div", { class: "sl-build" }, el("div", { class: "sl-build-t" }, "Antes: no build / deploy"), m.build.map(p => linhaLista(p, "build"))) : null,
+      listaPassos);
     sobre.replaceChildren(
       el("div", {}, el("h3", {}, m.nome2), el("b", {}, "Bom para: "), m.bom),
       el("div", {}, el("h3", {}, "Cuidado"), m.ruim));
@@ -297,6 +327,16 @@ function simulador() {
     const mid = (x1 + x2) / 2;
     return `<line class="msg ${cls || ""}" x1="${x1 + dir * 4}" y1="${y}" x2="${x2 - dir * 6}" y2="${y}" marker-end="url(#${cls === "rede" ? "pa" : "ps"})"/><text class="msg-rot" x="${mid}" y="${y - 7}" text-anchor="middle">${esc(p.rot)}</text>`;
   }
+  const COL = {}; PW.SIM_ATORES.forEach((a, i) => COL[a.id] = (i + .5) / PW.SIM_ATORES.length * 100);
+  function linhaLista(p, cls, tempo, marcas) {
+    const a = COL[p.de], b = COL[p.para];
+    const trilho = el("div", { class: "sl-trilho" },
+      a === b ? el("span", { class: "sl-self", style: `left:${a}%` }, "↻")
+        : el("span", { class: `sl-seta ${b > a ? "dir" : "esq"}`, style: `left:${Math.min(a, b)}%;width:${Math.abs(b - a)}%` }));
+    return el("div", { class: "sl-p" + (cls ? " " + cls : "") }, trilho,
+      el("div", { class: "sl-rot" }, el("span", {}, p.rot), marcas ? el("span", { class: "sl-marco" }, marcas) : null, tempo ? el("span", { class: "sl-t" }, tempo) : null));
+  }
+  const rolaLista = () => { listaPassos.scrollTop = listaPassos.scrollHeight; };
   function reiniciar() {
     pausar(); st.i = 0; st.t = 0;
     montar(); desenharTela(null); relogio.textContent = "0 ms";
@@ -323,14 +363,19 @@ function simulador() {
     const pac = svg.querySelector(".pacote");
     if (p.nota) narra.replaceChildren(el("b", {}, `Passo ${st.i + 1} de ${m.passos.length}`), el("p", { style: "margin:6px 0 0" }, p.nota));
     const dur = instantaneo || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms(p) * 4 / st.vel;
+    listaPassos.querySelectorAll(".andando").forEach(x => x.remove());
     return new Promise(ok => {
       const fim = () => {
         pac.setAttribute("cx", -20);
         g.insertAdjacentHTML("beforeend", seta(p, y, p.rede ? "rede" : ""));
         if (!p.bg) st.t += ms(p);
-        g.insertAdjacentHTML("beforeend", `<text class="msg-t" x="752" y="${y + 4}" text-anchor="end">${p.bg ? "2º plano" : Math.round(st.t) + " ms"}</text>`);
+        const tempo = p.bg ? "2º plano" : Math.round(st.t) + " ms";
+        g.insertAdjacentHTML("beforeend", `<text class="msg-t" x="752" y="${y + 4}" text-anchor="end">${tempo}</text>`);
         const marcas = [p.marca, p.marca2].filter(Boolean).join(" · ");
         if (marcas) g.insertAdjacentHTML("beforeend", `<g class="marco"><line x1="${X.nav - 60}" y1="${y + 12}" x2="${X.nav + 60}" y2="${y + 12}"/><text x="8" y="${y + 16}">${esc(marcas)}</text></g>`);
+        listaPassos.querySelectorAll(".andando").forEach(x => x.remove());
+        listaPassos.append(linhaLista(p, (p.rede ? "rede" : "") + " novo", tempo, marcas));
+        rolaLista();
         if (p.tela) desenharTela(p.tela);
         relogio.textContent = Math.round(st.t) + " ms";
         st.i++;
@@ -339,10 +384,15 @@ function simulador() {
       };
       if (!dur) { fim(); return; }
       const x1 = X[p.de], x2 = X[p.para], t0 = performance.now();
-      st.cancel = () => { cancelAnimationFrame(st.raf); pac.setAttribute("cx", -20); ok(); };
+      const linhaAnd = linhaLista(p, (p.rede ? "rede" : "") + " andando");
+      const pacL = el("span", { class: "sl-pac", style: `left:${COL[p.de]}%` });
+      linhaAnd.querySelector(".sl-trilho").append(pacL);
+      listaPassos.append(linhaAnd); rolaLista();
+      st.cancel = () => { cancelAnimationFrame(st.raf); pac.setAttribute("cx", -20); linhaAnd.remove(); ok(); };
       const anima = agora => {
         if (!svg.isConnected) { st.rodando = false; st.cancel = null; ok(); return; } /* saiu da página: para a animação */
         const k = Math.min(1, (agora - t0) / dur);
+        pacL.style.left = (COL[p.de] + (COL[p.para] - COL[p.de]) * k) + "%";
         if (x1 === x2) { const a = k * Math.PI * 2; pac.setAttribute("cx", x1 + 16 + Math.cos(a - Math.PI) * 16); pac.setAttribute("cy", y + Math.sin(a - Math.PI) * 9); }
         else { pac.setAttribute("cx", x1 + (x2 - x1) * k); pac.setAttribute("cy", y); }
         if (k < 1) st.raf = requestAnimationFrame(anima); else fim();
@@ -461,8 +511,9 @@ function plano() {
       const left = x.ini / totalSem * 100, wid = x.sem / totalSem * 100;
       gantt.append(el("div", { class: "gantt-l" }, el("span", {}, `${x.f.n} · ${x.f.nome}`),
         el("div", { class: "trilho", style: `--sem:${semPx}` },
-          el("div", { class: "seg", style: `left:${left}%;width:${wid}%`, title: `${data(x.ini)} → ${data(x.fim)}` }, el("i", { style: `width:${x.tot ? x.ok / x.tot * 100 : 0}%` }), el("span", {}, `${x.sem.toFixed(1)} sem`)))));
+          el("div", { class: "seg", "data-fim": left + wid, style: `left:${left}%;width:${wid}%`, title: `${data(x.ini)} → ${data(x.fim)}` }, el("i", { style: `width:${x.tot ? x.ok / x.tot * 100 : 0}%` }), el("span", {}, `${x.sem.toFixed(1)} sem`)))));
     }
+    rotulosGantt();
     cards.replaceChildren(...fs.map(x => {
       const ms = x.f.mods.map(id => MOD[id]).filter(Boolean);
       const prim = ms.flatMap(m => m.aulas).find(a => !feita(a.id));
@@ -484,6 +535,15 @@ function plano() {
           prim ? el("p", { style: "margin:10px 0 0" }, el("a", { class: "btn small", href: `#/aula/${prim.id}` }, `▶ ${prim.t}`)) : null));
     }));
   }
+  /* rótulo que não cabe no segmento vai para fora dele: à esquerda perto da borda direita, senão à direita */
+  function rotulosGantt() {
+    gantt.querySelectorAll(".seg").forEach(s => {
+      s.classList.remove("fora", "fora-esq");
+      const sp = s.querySelector("span");
+      if (sp.offsetWidth + 14 > s.clientWidth) s.classList.add("fora", ...(+s.dataset.fim > 55 ? ["fora-esq"] : []));
+    });
+  }
+  new ResizeObserver(() => { if (gantt.isConnected) rotulosGantt(); }).observe(gantt);
   calc();
 }
 

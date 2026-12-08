@@ -19,6 +19,8 @@ M.push({
 
 Esta plataforma foi pensada para dois tipos de pessoa. A primeira já programou para a web "nos velhos tempos": montou páginas com ‹<table>›, escreveu PHP misturado com HTML, usou jQuery para tudo, publicou por FTP e talvez tenha brigado com o Internet Explorer 6. A segunda está começando do zero, sabe um pouco de lógica de programação e quer chegar ao desenvolvimento web moderno sem pular etapas.
 
+Se você **nunca programou**, faça antes o módulo **Lógica de programação do zero**, logo depois deste: ele ensina, com JavaScript no navegador, o que as outras aulas supõem que você já sabe (variáveis, condições, repetição, funções, listas). Quem já programou pode pular esse módulo ou só revisá-lo rapidamente.
+
 Se você é do primeiro grupo, boa notícia: **quase tudo que você sabia continua valendo como base**. HTTP ainda é HTTP, HTML ainda é HTML, SQL ainda é SQL. O que mudou foi a camada de ferramentas por cima e a forma de organizar o código. Ao longo das aulas você vai ver muitas caixas "Antes × hoje" fazendo essa ponte.
 
 >⏳ Em 2008 você abria um arquivo ‹index.php›, misturava HTML com ‹<?php echo $nome; ?>›, salvava e subia por FTP. Em 2026 você escreve componentes React em arquivos ‹.tsx›, roda um servidor de desenvolvimento que atualiza a tela sozinho a cada Ctrl+S e publica com um ‹git push›. A ideia central (gerar HTML a partir de dados) é a mesma.

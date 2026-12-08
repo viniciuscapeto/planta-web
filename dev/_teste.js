@@ -54,11 +54,16 @@ type P = { nome: string };
 const p: P = { nome: "Ana" };
 console.log(p.nome);
 ~~~`,
-lab: { tipo: "ts", enun: R`soma tipada`, arquivos: { ts: R`function soma(a: number, b: number): number {
+lab: { tipo: "ts", enun: R`soma tipada`, arquivos: { ts: R`function soma(a, b) {
   return 0;
 }` }, sol: { ts: R`function soma(a: number, b: number): number {
   return a + b;
 }` },
+  tipos: [
+    { d: "soma('a', 1) é erro de tipo", codigo: R`soma("a", 1);`, espera: "erro", erroTS: 2345 },
+    { d: "soma(1, 2) é number", codigo: R`const n: number = soma(1, 2);`, espera: "ok" },
+    { d: "sem any escrito à mão", semAny: true }
+  ],
   testes: [{ d: "soma(2,3)", f: R`return soma(2,3)===5` }] } },
 { id: "t-sql", t: "sql", min: 5, body: R`~~~live sql
 select 1 + 1 as dois;

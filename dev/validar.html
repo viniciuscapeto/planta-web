@@ -39,20 +39,38 @@
         const errs = [...vivos[i].querySelectorAll(".cons .ln.error")].map(x => x.textContent);
         if (errs.length) ra.problemas.push(`bloco live #${i + 1}: ${errs.join(" | ")}`);
       }
+      /* blocos live ts: o código precisa passar no TypeScript strict, a menos que o rótulo avise que tem erro de propósito */
+      for (const m of String(A.body).replace(/\r/g, "").matchAll(/^~~~live ts[ \t]*(?:\|([^\n]*))?\n([\s\S]*?)\n~~~[ \t]*$/gm)) {
+        if (/erro|errad/i.test(m[1] || "")) continue;
+        try {
+          const es = await PW.checarTipos(m[2]);
+          if (es.length) ra.problemas.push(`bloco live ts "${(m[1] || "").trim()}" tem erro de tipo: ${es.slice(0, 3).map(PW.fmtDiag).join(" | ")}`);
+        } catch (e) { ra.problemas.push("checagem de tipos falhou: " + e.message); }
+      }
       if (A.quiz) A.quiz.forEach((q, i) => { if (!(q.o && q.o[q.c] != null && q.exp)) ra.problemas.push(`quiz ${i + 1} incompleto (o, c, exp)`); });
       if (A.lab) {
         const L = A.lab;
         for (const k of ["tipo", "enun", "arquivos", "sol", "testes"]) if (L[k] == null) ra.problemas.push("lab sem " + k);
+        if (L.tipos != null) {
+          if (L.tipo !== "ts") ra.problemas.push("lab.tipos só vale para labs tipo ts");
+          else if (!Array.isArray(L.tipos)) ra.problemas.push("lab.tipos precisa ser um array");
+          else L.tipos.forEach((x, i) => {
+            if (!x.d) ra.problemas.push(`tipos[${i}] sem d`);
+            if (x.semAny == null && typeof x.codigo !== "string") ra.problemas.push(`tipos[${i}] precisa de codigo (ou semAny)`);
+            if (x.espera != null && !["ok", "erro"].includes(x.espera)) ra.problemas.push(`tipos[${i}].espera deve ser "ok" ou "erro"`);
+          });
+        }
         if (L.sol && L.arquivos) {
           try {
-            const bs = PW.Bancada({ tipo: L.tipo, arquivos: L.sol, setup: L.setup, chave: null });
+            const itens = PW.itensLab(L);
+            const bs = PW.Bancada({ tipo: L.tipo, arquivos: L.sol, setup: L.setup, dts: L.dts, chave: null });
             raiz.append(bs.box);
-            const r1 = await bs.testar(L.testes);
+            const r1 = await bs.testar(L.testes, L);
             ra.solucao = r1.map(x => x.ok);
-            r1.forEach((x, i) => { if (!x.ok) ra.problemas.push(`SOLUÇÃO falha no teste ${i + 1} (${L.testes[i].d}): ${x.msg || ""}`); });
-            const bi = PW.Bancada({ tipo: L.tipo, arquivos: L.arquivos, setup: L.setup, chave: null });
+            r1.forEach((x, i) => { if (!x.ok) ra.problemas.push(`SOLUÇÃO falha no item ${i + 1} (${itens[i].d}): ${x.msg || ""}`); });
+            const bi = PW.Bancada({ tipo: L.tipo, arquivos: L.arquivos, setup: L.setup, dts: L.dts, chave: null });
             raiz.append(bi.box);
-            const r2 = await bi.testar(L.testes);
+            const r2 = await bi.testar(L.testes, L);
             ra.inicial = r2.map(x => x.ok);
             if (r2.every(x => x.ok)) ra.problemas.push("o código INICIAL já passa em todos os testes");
           } catch (e) { ra.problemas.push("lab quebrou: " + e.message); }

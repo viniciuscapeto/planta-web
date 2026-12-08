@@ -1,0 +1,79 @@
+# Planta Web
+
+Plataforma de estudo de **frontend e full stack moderno**: HTML, CSS, JavaScript, TypeScript, React 19, Next.js 16, banco de dados, testes e deploy.
+É um site estático, sem build e sem backend.
+
+- No ar em **https://viniciuscapeto.github.io/planta-web/**
+- Faz parte da página central de estudos: https://viniciuscapeto.github.io/
+
+A ideia central é tratar uma aplicação web como a **planta baixa de uma casa**. Cada cômodo é uma camada (HTML, estado, rotas, cache, API, banco...), e você estuda um cômodo de cada vez, sempre sabendo onde ele fica no todo.
+
+## Telas
+
+| Rota | O que é |
+|---|---|
+| `#/` | Início, com perfis de entrada e um resumo do progresso |
+| `#/planta` | Planta interativa (SVG) com 22 zonas, fluxos entre elas e filtro por fase. `#/planta?z=react` abre uma zona |
+| `#/simulador` | Simulador de renderização: CSR, SSR, SSG, ISR e RSC animados como um diagrama de sequência, com navegador simulado, métricas e "rede lenta" |
+| `#/tempo` | Máquina do tempo: o mesmo app em 2004 (PHP), 2009 (jQuery), 2013 (AngularJS), 2017 (React com classes), 2020 (Next pages) e 2026 (Next 16 + RSC). Use as setas do teclado |
+| `#/plano` | Plano de estudos por perfil (ex-dev, do zero, vem de dados), ritmo e data de início, com gantt e fases |
+| `#/aulas`, `#/aula/<id>` | 14 módulos, 94 aulas e 87 labs com correção automática, mais quiz, checklist "No seu PC" e links oficiais |
+| `#/dicionario` | Dicionário do antigo para o novo (ex.: `$.ajax` → `fetch` + TanStack Query) |
+
+## Estrutura
+
+```
+index.html         casca: menu e ordem dos scripts
+css/app.css        tema "planta" (azul) e tema "papel" (claro)
+js/lab.js          motor: markdown, realce de código, editor, labs, quiz, progresso (PW.P)
+js/dados.js        dados das telas: zonas, fluxos, simulador, eras, dicionário, fases e perfis
+aulas/m00…m13.js   módulos de aulas (cada um faz window.MODULOS.push)
+js/app.js          roteador por hash e todas as telas
+total.json         totais (módulos, aulas, labs, minutos), lidos pela página central
+dev/               ferramentas de quem escreve as aulas (não são usadas pelo site)
+```
+
+## Labs
+
+Os labs rodam o código do aluno num **iframe sandbox** com origem opaca: dentro dele não existe `localStorage`. O iframe conversa com a página por `postMessage`. Há cinco tipos de lab:
+
+| Tipo | Como roda |
+|---|---|
+| `web` | HTML, CSS e JS. Tailwind 4 disponível via `@tailwindcss/browser` |
+| `js` | JavaScript puro, com saída de console |
+| `ts` | TypeScript. O Babel só remove os tipos, não faz checagem |
+| `react` | React 19 via jsdelivr (`+esm`) e JSX pelo Babel standalone. O componente vem de `export default` |
+| `sql` | Postgres de verdade no navegador (PGlite) |
+
+Cada lab tem **testes** em JavaScript. Um teste devolve `true` quando passa, ou uma string com a mensagem de erro. O objeto auxiliar `t` dá acesso a `$`, `$$`, `text`, `css`, `click`, `type`, `submit`, `wait`, `until`, `logs`, `has`, `erros`, `db` e `src`, entre outros.
+
+O formato completo das aulas e do lab está em **[dev/FORMATO.md](dev/FORMATO.md)**.
+
+## Progresso
+
+O progresso fica no `localStorage`, na chave `planta-web`, como `{feitas, labs, quiz, codigo, plano, vistas, pc, log}`. Como o hub e as trilhas estão na mesma origem (`viniciuscapeto.github.io`), a página central lê essa chave para mostrar o andamento.
+
+## Ferramentas de desenvolvimento (`dev/`)
+
+São scripts para Node 24 e usam o Chrome ou o Edge em modo headless:
+
+```
+node dev/validar.mjs                # roda solução e código inicial de TODOS os labs
+node dev/validar.mjs m06-react      # só um módulo
+node dev/depurar.mjs …              # inspeciona uma aula
+node dev/foto.mjs                   # screenshots (env BASE aponta para outra URL)
+node dev/total.mjs                  # atualiza total.json; rode depois de mudar aulas
+```
+
+Para cada lab, `validar.mjs` confere que a **solução passa** em todos os testes e que o **código inicial não passa**.
+
+## Adicionar ou alterar aulas
+
+1. Siga o `dev/FORMATO.md`.
+2. Rode `node dev/validar.mjs <módulo>` até aparecer `Tudo certo.`.
+3. Rode `node dev/total.mjs`.
+4. Dê push na `main` para publicar.
+
+## Dependências externas (CDN)
+
+Todas vêm do jsdelivr: React 19 e react-dom, `@babel/standalone` 7.27, `@electric-sql/pglite` 0.2.17, `@tailwindcss/browser` 4 e `zod` 4. As fontes vêm do Google Fonts. O site precisa de internet.

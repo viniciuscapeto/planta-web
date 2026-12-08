@@ -1001,7 +1001,7 @@ export const config = {
 };
 ~~~
 
->! Use o proxy para checagens rápidas e otimistas (existe cookie? redireciona). A verificação **de verdade** (a sessão é válida? o usuário pode ver *este* pedido?) fica perto dos dados: na página, na action, no route handler. Em 2025 uma falha no middleware do Next permitia pular essas checagens com um cabeçalho forjado; quem só confiava nele ficou exposto.
+>! Use o proxy para checagens rápidas e otimistas (existe cookie? redireciona). A verificação **de verdade** (a sessão é válida? o usuário pode ver *este* pedido?) fica perto dos dados: na página, na action, no route handler. Em 2025 uma falha no middleware do Next permitia pular essas checagens com um cabeçalho forjado; quem só confiava nele ficou exposto. E em dezembro de 2025 apareceu uma falha crítica nos React Server Components (CVE-2025-55182) que permitia executar código no servidor. A lição das duas: mantenha **Next e React sempre atualizados** com as correções de segurança (o Dependabot do GitHub avisa).
 
 ## Metadata e SEO
 
@@ -1168,6 +1168,12 @@ async function SeuCarrinho() {
   return <aside>{itens.length} itens no carrinho</aside>;
 }
 
+// diz ao build quais ids existem: cada um vira uma casca estática pronta
+export async function generateStaticParams() {
+  const produtos = await listarProdutosMaisVistos();
+  return produtos.map((p) => ({ id: String(p.id) }));
+}
+
 export default async function Pagina({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return (
@@ -1180,6 +1186,8 @@ export default async function Pagina({ params }: { params: Promise<{ id: string 
   );
 }
 ~~~
+
+>! Rota com parâmetro (‹[id]›) e Cache Components: sem ‹generateStaticParams›, o ‹params› só é conhecido quando chega a requisição. Ele passa a contar como dado dinâmico, e a casca deixa de ser estática (o build avisa). Com ‹generateStaticParams›, os ids listados são gerados no build; ids novos são gerados no primeiro acesso e ficam em cache. Se o ‹await params› precisar ficar dinâmico, mova-o para dentro de um componente envolto em ‹<Suspense>›.
 
 ## ISR no dia a dia
 

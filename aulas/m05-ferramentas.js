@@ -33,7 +33,7 @@ O Node pegou o motor V8 do Chrome em 2009 e o colocou fora do navegador. Resulta
 
 >⏳ Antes: o "backend" era PHP no Apache, ASP no IIS ou Java no Tomcat, e o front era só HTML com jQuery, sem ferramenta nenhuma além de um editor e um cliente FTP. Hoje, mesmo um site puramente estático passa por um processo de build rodando em Node.
 
-Existem alternativas: **Deno** e **Bun** são runtimes mais novos, compatíveis com boa parte do ecossistema. O padrão do mercado continua sendo o Node, e em dezembro de 2026 a versão LTS (suporte de longo prazo, a que você deve usar) é a **Node 24**.
+Existem alternativas: **Deno** e **Bun** são runtimes mais novos, compatíveis com boa parte do ecossistema. O padrão do mercado continua sendo o Node, e você deve usar sempre uma versão **LTS** (suporte de longo prazo, número par). Em dezembro de 2026 são LTS a **Node 24** (a que estas aulas usam) e a **Node 26**, que virou LTS em outubro. Qualquer uma das duas serve.
 
 ~~~live js | este código roda no navegador. Repare no que existe e no que não existe
 console.log("window existe?", typeof window !== "undefined");
@@ -374,7 +374,7 @@ O Vite tem dois modos:
 - **HMR (Hot Module Replacement)**: ao salvar um arquivo, só aquele módulo é trocado na página aberta, **sem recarregar** e mantendo o estado (o formulário preenchido continua preenchido).
 - **No build** (‹pnpm build›): aí sim ele empacota e otimiza tudo para a pasta ‹dist/›, pronta para qualquer hospedagem estática.
 
-Por baixo, o Vite usa ferramentas escritas em linguagens rápidas (esbuild em Go; e o Rolldown, em Rust, que vem substituindo o Rollup). Você não precisa configurar nada disso.
+Por baixo, o Vite usa ferramentas escritas em linguagens rápidas (nas versões atuais, o Rolldown e o Oxc, em Rust; nas anteriores, esbuild e Rollup). Você não precisa configurar nada disso.
 
 ## Imports "nus" e import maps
 
@@ -681,14 +681,15 @@ Revisão de código não deveria gastar tempo discutindo aspas simples ou duplas
 O ESLint é o linter padrão do ecossistema, com milhares de regras e plugins (React, TypeScript, acessibilidade, Next.js). Desde a versão 9 a configuração é um arquivo JavaScript único, o **flat config** (‹eslint.config.js›), que substituiu o antigo ‹.eslintrc›:
 
 ~~~js | eslint.config.js (hoje)
+import { defineConfig, globalIgnores } from "eslint/config";
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
 
-export default tseslint.config(
-  { ignores: ["dist"] },
+export default defineConfig(
+  globalIgnores(["dist"]),
   js.configs.recommended,
-  ...tseslint.configs.recommended,
+  tseslint.configs.recommended,
   {
     files: ["**/*.{ts,tsx}"],
     plugins: { "react-hooks": reactHooks },

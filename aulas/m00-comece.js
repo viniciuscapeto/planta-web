@@ -195,7 +195,7 @@ export default function App() {
 
 - **HTTP**: requisição, resposta, métodos GET e POST, códigos 200, 404, 500, cookies, cabeçalhos.
 - **HTML e CSS** continuam sendo o que o navegador entende. Todo framework, no fim, gera HTML, CSS e JavaScript.
-- **SQL e bancos relacionais**: PostgreSQL é hoje a escolha padrão de muitos projetos novos. Seu conhecimento de DBA vale ouro no backend.
+- **SQL e bancos relacionais**: PostgreSQL é hoje a escolha padrão de muitos projetos novos. Se você já trabalhou com banco de dados, esse conhecimento vale ouro no backend.
 - **Separar responsabilidades**: dados, regras e apresentação. Os nomes mudaram, o princípio não.
 
 >💡 Uma forma útil de pensar: React é o "PHP do componente". Você escreve uma função que recebe dados e devolve marcação. A diferença é que essa função pode rodar no servidor, no navegador ou nos dois.

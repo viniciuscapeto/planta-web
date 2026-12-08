@@ -771,7 +771,7 @@ O atributo ‹popover› transforma qualquer elemento num painel flutuante na to
 
 Diferença prática: **dialog** é para interações que exigem atenção (confirmar, preencher); **popover** é para coisas leves e descartáveis (menus, dicas, notificações).
 
->! Popover ainda não resolve o **posicionamento** ao lado do botão por conta própria: por padrão ele aparece no centro. Para "grudar" no botão existe o CSS **anchor positioning**, que está chegando aos navegadores. Confira o Baseline antes de depender dele.
+>! Popover ainda não resolve o **posicionamento** ao lado do botão por conta própria: por padrão ele aparece no centro. Para "grudar" no botão existe o CSS **anchor positioning**, que já chegou aos principais navegadores, mas é recente. Confira o Baseline e teste nos navegadores que seu público usa.
 
 ## template: HTML que não renderiza
 

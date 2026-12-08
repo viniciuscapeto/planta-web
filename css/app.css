@@ -18,6 +18,8 @@ button { font: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.sr:focus { width: auto; height: auto; clip: auto; z-index: 40; left: 8px; top: 8px; padding: 8px 12px; background: var(--amber); color: var(--bp); border-radius: 7px; }
+.papel :focus-visible { outline-color: var(--blue); } /* âmbar some no fundo creme */
 
 /* ---------- topo ---------- */
 .topo { position: sticky; top: 0; z-index: 30; background: var(--bp); color: var(--bink); border-bottom: 1px solid var(--bp3); }
@@ -177,7 +179,7 @@ h1 { font-size: clamp(28px, 4vw, 42px); margin: 6px 0 10px; letter-spacing: -.5p
 .metricas { width: 100%; border-collapse: collapse; font-size: 13px; }
 .metricas th, .metricas td { border-bottom: 1px solid var(--bp3); padding: 6px 8px; text-align: left; position: relative; }
 .metricas th { font: 600 11px var(--f-mono); color: var(--bmute); letter-spacing: 1px; text-transform: uppercase; }
-.metricas td.v { font-family: var(--f-mono); }
+.metricas td.v { font-family: var(--f-mono); white-space: nowrap; }
 .metricas tr.on td { background: rgba(255, 201, 77, .1); }
 .cmp-bar { height: 8px; border-radius: 4px; background: var(--line2); display: inline-block; vertical-align: middle; }
 .sim-sobre { margin-top: 26px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
@@ -265,13 +267,14 @@ h1 { font-size: clamp(28px, 4vw, 42px); margin: 6px 0 10px; letter-spacing: -.5p
 
 /* dicionário */
 .tab-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--rule); border-radius: 8px; background: var(--card); }
-table.tab { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+table.tab { border-collapse: collapse; width: 100%; font-size: 14.5px; white-space: normal; } /* .tab (aba do editor) tem nowrap */
 table.tab th, table.tab td { padding: 8px 12px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; position: relative; }
 table.tab th { background: var(--paper2); font: 600 12px var(--f-mono); letter-spacing: .5px; text-transform: uppercase; color: var(--mute); }
 table.tab tr:last-child td { border-bottom: 0; }
 table.tab td { overflow-wrap: anywhere; }
 th .rz { position: absolute; right: -3px; top: 0; bottom: 0; width: 7px; cursor: col-resize; z-index: 2; }
 th .rz:hover, th .rz:active { background: rgba(29, 95, 194, .25); }
+table.dic { min-width: 640px; } /* no celular rola dentro do .tab-wrap em vez de quebrar letra a letra */
 .dic td:first-child { color: var(--red); font-family: var(--f-mono); font-size: 13.5px; }
 .dic td:nth-child(2) { color: var(--green); font-family: var(--f-mono); font-size: 13.5px; font-weight: 600; }
 
@@ -298,7 +301,7 @@ th .rz:hover, th .rz:active { background: rgba(29, 95, 194, .25); }
 .prosa ul, .prosa ol { padding-left: 22px; margin: 0 0 14px; }
 .prosa li { margin: 4px 0; }
 .prosa li.chk { list-style: none; margin-left: -20px; }
-.prosa code, .lab code, .quiz code, .call code, .tab code { font: 500 .88em var(--f-mono); background: var(--paper2); border: 1px solid var(--rule); border-radius: 4px; padding: 0 4px; }
+.prosa code, .lab code, .quiz code, .call code, .tab code, .pc code { font: 500 .88em var(--f-mono); background: var(--paper2); border: 1px solid var(--rule); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
 .call { border-radius: 8px; padding: 12px 16px; margin: 16px 0; border: 1px solid; font-size: 15.5px; }
 .call p:last-child, .call ul:last-child { margin-bottom: 0; }
 .call-rot { display: block; font: 700 11px var(--f-mono); letter-spacing: 1.3px; text-transform: uppercase; margin-bottom: 4px; }
@@ -412,6 +415,8 @@ th .rz:hover, th .rz:active { background: rgba(29, 95, 194, .25); }
 .pc li { margin: 6px 0; }
 .pc li p { margin: 0; }
 .pc label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.pc label > div { min-width: 0; }
+.prosa, .pc, .quiz, .lab-enun { overflow-wrap: break-word; } /* URLs longas no texto não estouram a tela no celular */
 .pc input { margin-top: 6px; }
 .links-aula { max-width: 820px; font-size: 14.5px; }
 .links-aula ul { padding-left: 20px; }
@@ -429,7 +434,7 @@ th .rz:hover, th .rz:active { background: rgba(29, 95, 194, .25); }
   .painel { position: static; max-height: none; }
 }
 @media (max-width: 900px) {
-  .hero, .era { grid-template-columns: 1fr; }
+  .hero, .era { grid-template-columns: minmax(0, 1fr); }
   .aula-grid { grid-template-columns: 1fr; }
   .lateral { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); }
   .lateral .lista-mod { display: none; }
@@ -444,6 +449,7 @@ th .rz:hover, th .rz:active { background: rgba(29, 95, 194, .25); }
 @media (max-width: 640px) {
   .topo-in { gap: 10px; }
   .logo small, .topo .hub { display: none; }
+  .nav { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); padding-right: 28px; }
 }
 @media print {
   .topo, .lateral, .bar, .fim-aula { display: none !important; }

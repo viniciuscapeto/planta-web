@@ -19,7 +19,8 @@ const minutosFeitos = () => ORDEM.filter(a => feita(a.id)).reduce((s, a) => s + 
 const fmtH = min => min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? " " + (min % 60) + " min" : ""}`;
 
 /* ---------- roteador ---------- */
-const ROTAS = { "": inicio, inicio, planta, simulador, tempo, plano, aulas, aula, dicionario };
+const TITULO = document.title;
+const ROTAS = {"": inicio, inicio, planta, simulador, tempo, plano, aulas, aula, dicionario };
 function ir() {
   const [rota, ...resto] = location.hash.replace(/^#\/?/, "").split("/");
   const [nome, qs] = rota.split("?");
@@ -29,9 +30,10 @@ function ir() {
   document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("on", a.dataset.r === (nome === "aula" ? "aulas" : nome || "inicio")));
   app.replaceChildren();
   app.className = "";
+  document.title = TITULO;
   f(arg, params);
   PW.redimensionar(app);
-  if (!params.get("z")) window.scrollTo(0, 0);
+  window.scrollTo(0, 0);
 }
 addEventListener("hashchange", ir);
 
@@ -248,7 +250,7 @@ function simulador() {
   function tabela() {
     const linhas = PW.SIM_MODOS.map(m => ({ m, r: metricas(m) }));
     const max = Math.max(...linhas.map(l => l.r.INTERATIVO));
-    tab.innerHTML = "";
+    tab.innerHTML = ""; delete tab.dataset.rz;
     tab.append(el("thead", {}, el("tr", {}, ["Estratégia", "TTFB", "FCP", "LCP", "Interativo", "", "JS"].map(h => el("th", {}, h)))));
     tab.append(el("tbody", {}, linhas.map(({ m, r }) => el("tr", { class: m.id === st.modo ? "on" : "" },
       el("td", {}, el("b", {}, m.nome)), ...["TTFB", "FCP", "LCP", "INTERATIVO"].map(k => el("td", { class: "v" }, `${Math.round(r[k])} ms`)),
@@ -339,6 +341,7 @@ function simulador() {
       const x1 = X[p.de], x2 = X[p.para], t0 = performance.now();
       st.cancel = () => { cancelAnimationFrame(st.raf); pac.setAttribute("cx", -20); ok(); };
       const anima = agora => {
+        if (!svg.isConnected) { st.rodando = false; st.cancel = null; ok(); return; } /* saiu da página: para a animação */
         const k = Math.min(1, (agora - t0) / dur);
         if (x1 === x2) { const a = k * Math.PI * 2; pac.setAttribute("cx", x1 + 16 + Math.cos(a - Math.PI) * 16); pac.setAttribute("cy", y + Math.sin(a - Math.PI) * 9); }
         else { pac.setAttribute("cx", x1 + (x2 - x1) * k); pac.setAttribute("cy", y); }
@@ -415,13 +418,15 @@ function plano() {
   app.className = "papel";
   const w = el("div", { class: "wrap" });
   const pl = P.d.plano;
-  pl.perfil ??= "exdev"; pl.ritmo ??= 6; pl.inicio ??= new Date().toISOString().slice(0, 10); pl.proj ??= {};
+  const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  pl.perfil ??= "exdev"; pl.ritmo ??= 6; pl.proj ??= {};
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(pl.inicio || "")) pl.inicio = hoje();
   w.append(el("div", { class: "eyebrow" }, "Plano de estudos"),
     el("h1", {}, "Do zero ao full stack, em 8 fases"),
     el("p", { class: "lead" }, "Cada fase tem módulos de aula e um projeto prático. O cronograma se ajusta ao seu ritmo e ao seu perfil; o progresso vem das aulas que você conclui."));
   const selPerf = el("select", { onchange: e => { pl.perfil = e.target.value; P.salvar(); calc(); } }, PW.PERFIS.map(p => el("option", { value: p.id, selected: p.id === pl.perfil }, p.nome)));
   const selRit = el("select", { onchange: e => { pl.ritmo = +e.target.value; P.salvar(); calc(); } }, [3, 5, 6, 8, 10, 15].map(h => el("option", { value: h, selected: h === pl.ritmo }, `${h} h por semana`)));
-  const inIni = el("input", { type: "date", value: pl.inicio, onchange: e => { pl.inicio = e.target.value; P.salvar(); calc(); } });
+  const inIni = el("input", { type: "date", value: pl.inicio, onchange: e => { pl.inicio = e.target.value || hoje(); e.target.value = pl.inicio; P.salvar(); calc(); } });
   const res = el("div", { class: "res" });
   w.append(el("div", { class: "plano-ctl" }, el("label", {}, "Perfil", selPerf), el("label", {}, "Ritmo", selRit), el("label", {}, "Começo", inIni), res));
   const gantt = el("div", { class: "gantt" });
@@ -536,7 +541,7 @@ function aula(id) {
   const sel = el("select", { "aria-label": "Módulo", onchange: e => { const mm = MOD[e.target.value]; location.hash = `#/aula/${mm.aulas[0].id}`; } },
     MODS.map(x => el("option", { value: x.id, selected: x === m }, `${String(x.n).padStart(2, "0")} · ${x.t}`)));
   const lat = el("nav", { class: "lateral", "aria-label": "Aulas do módulo" }, sel,
-    el("h4", {}, `Módulo ${m.n} · ${progMod(m).f}/${m.aulas.length}`),
+    el("h4", { class: "mod-prog" }, `Módulo ${m.n} · ${progMod(m).f}/${m.aulas.length}`),
     el("div", { class: "lista-mod" }, m.aulas.map(x => el("a", { href: `#/aula/${x.id}`, class: (x === a ? "on " : "") + (feita(x.id) ? "ok" : "") }, el("span", { class: "ck" }, feita(x.id) ? "✔" : "○"), el("span", {}, x.t)))),
     el("h4", {}, "Atalhos"),
     el("a", { href: "#/aulas" }, "☰ Todas as aulas"), el("a", { href: "#/plano" }, "▦ Meu plano"), z ? el("a", { href: `#/planta?z=${z.id}` }, `⌂ Ver "${z.nome}" na planta`) : null);
@@ -555,6 +560,7 @@ function aula(id) {
     else { P.d.feitas[a.id] = Date.now(); P.d.log[dia] = (P.d.log[dia] || 0) + (a.min || 0); }
     P.salvar(); pintaConc();
     lat.querySelectorAll(".lista-mod a").forEach((x, i) => { const f = feita(m.aulas[i].id); x.classList.toggle("ok", f); x.querySelector(".ck").textContent = f ? "✔" : "○"; });
+    lat.querySelector(".mod-prog").textContent = `Módulo ${m.n} · ${progMod(m).f}/${m.aulas.length}`;
   };
   pintaConc();
 
@@ -589,7 +595,7 @@ function dicionario() {
   w.append(el("div", { class: "eyebrow" }, "Dicionário"),
     el("h1", {}, "Você conhecia → hoje se usa"),
     el("p", { class: "lead" }, "Para quem programou em outra época: a tradução rápida do vocabulário. Arraste a borda dos títulos para ajustar a largura das colunas."));
-  const busca = el("input", { class: "busca", type: "search", placeholder: "Filtrar (ex.: ajax, sessão, ftp)…", "aria-label": "Filtrar dicionário" });
+  const busca = el("input", { class: "busca", type: "search", placeholder: "Filtrar (ex.: ajax, session, ftp)…", "aria-label": "Filtrar dicionário" });
   const tb = el("tbody");
   const t = el("table", { class: "tab dic" }, el("thead", {}, el("tr", {}, ["Você conhecia", "Hoje se usa", "Por quê", "Aula"].map(h => el("th", {}, h)))), tb);
   w.append(busca, el("div", { class: "tab-wrap" }, t));
@@ -608,6 +614,8 @@ function dicionario() {
 
 /* ---------- partida ---------- */
 document.querySelector(".topo .hub").href = HUB;
+/* "Pular para o conteúdo": sem mudar o hash (o roteador trataria "#app" como rota e voltaria ao início) */
+document.querySelector("a.sr")?.addEventListener("click", e => { e.preventDefault(); app.focus(); });
 if (!MODS.length) console.warn("Nenhum módulo de aula carregado.");
 ir();
 })();

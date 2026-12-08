@@ -556,6 +556,7 @@ function Lab(lab, idAula, aoPassar) {
       msg.className = "lab-msg ok"; msg.textContent = "Tudo certo! Laboratório concluído. 🎉";
       P.d.labs[idAula] = Date.now(); P.salvar(); aoPassar && aoPassar();
       btnSol.hidden = false;
+      box.classList.add("feito"); const st = box.querySelector(".lab-hd span"); if (st) st.textContent = "concluído ✔";
     } else {
       msg.className = "lab-msg no"; msg.textContent = `${ok} de ${res.length} verificações passaram. Leia o que falta, ajuste e verifique de novo.`;
       if (tentativas >= 2) btnSol.hidden = false;

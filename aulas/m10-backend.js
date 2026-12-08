@@ -523,7 +523,7 @@ document.getElementById("status").textContent = "pronto";
   body: R`
 ## Você já sabe SQL. O que muda do lado da aplicação?
 
-Esta aula é rápida no SQL básico e foca no que o desenvolvedor web precisa saber sobre o banco (e no que você, DBA, vai encontrar ao revisar um projeto moderno). O **PostgreSQL** virou a escolha padrão do full stack: serviços como Neon, Supabase, AWS RDS e Vercel Postgres oferecem Postgres gerenciado, e extensões como **pgvector** (busca por similaridade para IA) e o tipo **jsonb** cobrem casos que antes pediam outro banco.
+Esta aula é rápida no SQL básico e foca no que o desenvolvedor web precisa saber sobre o banco (e no que quem vem de banco de dados vai encontrar ao revisar um projeto moderno). O **PostgreSQL** virou a escolha padrão do full stack: serviços como Neon, Supabase, AWS RDS e Vercel Postgres oferecem Postgres gerenciado, e extensões como **pgvector** (busca por similaridade para IA) e o tipo **jsonb** cobrem casos que antes pediam outro banco.
 
 >💡 Os blocos SQL desta aula rodam um **PostgreSQL de verdade no navegador** (PGlite, o Postgres compilado para WebAssembly). Aperte Rodar; o banco começa vazio a cada execução.
 
@@ -1253,7 +1253,7 @@ Com parâmetros, o texto e o valor viajam **separados** até o Postgres: o valor
 
 >⏳ Lembra do ‹mysql_real_escape_string()› e do ‹addslashes()›? Eram tentativas de "limpar" a string, e várias vezes falharam (codificações, esquecimento). A solução certa, já existente na época, sempre foi o prepared statement. No lab você vai fazer isso no próprio Postgres com ‹PREPARE›.
 
->💡 Defesa em profundidade, a sua especialidade: o usuário do banco que a aplicação usa **não** deve ser dono das tabelas nem superusuário. Dê só ‹select/insert/update/delete› no que ela precisa, e deixe as migrations com outro usuário.
+>💡 Defesa em profundidade, velha conhecida de quem administra banco: o usuário do banco que a aplicação usa **não** deve ser dono das tabelas nem superusuário. Dê só ‹select/insert/update/delete› no que ela precisa, e deixe as migrations com outro usuário.
 
 ## 2. XSS (Cross-Site Scripting)
 
@@ -1288,7 +1288,7 @@ Os buracos que sobram: ‹dangerouslySetInnerHTML› (o nome já avisa; se preci
 
 ## 3. CSRF (Cross-Site Request Forgery)
 
-Um site malicioso faz o navegador da vítima, **com os cookies dela**, enviar um POST para o seu site (‹<form action="https://banco.com/transferir">› escondido). Defesas: cookies ‹SameSite=Lax› (o padrão nos navegadores modernos), não alterar nada em GET e, nas **Server Actions**, o Next compara os cabeçalhos ‹Origin› e ‹Host› e recusa chamadas de outra origem. Bibliotecas de autenticação acrescentam tokens anti-CSRF onde precisa.
+Um site malicioso faz o navegador da vítima, **com os cookies dela**, enviar um POST para o seu site (‹<form action="https://banco.com/transferir">› escondido). Defesas: cookies ‹SameSite=Lax› (defina explicitamente: só os navegadores baseados no Chromium aplicam Lax por padrão), não alterar nada em GET e, nas **Server Actions**, o Next compara os cabeçalhos ‹Origin› e ‹Host› e recusa chamadas de outra origem. Bibliotecas de autenticação acrescentam tokens anti-CSRF onde precisa.
 
 ## 4. CORS não é proteção do servidor
 

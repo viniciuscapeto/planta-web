@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>validador</title>
+<link rel="stylesheet" href="../css/app.css">
+</head><body>
+<div id="raiz"></div>
+<script src="../js/lab.js"></script>
+<script>
+/* uso: validar.html?m=m06-react  (vários: ?m=m01-html,m02-css) */
+(async () => {
+  const rel = { modulos: [], erros: [] };
+  window.__relatorio = null;
+  const nomes = new URLSearchParams(location.search).get("m").split(",");
+  for (const n of nomes) {
+    try {
+      await new Promise((ok, erro) => { const s = document.createElement("script"); s.src = `../aulas/${n}.js?v=${Date.now()}`; s.onload = ok; s.onerror = () => erro(new Error("não carregou " + n)); document.head.append(s); });
+    } catch (e) { rel.erros.push(String(e.message)); }
+  }
+  const raiz = document.getElementById("raiz");
+  try { await PW.carregarBabel(); } catch (e) { rel.erros.push(e.message); }
+  const IDS = new Set();
+  for (const M of (window.MODULOS || [])) {
+    const rm = { id: M.id, aulas: [] };
+    rel.modulos.push(rm);
+    for (const k of ["id", "t", "zona", "fase", "resumo", "aulas"]) if (M[k] == null) rel.erros.push(`${M.id}: módulo sem campo ${k}`);
+    for (const A of M.aulas || []) {
+      const ra = { id: A.id, problemas: [] };
+      rm.aulas.push(ra);
+      if (IDS.has(A.id)) ra.problemas.push("id repetido"); IDS.add(A.id);
+      for (const k of ["id", "t", "min", "body"]) if (A[k] == null) ra.problemas.push("sem campo " + k);
+      /* corpo renderiza? blocos live rodam sem erro? */
+      const caixa = document.createElement("div"); raiz.replaceChildren(caixa);
+      try { caixa.append(PW.md(A.body, { aula: null })); } catch (e) { ra.problemas.push("markdown quebrou: " + e.message); }
+      if (/`/.test(A.body) && !/~~~/.test(A.body)) ra.problemas.push("crase solta no body (use ‹código›)");
+      const vivos = [...caixa.querySelectorAll(".vivo")];
+      for (let i = 0; i < vivos.length; i++) {
+        /* o bloco roda sozinho via IntersectionObserver; aqui esperamos um pouco e lemos o console */
+        vivos[i].scrollIntoView();
+        await new Promise(r => setTimeout(r, vivos[i].querySelector(".t-sql") ? 300 : 2500));
+        const errs = [...vivos[i].querySelectorAll(".cons .ln.error")].map(x => x.textContent);
+        if (errs.length) ra.problemas.push(`bloco live #${i + 1}: ${errs.join(" | ")}`);
+      }
+      if (A.quiz) A.quiz.forEach((q, i) => { if (!(q.o && q.o[q.c] != null && q.exp)) ra.problemas.push(`quiz ${i + 1} incompleto (o, c, exp)`); });
+      if (A.lab) {
+        const L = A.lab;
+        for (const k of ["tipo", "enun", "arquivos", "sol", "testes"]) if (L[k] == null) ra.problemas.push("lab sem " + k);
+        if (L.sol && L.arquivos) {
+          try {
+            const bs = PW.Bancada({ tipo: L.tipo, arquivos: L.sol, setup: L.setup, chave: null });
+            raiz.append(bs.box);
+            const r1 = await bs.testar(L.testes);
+            ra.solucao = r1.map(x => x.ok);
+            r1.forEach((x, i) => { if (!x.ok) ra.problemas.push(`SOLUÇÃO falha no teste ${i + 1} (${L.testes[i].d}): ${x.msg || ""}`); });
+            const bi = PW.Bancada({ tipo: L.tipo, arquivos: L.arquivos, setup: L.setup, chave: null });
+            raiz.append(bi.box);
+            const r2 = await bi.testar(L.testes);
+            ra.inicial = r2.map(x => x.ok);
+            if (r2.every(x => x.ok)) ra.problemas.push("o código INICIAL já passa em todos os testes");
+          } catch (e) { ra.problemas.push("lab quebrou: " + e.message); }
+        }
+      }
+    }
+  }
+  rel.resumo = rel.modulos.map(m => `${m.id}: ${m.aulas.length} aulas, ${m.aulas.filter(a => a.problemas.length).length} com problema`);
+  window.__relatorio = rel;
+})();
+</script>
+</body></html>

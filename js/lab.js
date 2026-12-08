@@ -307,9 +307,10 @@ async function montar(tipo, arq, setup) {
     const js = arq.js ? `<script>${scr(arq.js)}<\/script>` : "";
     const st = setup ? `<script>${scr(setup)}<\/script>` : "";
     if (temDoc) {
-      let doc = html.replace(/<head([^>]*)>/i, `<head$1>${harness}<style>${BASE_CSS}</style>${css}`);
+      /* substituição por função: o "$" do código não pode ser lido como padrão de replace */
+      let doc = html.replace(/<head([^>]*)>/i, (_, a) => `<head${a}>${harness}<style>${BASE_CSS}</style>${css}`);
       if (doc === html) doc = harness + css + doc;
-      doc = /<\/body>/i.test(doc) ? doc.replace(/<\/body>/i, `${st}${js}${fim}</body>`) : doc + st + js + fim;
+      doc = /<\/body>/i.test(doc) ? doc.replace(/<\/body>/i, () => `${st}${js}${fim}</body>`) : doc + st + js + fim;
       return { html: doc, rid };
     }
     return { html: `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${harness}<style>${BASE_CSS}</style>${css}</head><body>${html}${st}${js}${fim}</body></html>`, rid };

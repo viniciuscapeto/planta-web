@@ -157,9 +157,9 @@ O Dockerfile tem **estágios** (*multi-stage build*): instala, compila e, no fin
 >💡 Domínio próprio: nas plataformas, você aponta o DNS do domínio (um registro ‹CNAME› ou ‹A›) e o certificado HTTPS é emitido e renovado sozinho. Nada de comprar certificado SSL e instalar à mão.
 `,
   quiz: [
-    { p: "O que é um preview deploy?", o: ["Um deploy de produção feito à noite", "Um deploy automático de cada branch/PR, com URL própria, para revisar antes do merge", "Uma imagem Docker de teste"], c: 1, exp: "Cada pull request ganha um ambiente próprio. O revisor testa o resultado real sem baixar o código, e só depois do merge vai para produção." },
+    { p: "O que é um preview deploy?", o: ["Um deploy automático de cada branch/PR, com URL própria, para revisar antes do merge", "Um deploy de produção feito à noite", "Uma imagem Docker de teste"], c: 0, exp: "Cada pull request ganha um ambiente próprio. O revisor testa o resultado real sem baixar o código, e só depois do merge vai para produção." },
     { p: "Por que não guardar estado (ex.: sessões) na memória do servidor num deploy serverless?", o: ["Porque é proibido pelo Next.js", "Porque as funções sobem e somem sob demanda e podem existir várias cópias ao mesmo tempo", "Porque a memória é muito cara"], c: 1, exp: "Cada requisição pode cair numa instância diferente, e instâncias são descartadas. Estado precisa ir para banco, cache externo ou cookies." },
-    { p: "Para que serve ‹pnpm install --frozen-lockfile› no build?", o: ["Deixar a instalação mais rápida", "Garantir que as versões instaladas sejam exatamente as do lockfile, falhando se ele estiver desatualizado", "Congelar o Node.js"], c: 1, exp: "Assim o build de produção usa as mesmas versões que você testou, sem surpresas." },
+    { p: "Para que serve ‹pnpm install --frozen-lockfile› no build?", o: ["Deixar a instalação mais rápida", "Congelar o Node.js", "Garantir que as versões instaladas sejam exatamente as do lockfile, falhando se ele estiver desatualizado"], c: 2, exp: "Assim o build de produção usa as mesmas versões que você testou, sem surpresas." },
   ],
   pc: [
     "Crie uma conta na Vercel entrando com o GitHub.",
@@ -369,8 +369,8 @@ console.log(paraYaml(workflow));
   },
   quiz: [
     { p: "O que acontece com os passos seguintes quando um step do job falha?", o: ["Continuam normalmente", "Não rodam (a não ser que tenham condição como if: failure())", "O GitHub tenta de novo para sempre"], c: 1, exp: "Por padrão o job para no primeiro passo que falha. Passos com ‹if: failure()› ou ‹if: always()› são a exceção, úteis para enviar relatórios." },
-    { p: "Onde devem ficar senhas e tokens usados no CI?", o: ["No próprio arquivo YAML", "Em Settings → Secrets and variables → Actions, acessados com a sintaxe de secrets", "Num arquivo .env commitado"], c: 1, exp: "Secrets ficam criptografados no GitHub, não aparecem nos logs e não vão para o repositório." },
-    { p: "Como impedir que código com testes quebrados chegue à main?", o: ["Pedindo para todos rodarem os testes", "Protegendo a branch main e exigindo que o check do CI passe antes do merge", "Desligando o deploy automático"], c: 1, exp: "Regras de proteção de branch (ou rulesets) tornam o CI obrigatório: o botão de merge fica bloqueado enquanto o check estiver vermelho." },
+    { p: "Onde devem ficar senhas e tokens usados no CI?", o: ["No próprio arquivo YAML", "Num arquivo .env commitado", "Em Settings → Secrets and variables → Actions, acessados com a sintaxe de secrets"], c: 2, exp: "Secrets ficam criptografados no GitHub, não aparecem nos logs e não vão para o repositório." },
+    { p: "Como impedir que código com testes quebrados chegue à main?", o: ["Pedindo para todos rodarem os testes", "Desligando o deploy automático", "Protegendo a branch main e exigindo que o check do CI passe antes do merge"], c: 2, exp: "Regras de proteção de branch (ou rulesets) tornam o CI obrigatório: o botão de merge fica bloqueado enquanto o check estiver vermelho." },
   ],
   pc: [
     "No seu projeto, crie ‹.github/workflows/ci.yml› com o primeiro workflow da aula (ajuste os nomes dos scripts ao seu ‹package.json›).",
@@ -547,8 +547,8 @@ try {
     ],
   },
   quiz: [
-    { p: "Uma variável NEXT_PUBLIC_API_KEY com a chave de um serviço pago é:", o: ["Segura, porque está numa variável de ambiente", "Pública: o valor é embutido no JavaScript enviado ao navegador", "Visível só para usuários logados"], c: 1, exp: "Tudo com ‹NEXT_PUBLIC_› é copiado para o bundle do cliente no build. Chaves secretas ficam sem o prefixo e são usadas só no servidor." },
-    { p: "Você commitou sem querer a senha do banco. O que fazer primeiro?", o: ["Apagar o arquivo e fazer outro commit", "Trocar a senha (rotacionar o segredo) imediatamente", "Tornar o repositório privado"], c: 1, exp: "O segredo continua no histórico do Git e pode já ter sido copiado. A única correção segura é invalidar o valor antigo e gerar um novo." },
+    { p: "Uma variável NEXT_PUBLIC_API_KEY com a chave de um serviço pago é:", o: ["Segura, porque está numa variável de ambiente", "Visível só para usuários logados", "Pública: o valor é embutido no JavaScript enviado ao navegador"], c: 2, exp: "Tudo com ‹NEXT_PUBLIC_› é copiado para o bundle do cliente no build. Chaves secretas ficam sem o prefixo e são usadas só no servidor." },
+    { p: "Você commitou sem querer a senha do banco. O que fazer primeiro?", o: ["Trocar a senha (rotacionar o segredo) imediatamente", "Apagar o arquivo e fazer outro commit", "Tornar o repositório privado"], c: 0, exp: "O segredo continua no histórico do Git e pode já ter sido copiado. A única correção segura é invalidar o valor antigo e gerar um novo." },
     { p: "Para que serve um arquivo .env.example no repositório?", o: ["Guardar os segredos de produção", "Documentar quais variáveis o projeto precisa, com valores de exemplo", "Substituir o .env.local"], c: 1, exp: "Quem clona o projeto copia ‹.env.example› para ‹.env.local› e preenche com os próprios valores." },
   ],
   pc: [
@@ -740,9 +740,9 @@ Corrija **só com CSS e atributos HTML**:
     ],
   },
   quiz: [
-    { p: "Qual métrica mede o quanto a página demora para reagir a um clique?", o: ["LCP", "INP", "CLS"], c: 1, exp: "INP (Interaction to Next Paint) mede o tempo entre a interação e a próxima atualização da tela. Substituiu o FID em 2024." },
-    { p: "Qual a forma mais simples de evitar layout shift de imagens?", o: ["Usar loading=\"lazy\" em todas", "Informar width e height (ou aspect-ratio) para o navegador reservar o espaço", "Converter para PNG"], c: 1, exp: "Com as dimensões, o navegador sabe a proporção antes de baixar a imagem e reserva a área certa." },
-    { p: "Lighthouse e PageSpeed Insights diferem porque:", o: ["São a mesma coisa", "O PageSpeed também mostra dados reais de usuários (CrUX), além do teste de laboratório", "O Lighthouse só funciona no Firefox"], c: 1, exp: "Lighthouse é uma simulação; o PageSpeed Insights junta essa simulação com dados de campo de usuários reais do Chrome, quando há tráfego suficiente." },
+    { p: "Qual métrica mede o quanto a página demora para reagir a um clique?", o: ["INP", "LCP", "CLS"], c: 0, exp: "INP (Interaction to Next Paint) mede o tempo entre a interação e a próxima atualização da tela. Substituiu o FID em 2024." },
+    { p: "Qual a forma mais simples de evitar layout shift de imagens?", o: ["Usar loading=\"lazy\" em todas", "Converter para PNG", "Informar width e height (ou aspect-ratio) para o navegador reservar o espaço"], c: 2, exp: "Com as dimensões, o navegador sabe a proporção antes de baixar a imagem e reserva a área certa." },
+    { p: "Lighthouse e PageSpeed Insights diferem porque:", o: ["O PageSpeed também mostra dados reais de usuários (CrUX), além do teste de laboratório", "São a mesma coisa", "O Lighthouse só funciona no Firefox"], c: 0, exp: "Lighthouse é uma simulação; o PageSpeed Insights junta essa simulação com dados de campo de usuários reais do Chrome, quando há tráfego suficiente." },
   ],
   pc: [
     "Abra um site que você usa, DevTools → Lighthouse → modo Navigation, categoria Performance, dispositivo Mobile. Leia as 3 principais sugestões.",
@@ -929,9 +929,9 @@ log.error("falha_ao_salvar", { erro: new Error("conexão recusada") });
     ],
   },
   quiz: [
-    { p: "Qual a principal vantagem de logs estruturados (JSON) em vez de texto livre?", o: ["Ocupam menos espaço", "Permitem filtrar, agregar e buscar por campos", "Ficam coloridos no terminal"], c: 1, exp: "Com campos, a ferramenta de logs responde perguntas como \"todas as requisições do usuário X que demoraram mais de 1 s\"." },
+    { p: "Qual a principal vantagem de logs estruturados (JSON) em vez de texto livre?", o: ["Ocupam menos espaço", "Ficam coloridos no terminal", "Permitem filtrar, agregar e buscar por campos"], c: 2, exp: "Com campos, a ferramenta de logs responde perguntas como \"todas as requisições do usuário X que demoraram mais de 1 s\"." },
     { p: "O que NÃO deve aparecer num log?", o: ["ID da requisição", "Senhas, tokens e dados pessoais sensíveis", "Duração da operação"], c: 1, exp: "Logs são lidos por muitas pessoas e guardados por muito tempo. Mascare segredos e dados sensíveis." },
-    { p: "Para que serve um alerta como \"taxa de erro > 2% por 5 minutos\"?", o: ["Avisar sobre cada erro individual", "Avisar só quando há um problema real e persistente, evitando ruído", "Desligar o site automaticamente"], c: 1, exp: "Alertas com limite e janela de tempo evitam a fadiga de alertas, em que ninguém mais presta atenção às notificações." },
+    { p: "Para que serve um alerta como \"taxa de erro > 2% por 5 minutos\"?", o: ["Avisar só quando há um problema real e persistente, evitando ruído", "Avisar sobre cada erro individual", "Desligar o site automaticamente"], c: 0, exp: "Alertas com limite e janela de tempo evitam a fadiga de alertas, em que ninguém mais presta atenção às notificações." },
   ],
   pc: [
     "Crie uma conta gratuita no Sentry e rode ‹npx @sentry/wizard@latest -i nextjs› num projeto Next.js de teste.",
@@ -1284,7 +1284,7 @@ resumir("Hoje estudei Server Components e Server Actions.")
   },
   quiz: [
     { p: "Onde deve ficar a chave de API do provedor de IA num app Next.js?", o: ["Numa variável NEXT_PUBLIC_ para o cliente chamar direto", "Só no servidor (variável sem NEXT_PUBLIC_), usada por um Route Handler ou Server Action", "No localStorage do usuário"], c: 1, exp: "O navegador chama a sua rota; a sua rota, no servidor, usa a chave. Assim ela nunca chega ao usuário." },
-    { p: "Qual destas é uma boa prática ao usar um assistente de código?", o: ["Aceitar todas as sugestões sem ler, para ganhar tempo", "Dar tarefas pequenas, ler o diff e deixar testes e CI validarem", "Colar o .env no prompt para ele entender a configuração"], c: 1, exp: "Você continua responsável pelo código. Tarefas pequenas facilitam a revisão, e testes pegam o que passar despercebido." },
+    { p: "Qual destas é uma boa prática ao usar um assistente de código?", o: ["Dar tarefas pequenas, ler o diff e deixar testes e CI validarem", "Aceitar todas as sugestões sem ler, para ganhar tempo", "Colar o .env no prompt para ele entender a configuração"], c: 0, exp: "Você continua responsável pelo código. Tarefas pequenas facilitam a revisão, e testes pegam o que passar despercebido." },
     { p: "O que é prompt injection?", o: ["Um tipo de SQL injection no banco", "Texto do usuário com instruções que tentam fazer o modelo ignorar as suas regras", "Um erro de digitação no prompt"], c: 1, exp: "Por isso a saída do modelo é tratada como não confiável e o modelo não deve ter permissões que o usuário não teria." },
   ],
   pc: [

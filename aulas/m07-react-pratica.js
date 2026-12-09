@@ -437,9 +437,9 @@ export default function App() {
     ]
   },
   quiz: [
-    { p: "O servidor respondeu 404. O que o ‹fetch› faz?", o: ["Rejeita a Promise e cai no catch", "Resolve normalmente; você precisa checar ‹r.ok›", "Tenta de novo automaticamente"], c: 1, exp: "fetch só rejeita em falha de rede (ou cancelamento). Status de erro HTTP chega no then; confira r.ok ou r.status." },
+    { p: "O servidor respondeu 404. O que o ‹fetch› faz?", o: ["Resolve normalmente; você precisa checar ‹r.ok›", "Rejeita a Promise e cai no catch", "Tenta de novo automaticamente"], c: 0, exp: "fetch só rejeita em falha de rede (ou cancelamento). Status de erro HTTP chega no then; confira r.ok ou r.status." },
     { p: "Para que serve o ‹controle.abort()› na limpeza do efeito?", o: ["Para liberar memória do navegador", "Para cancelar a requisição anterior quando o id muda ou o componente sai, evitando que uma resposta velha sobrescreva a nova", "Para impedir o StrictMode de rodar o efeito duas vezes"], c: 1, exp: "É o antídoto da condição de corrida: só a resposta da requisição atual pode atualizar o estado." },
-    { p: "Qual destas coisas o TanStack Query faz e o useEffect manual não faz sozinho?", o: ["Renderizar JSX", "Cache por chave, deduplicação, nova tentativa e revalidação", "Substituir o fetch por XMLHttpRequest"], c: 1, exp: "TanStack Query é uma camada de cache e sincronização de dados do servidor; o fetch continua sendo seu." }
+    { p: "Qual destas coisas o TanStack Query faz e o useEffect manual não faz sozinho?", o: ["Renderizar JSX", "Substituir o fetch por XMLHttpRequest", "Cache por chave, deduplicação, nova tentativa e revalidação"], c: 2, exp: "TanStack Query é uma camada de cache e sincronização de dados do servidor; o fetch continua sendo seu." }
   ],
   pc: [
     "No seu projeto Vite + React, instale: ‹pnpm add @tanstack/react-query›.",
@@ -657,7 +657,7 @@ export default function App() {
     ]
   },
   quiz: [
-    { p: "Qual a diferença principal entre ‹useRef› e ‹useState›?", o: ["useRef só funciona com elementos do DOM", "Mudar ref.current não causa nova renderização; mudar o estado causa", "useState não sobrevive entre renderizações"], c: 1, exp: "Ambos persistem entre renderizações, mas só o estado avisa o React para redesenhar." },
+    { p: "Qual a diferença principal entre ‹useRef› e ‹useState›?", o: ["useRef só funciona com elementos do DOM", "useState não sobrevive entre renderizações", "Mudar ref.current não causa nova renderização; mudar o estado causa"], c: 2, exp: "Ambos persistem entre renderizações, mas só o estado avisa o React para redesenhar." },
     { p: "O que um reducer deve fazer?", o: ["Chamar a API e salvar no banco", "Receber o estado atual e uma ação e devolver o próximo estado, sem mutar e sem efeitos colaterais", "Alterar o DOM diretamente"], c: 1, exp: "Reducer é função pura: mesma entrada, mesma saída. Efeitos (API, DOM) ficam fora dele." },
     { p: "Quando o ‹useReducer› costuma ser melhor que vários ‹useState›?", o: ["Quando o estado é um único booleano", "Quando há várias partes de estado que mudam juntas e muitas ações com regras", "Sempre, useState está obsoleto"], c: 1, exp: "Reducer centraliza regras complexas. Para valores simples e independentes, useState continua ótimo." }
   ],
@@ -1065,7 +1065,7 @@ export default function App() {
     ]
   },
   quiz: [
-    { p: "Dois componentes chamam o mesmo hook ‹useContador()›. Eles compartilham o contador?", o: ["Sim, hooks são globais", "Não, cada componente tem seu próprio estado; hooks compartilham lógica, não dados", "Só se estiverem no mesmo arquivo"], c: 1, exp: "Cada chamada de hook cria estado próprio para aquele componente. Para compartilhar dados, eleve o estado ou use Context." },
+    { p: "Dois componentes chamam o mesmo hook ‹useContador()›. Eles compartilham o contador?", o: ["Sim, hooks são globais", "Só se estiverem no mesmo arquivo", "Não, cada componente tem seu próprio estado; hooks compartilham lógica, não dados"], c: 2, exp: "Cada chamada de hook cria estado próprio para aquele componente. Para compartilhar dados, eleve o estado ou use Context." },
     { p: "Por que o nome do hook customizado precisa começar com ‹use›?", o: ["É só estética", "Para o React e o ESLint reconhecerem que ali há hooks e aplicarem as regras dos hooks", "Para ele rodar no servidor"], c: 1, exp: "A convenção permite que as ferramentas verifiquem as regras (topo do componente, ordem fixa)." },
     { p: "No ‹useDebounce›, qual linha faz o atraso 'reiniciar' a cada tecla?", o: ["‹useState(valor)›", "A limpeza ‹return () => clearTimeout(id)›", "‹return atrasado›"], c: 1, exp: "Quando o valor muda, o React roda a limpeza do efeito anterior (cancelando o timer) antes de criar um novo." }
   ],
@@ -1288,8 +1288,8 @@ export default function App() {
   },
   quiz: [
     { p: "O que ‹useActionState(acao, inicial)› devolve?", o: ["Só o resultado da ação", "O estado atual (resultado da última execução), a função para usar no form e um booleano de pendente", "Uma Promise"], c: 1, exp: "‹const [estado, acaoDoForm, pendente] = useActionState(...)›: resultado, ação para o ‹<form action>› e se está rodando." },
-    { p: "Para que serve ‹useOptimistic›?", o: ["Para evitar renderizações", "Para mostrar na hora um estado provisório enquanto a Action roda, voltando ao real quando ela termina", "Para fazer cache de requisições"], c: 1, exp: "É a atualização otimista: a interface responde imediatamente e se corrige se o servidor falhar." },
-    { p: "Por que ‹use(fetch(url))› direto no corpo do componente é um problema?", o: ["Porque use só lê Context", "Porque cada renderização cria uma Promise nova e o componente nunca sai da suspensão", "Porque fetch não devolve Promise"], c: 1, exp: "A Promise precisa ser estável (cacheada ou vinda de fora, por exemplo de um Server Component)." }
+    { p: "Para que serve ‹useOptimistic›?", o: ["Para evitar renderizações", "Para fazer cache de requisições", "Para mostrar na hora um estado provisório enquanto a Action roda, voltando ao real quando ela termina"], c: 2, exp: "É a atualização otimista: a interface responde imediatamente e se corrige se o servidor falhar." },
+    { p: "Por que ‹use(fetch(url))› direto no corpo do componente é um problema?", o: ["Porque cada renderização cria uma Promise nova e o componente nunca sai da suspensão", "Porque use só lê Context", "Porque fetch não devolve Promise"], c: 0, exp: "A Promise precisa ser estável (cacheada ou vinda de fora, por exemplo de um Server Component)." }
   ],
   links: [
     { t: "react.dev: React 19 (blog)", u: "https://react.dev/blog/2024/12/05/react-19" },
@@ -1495,9 +1495,9 @@ export default function App() {
     ]
   },
   quiz: [
-    { p: "Por que ‹memo(Lista)› sozinho não adianta se o pai passa ‹onClicar={() => ...}›?", o: ["Porque memo só funciona com classes", "Porque a arrow function é recriada a cada renderização, então a prop é sempre 'nova' na comparação", "Porque funções não podem ser props"], c: 1, exp: "memo compara props por referência. Uma função nova a cada renderização quebra a comparação; useCallback (ou o React Compiler) mantém a mesma referência." },
+    { p: "Por que ‹memo(Lista)› sozinho não adianta se o pai passa ‹onClicar={() => ...}›?", o: ["Porque a arrow function é recriada a cada renderização, então a prop é sempre 'nova' na comparação", "Porque memo só funciona com classes", "Porque funções não podem ser props"], c: 0, exp: "memo compara props por referência. Uma função nova a cada renderização quebra a comparação; useCallback (ou o React Compiler) mantém a mesma referência." },
     { p: "O que o React Compiler faz?", o: ["Transforma React em Vue", "Aplica memoização automaticamente no build, dispensando memo/useMemo/useCallback na maioria dos casos", "Remove o Virtual DOM"], c: 1, exp: "Ele analisa os componentes e insere a memoização sozinho, desde que o código siga as regras do React." },
-    { p: "Qual é o primeiro passo antes de otimizar um componente lento?", o: ["Envolver tudo com useMemo", "Medir com o Profiler do React DevTools para achar o gargalo real", "Trocar React por jQuery"], c: 1, exp: "Otimização sem medição costuma mirar no lugar errado e só deixa o código mais complexo." }
+    { p: "Qual é o primeiro passo antes de otimizar um componente lento?", o: ["Medir com o Profiler do React DevTools para achar o gargalo real", "Envolver tudo com useMemo", "Trocar React por jQuery"], c: 0, exp: "Otimização sem medição costuma mirar no lugar errado e só deixa o código mais complexo." }
   ],
   pc: [
     "Instale a extensão React Developer Tools no seu navegador.",

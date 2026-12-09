@@ -147,9 +147,9 @@ console.log(formatarPreco(10.5), media([7, 8, 9]), lerNumero("12,5"));
     ]
   },
   quiz: [
-    { p: "Um objeto chega da API com ‹idade: \"30\"› (texto), mas o tipo diz ‹number›. O que o TypeScript faz em tempo de execução?", o: ["Lança um erro de tipo", "Converte para número", "Nada: os tipos já foram removidos"], c: 2, exp: "Os tipos existem só na edição e na compilação. Para checar dados externos em runtime, use validação (por exemplo, Zod)." },
+    { p: "Um objeto chega da API com ‹idade: \"30\"› (texto), mas o tipo diz ‹number›. O que o TypeScript faz em tempo de execução?", o: ["Lança um erro de tipo", "Nada: os tipos já foram removidos", "Converte para número"], c: 1, exp: "Os tipos existem só na edição e na compilação. Para checar dados externos em runtime, use validação (por exemplo, Zod)." },
     { p: "Quando você deve escrever tipos explicitamente?", o: ["Em toda variável", "Principalmente em parâmetros de função e nas fronteiras com dados externos", "Nunca, a inferência faz tudo"], c: 1, exp: "Variáveis locais são inferidas. Parâmetros não têm de onde inferir, e dados externos precisam de um tipo declarado (e validado)." },
-    { p: "Qual a diferença entre ‹any› e ‹unknown›?", o: ["Nenhuma", "any desliga a checagem; unknown exige verificar o tipo antes de usar", "unknown é só para números"], c: 1, exp: "Com ‹unknown› o TS não deixa você usar o valor até provar o que ele é (com ‹typeof›, ‹in› etc.). ‹any› aceita tudo, inclusive erros." }
+    { p: "Qual a diferença entre ‹any› e ‹unknown›?", o: ["‹unknown› só aceita valores nulos; ‹any› aceita qualquer coisa", "unknown é só para números", "any desliga a checagem; unknown exige verificar o tipo antes de usar"], c: 2, exp: "Com ‹unknown› o TS não deixa você usar o valor até provar o que ele é (com ‹typeof›, ‹in› etc.). ‹any› aceita tudo, inclusive erros." }
   ],
   pc: [
     "No VS Code, crie uma pasta, rode ‹pnpm init› e ‹pnpm add -D typescript›, depois ‹pnpm tsc --init›.",
@@ -337,8 +337,8 @@ const v: number = valorFinal(p);`, espera: "ok" }
   },
   quiz: [
     { p: "O que significa ‹email?: string› num tipo?", o: ["email é obrigatório", "email pode faltar; seu tipo é string | undefined", "email pode ser qualquer coisa"], c: 1, exp: "O ‹?› marca a propriedade como opcional. Ao usar, você precisa tratar o caso ‹undefined›." },
-    { p: "Qual a vantagem de ‹type Status = \"pago\" | \"pendente\"› sobre ‹status: string›?", o: ["Ocupa menos memória", "O editor só aceita os valores listados e avisa erros de digitação", "Permite valores numéricos"], c: 1, exp: "Literal types fecham o conjunto de valores válidos, como um CHECK no banco, e o autocompletar sugere as opções." },
-    { p: "O TypeScript é \"estrutural\". Isso quer dizer que:", o: ["Um objeto é compatível com um tipo se tiver o formato exigido, independentemente do nome", "Só classes podem ser tipadas", "Os tipos ficam salvos na estrutura do objeto em runtime"], c: 0, exp: "O que conta é ter as propriedades certas com os tipos certos. Não é preciso declarar que o objeto \"implementa\" o tipo." }
+    { p: "Qual a vantagem de ‹type Status = \"pago\" | \"pendente\"› sobre ‹status: string›?", o: ["Ocupa menos memória", "Permite valores numéricos", "O editor só aceita os valores listados e avisa erros de digitação"], c: 2, exp: "Literal types fecham o conjunto de valores válidos, como um CHECK no banco, e o autocompletar sugere as opções." },
+    { p: "O TypeScript é \"estrutural\". Isso quer dizer que:", o: ["Só classes podem ser tipadas", "Os tipos ficam salvos na estrutura do objeto em runtime", "Um objeto é compatível com um tipo se tiver o formato exigido, independentemente do nome"], c: 2, exp: "O que conta é ter as propriedades certas com os tipos certos. Não é preciso declarar que o objeto \"implementa\" o tipo." }
   ],
   links: [
     { t: "TypeScript: Object Types", u: "https://www.typescriptlang.org/docs/handbook/2/objects.html" },
@@ -528,7 +528,7 @@ descrever(true);`, espera: "ok" },
     ]
   },
   quiz: [
-    { p: "O que torna uma union \"discriminada\"?", o: ["Ter mais de dois tipos", "Cada variante ter um campo com um valor literal diferente (ex.: tipo: \"circulo\")", "Usar a palavra-chave discriminated"], c: 1, exp: "O campo literal comum (o discriminante) permite ao TS saber qual variante está em uso só de checar esse campo." },
+    { p: "O que torna uma union \"discriminada\"?", o: ["Ter mais de dois tipos", "Usar a palavra-chave discriminated", "Cada variante ter um campo com um valor literal diferente (ex.: tipo: \"circulo\")"], c: 2, exp: "O campo literal comum (o discriminante) permite ao TS saber qual variante está em uso só de checar esse campo." },
     { p: "Para que serve atribuir o valor a ‹never› no ‹default› de um switch?", o: ["Deixar o código mais rápido", "Fazer o editor acusar quando surgir uma variante não tratada", "Ignorar casos desconhecidos"], c: 1, exp: "Se todos os casos foram tratados, o valor no default tem tipo ‹never›. Se aparecer um caso novo, o tipo não é mais ‹never› e o TS mostra o erro." },
     { p: "Qual verificação distingue um array de um objeto comum?", o: ["‹typeof x === \"array\"›", "‹Array.isArray(x)›", "‹x.length > 0›"], c: 1, exp: "‹typeof› retorna ‹\"object\"› para arrays. ‹Array.isArray› é a forma correta (e o TS entende como narrowing)." }
   ],
@@ -693,9 +693,9 @@ console.log(agruparPor([{ s: "a" }, { s: "b" }, { s: "a" }], "s"));
     ]
   },
   quiz: [
-    { p: "Qual o tipo de ‹primeiro([\"a\", \"b\"])› se ‹function primeiro<T>(xs: T[]): T | undefined›?", o: ["any", "string | undefined", "T"], c: 1, exp: "O TS infere ‹T = string› pelo argumento, então o retorno é ‹string | undefined›." },
-    { p: "O que ‹K extends keyof T› garante?", o: ["Que K é uma das chaves de T", "Que K é um número", "Que T tem exatamente uma chave"], c: 0, exp: "‹keyof T› é a união das chaves de T. Com a restrição, só nomes de campos existentes são aceitos." },
-    { p: "Qual o tipo de retorno de ‹async function f() { return 1 }›?", o: ["number", "Promise<number>", "void"], c: 1, exp: "Toda função ‹async› retorna uma Promise do valor retornado." }
+    { p: "Qual o tipo de ‹primeiro([\"a\", \"b\"])› se ‹function primeiro<T>(xs: T[]): T | undefined›?", o: ["any", "T", "string | undefined"], c: 2, exp: "O TS infere ‹T = string› pelo argumento, então o retorno é ‹string | undefined›." },
+    { p: "O que ‹K extends keyof T› garante?", o: ["Que K é um número", "Que T tem exatamente uma chave", "Que K é uma das chaves de T"], c: 2, exp: "‹keyof T› é a união das chaves de T. Com a restrição, só nomes de campos existentes são aceitos." },
+    { p: "Qual o tipo de retorno de ‹async function f() { return 1 }›?", o: ["number", "void", "Promise<number>"], c: 2, exp: "Toda função ‹async› retorna uma Promise do valor retornado." }
   ],
   links: [
     { t: "TypeScript: More on Functions", u: "https://www.typescriptlang.org/docs/handbook/2/functions.html" },
@@ -900,8 +900,8 @@ buscarUsuario(1).then((u) => console.log(u.nome));
   },
   quiz: [
     { p: "Qual tipo representa \"Usuario sem o campo senhaHash\"?", o: ["‹Pick<Usuario, \"senhaHash\">›", "‹Omit<Usuario, \"senhaHash\">›", "‹Partial<Usuario>›"], c: 1, exp: "‹Omit› remove os campos listados. ‹Pick› faria o contrário: só o ‹senhaHash›." },
-    { p: "O que ‹(await resp.json()) as Usuario› garante em runtime?", o: ["Que os dados têm o formato de Usuario", "Nada: é só uma afirmação para o compilador", "Que a resposta foi 200"], c: 1, exp: "‹as› não verifica nada. Para garantir, valide (type guard ou Zod) tratando o JSON como ‹unknown›." },
-    { p: "Qual a vantagem principal do Zod sobre escrever só o ‹type›?", o: ["Ele deixa o código mais curto", "Valida em tempo de execução e gera o tipo a partir do mesmo esquema", "Ele substitui o TypeScript"], c: 1, exp: "O esquema é a fonte única: valida dados reais em runtime e, com ‹z.infer›, fornece o tipo estático." }
+    { p: "O que ‹(await resp.json()) as Usuario› garante em runtime?", o: ["Nada: é só uma afirmação para o compilador", "Que os dados têm o formato de Usuario", "Que a resposta foi 200"], c: 0, exp: "‹as› não verifica nada. Para garantir, valide (type guard ou Zod) tratando o JSON como ‹unknown›." },
+    { p: "Qual a vantagem principal do Zod sobre escrever só o ‹type›?", o: ["Valida em tempo de execução e gera o tipo a partir do mesmo esquema", "Ele deixa o código mais curto", "Ele substitui o TypeScript"], c: 0, exp: "O esquema é a fonte única: valida dados reais em runtime e, com ‹z.infer›, fornece o tipo estático." }
   ],
   links: [
     { t: "TypeScript: Utility Types", u: "https://www.typescriptlang.org/docs/handbook/utility-types.html" },
@@ -1078,8 +1078,8 @@ h2 { margin: 0 0 4px; font-size: 18px }` },
     ]
   },
   quiz: [
-    { p: "O que ‹strictNullChecks› (parte do strict) muda?", o: ["Proíbe usar null", "null e undefined deixam de caber em qualquer tipo; precisam ser declarados e tratados", "Converte null em string vazia"], c: 1, exp: "Com ele, ‹string› não aceita ‹null›. Se o valor pode faltar, o tipo deve dizer (‹string | null›) e o TS obriga a tratar." },
-    { p: "Num projeto Vite, quem checa os tipos?", o: ["O Vite, a cada build", "O editor e o comando tsc --noEmit (por exemplo, no CI)", "O navegador"], c: 1, exp: "O Vite só remove os tipos (rápido). A checagem é feita pelo ‹tsc› e pelo editor." },
+    { p: "O que ‹strictNullChecks› (parte do strict) muda?", o: ["Proíbe usar null", "Converte null em string vazia", "null e undefined deixam de caber em qualquer tipo; precisam ser declarados e tratados"], c: 2, exp: "Com ele, ‹string› não aceita ‹null›. Se o valor pode faltar, o tipo deve dizer (‹string | null›) e o TS obriga a tratar." },
+    { p: "Num projeto Vite, quem checa os tipos?", o: ["O editor e o comando tsc --noEmit (por exemplo, no CI)", "O Vite, a cada build", "O navegador"], c: 0, exp: "O Vite só remove os tipos (rápido). A checagem é feita pelo ‹tsc› e pelo editor." },
     { p: "Como se tipam as props de um componente React?", o: ["Com PropTypes obrigatoriamente", "Com um type/interface para o objeto de props, usado no parâmetro da função", "Não é possível tipar props"], c: 1, exp: "Ex.: ‹function Botao({ rotulo }: BotaoProps)›. PropTypes era a checagem em runtime da era pré-TypeScript." }
   ],
   pc: [

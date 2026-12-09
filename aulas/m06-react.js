@@ -151,8 +151,8 @@ export default function App() {
     ]
   },
   quiz: [
-    { p: "O que significa dizer que o React é **declarativo**?", o: ["Você escreve cada passo para alterar o DOM, como no jQuery", "Você descreve como a tela deve ficar para um estado e o React aplica as mudanças no DOM", "Você declara as variáveis com const em vez de var"], c: 1, exp: "Declarativo é descrever o resultado (a tela para aquele estado), e não os passos. O React compara o resultado novo com o anterior e altera no DOM só o necessário." },
-    { p: "Por que ‹function cabecalho()› não funciona como componente em ‹<cabecalho />›?", o: ["Porque componentes precisam ser classes", "Porque nomes em minúscula são tratados como tags HTML; componentes começam com maiúscula", "Porque falta importar o React"], c: 1, exp: "No JSX, ‹<cabecalho />› em minúscula vira uma tag HTML chamada cabecalho (que não existe). Com maiúscula, ‹<Cabecalho />›, o JSX entende que é o seu componente." },
+    { p: "O que significa dizer que o React é **declarativo**?", o: ["Você descreve como a tela deve ficar para um estado e o React aplica as mudanças no DOM", "Você escreve cada passo para alterar o DOM, como no jQuery", "Você declara as variáveis com const em vez de var"], c: 0, exp: "Declarativo é descrever o resultado (a tela para aquele estado), e não os passos. O React compara o resultado novo com o anterior e altera no DOM só o necessário." },
+    { p: "Por que ‹function cabecalho()› não funciona como componente em ‹<cabecalho />›?", o: ["Porque componentes precisam ser classes", "Porque falta importar o React", "Porque nomes em minúscula são tratados como tags HTML; componentes começam com maiúscula"], c: 2, exp: "No JSX, ‹<cabecalho />› em minúscula vira uma tag HTML chamada cabecalho (que não existe). Com maiúscula, ‹<Cabecalho />›, o JSX entende que é o seu componente." },
     { p: "Na fórmula UI = f(estado), qual é a fonte da verdade?", o: ["O DOM: o React lê os textos da página para saber os valores", "Os dados (estado) em JavaScript; a tela é derivada deles", "O CSS"], c: 1, exp: "No jeito antigo, o DOM era a fonte da verdade. No React, os dados são a fonte da verdade e a tela é só o reflexo deles." }
   ],
   pc: [
@@ -305,7 +305,7 @@ export default function App() {
     ]
   },
   quiz: [
-    { p: "Em que o JSX ‹<p className=\"a\">Oi</p>› é transformado?", o: ["Numa string de HTML que vai para innerHTML", "Numa chamada como ‹React.createElement(\"p\", { className: \"a\" }, \"Oi\")›", "Num arquivo .html separado"], c: 1, exp: "O compilador troca cada tag por uma chamada de função que cria um objeto descrevendo o elemento. Nada de string de HTML." },
+    { p: "Em que o JSX ‹<p className=\"a\">Oi</p>› é transformado?", o: ["Numa string de HTML que vai para innerHTML", "Num arquivo .html separado", "Numa chamada como ‹React.createElement(\"p\", { className: \"a\" }, \"Oi\")›"], c: 2, exp: "O compilador troca cada tag por uma chamada de função que cria um objeto descrevendo o elemento. Nada de string de HTML." },
     { p: "Qual destas linhas é JSX válido dentro de ‹return ( ... )›?", o: ["‹<div class=\"box\" style=\"color:red\">›", "‹<div className=\"box\" style={{ color: \"red\" }}>›", "‹<div className=box style={color: red}>›"], c: 1, exp: "No JSX usamos className, e style recebe um objeto JS, por isso as chaves duplas." },
     { p: "Com ‹itens = []›, o que aparece na tela com ‹{itens.length && <p>Há itens</p>}›?", o: ["Nada", "O número 0", "Um erro"], c: 1, exp: "‹0 && ...› vale 0, e números são renderizados. Use ‹itens.length > 0 && ...› para não aparecer o 0." }
   ],
@@ -472,9 +472,9 @@ export default function App() {
     ]
   },
   quiz: [
-    { p: "Como passar o **número** 3 para a prop ‹quantidade›?", o: ["‹quantidade=\"3\"›", "‹quantidade={3}›", "‹quantidade=3›"], c: 1, exp: "Entre aspas vai uma string. Para número, booleano, objeto ou função, use chaves: ‹quantidade={3}›." },
-    { p: "O que é a prop ‹children›?", o: ["A lista de componentes filhos registrados no App", "O conteúdo colocado entre a tag de abertura e a de fechamento do componente", "Um hook para criar componentes filhos"], c: 1, exp: "Tudo que fica entre ‹<Cartao>› e ‹</Cartao>› chega em ‹props.children›. É a base da composição." },
-    { p: "Um filho precisa avisar o pai que o usuário clicou em excluir. Qual é o jeito React?", o: ["O filho altera a prop recebida", "O pai passa uma função (ex.: ‹onExcluir›) por props e o filho a chama", "O filho usa document.querySelector para achar o pai"], c: 1, exp: "Dados descem por props, avisos sobem chamando funções recebidas por props. Props nunca são alteradas pelo filho." }
+    { p: "Como passar o **número** 3 para a prop ‹quantidade›?", o: ["‹quantidade=\"3\"›", "‹quantidade=3›", "‹quantidade={3}›"], c: 2, exp: "Entre aspas vai uma string. Para número, booleano, objeto ou função, use chaves: ‹quantidade={3}›." },
+    { p: "O que é a prop ‹children›?", o: ["A lista de componentes filhos registrados no App", "Um hook para criar componentes filhos", "O conteúdo colocado entre a tag de abertura e a de fechamento do componente"], c: 2, exp: "Tudo que fica entre ‹<Cartao>› e ‹</Cartao>› chega em ‹props.children›. É a base da composição." },
+    { p: "Um filho precisa avisar o pai que o usuário clicou em excluir. Qual é o jeito React?", o: ["O filho altera a prop recebida", "O filho usa document.querySelector para achar o pai", "O pai passa uma função (ex.: ‹onExcluir›) por props e o filho a chama"], c: 2, exp: "Dados descem por props, avisos sobem chamando funções recebidas por props. Props nunca são alteradas pelo filho." }
   ],
   links: [
     { t: "react.dev: Passing Props to a Component", u: "https://react.dev/learn/passing-props-to-a-component" },
@@ -662,7 +662,7 @@ export default function App() {
   quiz: [
     { p: "Por que ‹let n = 0; ... onClick={() => n++}› não atualiza a tela?", o: ["Porque let não funciona em React", "Porque o React não sabe que n mudou e, a cada renderização, n volta a 0", "Porque precisa usar var"], c: 1, exp: "Só o set do estado avisa o React para renderizar de novo, e só o estado sobrevive entre renderizações." },
     { p: "Com ‹n = 5›, o que acontece com ‹setN(n + 1); setN(n + 1);›?", o: ["n vira 7", "n vira 6", "Dá erro"], c: 1, exp: "Nas duas chamadas, n vale 5 (é a foto daquela renderização). Ambas pedem 6. Use ‹setN(x => x + 1)› para encadear." },
-    { p: "Qual é o jeito certo de adicionar um item a um array no estado?", o: ["‹lista.push(item); setLista(lista)›", "‹setLista([...lista, item])›", "‹lista[lista.length] = item›"], c: 1, exp: "Crie sempre um array novo. Mutar o mesmo array mantém a referência e o React pode não perceber a mudança." }
+    { p: "Qual é o jeito certo de adicionar um item a um array no estado?", o: ["‹lista.push(item); setLista(lista)›", "‹lista[lista.length] = item›", "‹setLista([...lista, item])›"], c: 2, exp: "Crie sempre um array novo. Mutar o mesmo array mantém a referência e o React pode não perceber a mudança." }
   ],
   links: [
     { t: "react.dev: State: A Component's Memory", u: "https://react.dev/learn/state-a-components-memory" },
@@ -839,7 +839,7 @@ export default function App() {
     ]
   },
   quiz: [
-    { p: "Qual é a melhor key para itens vindos do banco de dados?", o: ["O índice do map", "O id do registro", "Math.random()"], c: 1, exp: "A key deve ser única e estável. O id do dado é perfeito; o índice muda quando a lista muda, e Math.random muda a cada renderização." },
+    { p: "Qual é a melhor key para itens vindos do banco de dados?", o: ["O índice do map", "Math.random()", "O id do registro"], c: 2, exp: "A key deve ser única e estável. O id do dado é perfeito; o índice muda quando a lista muda, e Math.random muda a cada renderização." },
     { p: "Quando ‹logado› é false, o que ‹{logado && <Perfil />}› faz?", o: ["Renderiza o Perfil escondido com display:none", "Não renderiza nada naquele lugar", "Mostra a palavra false"], c: 1, exp: "false não é renderizado. O Perfil simplesmente não existe no DOM." },
     { p: "Você precisa mostrar uma lista filtrada por um campo de busca. O que guardar no estado?", o: ["A lista original e também a lista filtrada", "O texto da busca; a lista filtrada é calculada na renderização", "Só a lista filtrada"], c: 1, exp: "Guarde o mínimo e derive o resto. A lista filtrada é função da lista e do texto: calcule durante a renderização." }
   ],
@@ -1014,9 +1014,9 @@ export default function App() {
     ]
   },
   quiz: [
-    { p: "O que caracteriza um input **controlado**?", o: ["Ter o atributo required", "Ter value vindo do estado e onChange atualizando esse estado", "Estar dentro de um form"], c: 1, exp: "Controlado = o estado do React é a fonte da verdade do valor, e o onChange mantém o estado atualizado." },
-    { p: "Qual o efeito de ‹<input value={nome} />› sem onChange?", o: ["Funciona normalmente", "O campo fica travado, sempre mostrando o valor do estado", "O React ignora o value"], c: 1, exp: "O React força o valor do estado; como nada o altera, o que você digita é desfeito. Use defaultValue para valor inicial não controlado." },
-    { p: "Por que usar ‹<form onSubmit>› em vez de só ‹onClick› no botão?", o: ["Por nenhum motivo, é igual", "Enter nos campos envia, o botão submit funciona naturalmente e a semântica fica correta para acessibilidade", "Porque onClick não existe em botões"], c: 1, exp: "O form dá de graça o envio com Enter, a semântica e a integração com tecnologias assistivas. Lembre do e.preventDefault()." }
+    { p: "O que caracteriza um input **controlado**?", o: ["Ter value vindo do estado e onChange atualizando esse estado", "Ter o atributo required", "Estar dentro de um form"], c: 0, exp: "Controlado = o estado do React é a fonte da verdade do valor, e o onChange mantém o estado atualizado." },
+    { p: "Qual o efeito de ‹<input value={nome} />› sem onChange?", o: ["O campo fica travado, sempre mostrando o valor do estado", "Funciona normalmente", "O React ignora o value"], c: 0, exp: "O React força o valor do estado; como nada o altera, o que você digita é desfeito. Use defaultValue para valor inicial não controlado." },
+    { p: "Por que usar ‹<form onSubmit>› em vez de só ‹onClick› no botão?", o: ["Enter nos campos envia, o botão submit funciona naturalmente e a semântica fica correta para acessibilidade", "Por nenhum motivo, é igual", "Porque onClick não existe em botões"], c: 0, exp: "O form dá de graça o envio com Enter, a semântica e a integração com tecnologias assistivas. Lembre do e.preventDefault()." }
   ],
   links: [
     { t: "react.dev: <input>", u: "https://react.dev/reference/react-dom/components/input" },
@@ -1226,9 +1226,9 @@ export default function App() {
     ]
   },
   quiz: [
-    { p: "Dois componentes irmãos precisam do mesmo dado. Onde o estado deve ficar?", o: ["Duplicado em cada um, sincronizado com efeitos", "No pai comum mais próximo, descendo por props", "Numa variável global do window"], c: 1, exp: "Elevar o estado: o pai comum é o dono, os filhos recebem por props e avisam mudanças chamando funções." },
-    { p: "No passo 3 do Thinking in React, qual destes NÃO é estado?", o: ["O texto digitado na busca", "O total do carrinho, que dá para calcular a partir dos itens", "Se o menu está aberto"], c: 1, exp: "Se dá para calcular a partir de outros dados, não é estado. Calcule durante a renderização." },
-    { p: "Qual é o primeiro passo recomendado para construir uma tela nova em React?", o: ["Criar todos os estados", "Quebrar a tela em uma hierarquia de componentes", "Instalar uma biblioteca de estado global"], c: 1, exp: "Primeiro a hierarquia de componentes, depois a versão estática, só então o estado mínimo e onde ele mora." }
+    { p: "Dois componentes irmãos precisam do mesmo dado. Onde o estado deve ficar?", o: ["Duplicado em cada um, sincronizado com efeitos", "Numa variável global do window", "No pai comum mais próximo, descendo por props"], c: 2, exp: "Elevar o estado: o pai comum é o dono, os filhos recebem por props e avisam mudanças chamando funções." },
+    { p: "No passo 3 do Thinking in React, qual destes NÃO é estado?", o: ["O texto digitado na busca", "Se o menu está aberto", "O total do carrinho, que dá para calcular a partir dos itens"], c: 2, exp: "Se dá para calcular a partir de outros dados, não é estado. Calcule durante a renderização." },
+    { p: "Qual é o primeiro passo recomendado para construir uma tela nova em React?", o: ["Criar todos os estados", "Instalar uma biblioteca de estado global", "Quebrar a tela em uma hierarquia de componentes"], c: 2, exp: "Primeiro a hierarquia de componentes, depois a versão estática, só então o estado mínimo e onde ele mora." }
   ],
   links: [
     { t: "react.dev: Thinking in React", u: "https://react.dev/learn/thinking-in-react" },

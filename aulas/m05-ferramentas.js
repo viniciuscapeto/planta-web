@@ -141,8 +141,8 @@ console.log(lerArgs(["node", "cli.js", "build", "--porta=3000", "--verbose", "--
   },
   quiz: [
     { p: "O que é o Node.js?", o: ["Um framework de frontend", "Um runtime que executa JavaScript fora do navegador, com acesso a arquivos, rede e processos", "Um banco de dados"], c: 1, exp: "Node = motor V8 + APIs do sistema. Ele roda servidores e quase todas as ferramentas de desenvolvimento web." },
-    { p: "Em ‹node app.js --x›, o que é ‹process.argv[2]›?", o: ["\"node\"", "\"app.js\"", "\"--x\""], c: 2, exp: "Os dois primeiros itens são o executável do Node e o script; os argumentos do usuário começam no índice 2." },
-    { p: "Por que você usa Node mesmo fazendo só frontend?", o: ["Porque o navegador precisa dele", "Porque as ferramentas (Vite, ESLint, TypeScript, pnpm) rodam em Node", "Porque o React só funciona com Node"], c: 1, exp: "O código final roda no navegador, mas todo o ferramental de desenvolvimento e build roda em Node." }
+    { p: "Em ‹node app.js --x›, o que é ‹process.argv[2]›?", o: ["\"--x\"", "\"node\"", "\"app.js\""], c: 0, exp: "Os dois primeiros itens são o executável do Node e o script; os argumentos do usuário começam no índice 2." },
+    { p: "Por que você usa Node mesmo fazendo só frontend?", o: ["Porque as ferramentas (Vite, ESLint, TypeScript, pnpm) rodam em Node", "Porque o navegador precisa dele", "Porque o React só funciona com Node"], c: 0, exp: "O código final roda no navegador, mas todo o ferramental de desenvolvimento e build roda em Node." }
   ],
   pc: [
     "Instale o Node 24 LTS (pelo site oficial ou por um gerenciador como fnm/nvm-windows) e confira com ‹node --version›.",
@@ -333,7 +333,7 @@ console.log(satisfaz("1.9.0", "^1.4.2"), satisfaz("1.5.0", "~1.4.2"), tipoDeAtua
   quiz: [
     { p: "Onde deve ficar o Vitest (ferramenta de testes)?", o: ["dependencies", "devDependencies", "Instalado globalmente"], c: 1, exp: "É usado só para desenvolver; o app em produção não precisa dele. ‹pnpm add -D vitest›." },
     { p: "A faixa ‹^7.1.0› aceita qual destas versões?", o: ["8.0.0", "7.4.2", "7.0.9"], c: 1, exp: "‹^› aceita qualquer versão ≥ 7.1.0 com o mesmo major (7). 8.0.0 muda o major; 7.0.9 é menor que 7.1.0." },
-    { p: "O que fazer com ‹pnpm-lock.yaml› e ‹node_modules›?", o: ["Commitar os dois", "Commitar o lockfile; ignorar node_modules", "Ignorar os dois"], c: 1, exp: "O lockfile garante instalações idênticas; ‹node_modules› é gerado a partir dele com ‹pnpm install›." }
+    { p: "O que fazer com ‹pnpm-lock.yaml› e ‹node_modules›?", o: ["Commitar os dois", "Ignorar os dois", "Commitar o lockfile; ignorar node_modules"], c: 2, exp: "O lockfile garante instalações idênticas; ‹node_modules› é gerado a partir dele com ‹pnpm install›." }
   ],
   pc: [
     "Ative o pnpm: ‹corepack enable pnpm› e confira com ‹pnpm --version›.",
@@ -490,8 +490,8 @@ console.log(ordemDeCarga(g, "main.js"), naoUsados(g, "main.js"));
   },
   quiz: [
     { p: "Por que o servidor de desenvolvimento do Vite sobe tão rápido?", o: ["Porque ele empacota tudo em paralelo", "Porque em dev ele não empacota: serve módulos ES nativos sob demanda", "Porque ele ignora o TypeScript"], c: 1, exp: "O navegador moderno entende ‹import›; o Vite só transforma cada arquivo quando ele é pedido. O empacotamento completo fica para o ‹build›." },
-    { p: "O que é tree shaking?", o: ["Remover do bundle o código exportado que ninguém importa", "Reordenar a árvore do DOM", "Atualizar dependências automaticamente"], c: 0, exp: "Como os imports ES são estáticos, o bundler sabe o que é usado e descarta o resto, deixando o arquivo final menor." },
-    { p: "Qual bundler o Next.js usa por padrão nas versões atuais?", o: ["Vite", "Turbopack", "Grunt"], c: 1, exp: "O Next.js traz o Turbopack integrado. Vite é a escolha comum para apps React sem Next." }
+    { p: "O que é tree shaking?", o: ["Reordenar a árvore do DOM", "Remover do bundle o código exportado que ninguém importa", "Atualizar dependências automaticamente"], c: 1, exp: "Como os imports ES são estáticos, o bundler sabe o que é usado e descarta o resto, deixando o arquivo final menor." },
+    { p: "Qual bundler o Next.js usa por padrão nas versões atuais?", o: ["Turbopack", "Vite", "Grunt"], c: 0, exp: "O Next.js traz o Turbopack integrado. Vite é a escolha comum para apps React sem Next." }
   ],
   pc: [
     "Crie um projeto: ‹pnpm create vite meu-app --template react-ts›, depois ‹cd meu-app›, ‹pnpm install› e ‹pnpm dev›. Abra o endereço mostrado.",
@@ -642,8 +642,8 @@ console.log(mensagemValida("feat(api): adiciona filtro"), proximaVersao("1.4.2",
     ]
   },
   quiz: [
-    { p: "Você commitou uma chave de API e, no commit seguinte, apagou o arquivo. Está resolvido?", o: ["Sim, o arquivo sumiu", "Não: a chave continua no histórico; é preciso trocá-la (revogar)", "Sim, desde que o repositório seja privado"], c: 1, exp: "O histórico guarda todas as versões. Considere a chave vazada, gere outra e, se necessário, limpe o histórico. E use ‹.env› + ‹.gitignore› daqui para frente." },
-    { p: "Para que serve um pull request?", o: ["Baixar o código do GitHub", "Propor juntar uma branch na principal, com revisão e CI antes do merge", "Apagar branches antigas"], c: 1, exp: "O PR é o ponto de revisão: colegas comentam, testes rodam, e só então o código entra na ‹main›." },
+    { p: "Você commitou uma chave de API e, no commit seguinte, apagou o arquivo. Está resolvido?", o: ["Não: a chave continua no histórico; é preciso trocá-la (revogar)", "Sim, o arquivo sumiu", "Sim, desde que o repositório seja privado"], c: 0, exp: "O histórico guarda todas as versões. Considere a chave vazada, gere outra e, se necessário, limpe o histórico. E use ‹.env› + ‹.gitignore› daqui para frente." },
+    { p: "Para que serve um pull request?", o: ["Propor juntar uma branch na principal, com revisão e CI antes do merge", "Baixar o código do GitHub", "Apagar branches antigas"], c: 0, exp: "O PR é o ponto de revisão: colegas comentam, testes rodam, e só então o código entra na ‹main›." },
     { p: "Pelo Conventional Commits, qual mensagem indica nova funcionalidade sem quebrar compatibilidade?", o: ["‹fix: botão salvar›", "‹feat: exporta CSV›", "‹feat!: remove API v1›"], c: 1, exp: "‹feat› é funcionalidade (sobe o minor). O ‹!› sinaliza quebra (major); ‹fix› é correção (patch)." }
   ],
   pc: [
@@ -822,7 +822,7 @@ console.log(lint(exemplo));
     ]
   },
   quiz: [
-    { p: "Qual a diferença entre formatador e linter?", o: ["Nenhuma", "Formatador cuida da aparência; linter aponta problemas e possíveis bugs", "Linter só funciona em TypeScript"], c: 1, exp: "Prettier/Biome formatam (espaços, aspas, quebras). ESLint/Biome lint encontram ‹==›, variáveis não usadas, hooks mal usados etc." },
+    { p: "Qual a diferença entre formatador e linter?", o: ["O linter só roda no CI; o formatador só no editor", "Formatador cuida da aparência; linter aponta problemas e possíveis bugs", "Linter só funciona em TypeScript"], c: 1, exp: "Prettier/Biome formatam (espaços, aspas, quebras). ESLint/Biome lint encontram ‹==›, variáveis não usadas, hooks mal usados etc." },
     { p: "Como se chama o arquivo de configuração do ESLint 9?", o: ["‹.eslintrc.json›", "‹eslint.config.js› (flat config)", "‹package.lock›"], c: 1, exp: "O ESLint 9 adotou o flat config, um arquivo JavaScript que exporta um array de configurações. ‹.eslintrc› é o formato legado." },
     { p: "Para que serve o ‹.editorconfig›?", o: ["Configurar o tema do VS Code", "Padronizar indentação, fim de linha e charset entre editores", "Definir regras de lint"], c: 1, exp: "É um padrão lido por vários editores para que todo mundo use, por exemplo, 2 espaços e LF, independentemente do editor ou sistema." }
   ],
@@ -994,9 +994,9 @@ console.log(lerEnv("A=1\n# comentário\nB = \"dois\"\nURL=postgres://x?a=b"));
     ]
   },
   quiz: [
-    { p: "Onde guardar a chave secreta de um serviço de pagamento usada pelo seu app Next.js?", o: ["Em NEXT_PUBLIC_PAGAMENTO_KEY", "Numa variável sem prefixo, usada só em código de servidor", "Direto no componente, num const"], c: 1, exp: "Variáveis com ‹NEXT_PUBLIC_› (ou ‹VITE_›) vão para o navegador. Segredos ficam no servidor, que faz a chamada ao serviço." },
-    { p: "Qual arquivo deve ir para o repositório?", o: ["‹.env.local›", "‹.env.example›, com nomes e valores falsos", "Nenhum arquivo .env"], c: 1, exp: "O ‹.env.example› documenta as variáveis necessárias sem expor valores reais. Os arquivos com valores ficam no ‹.gitignore›." },
-    { p: "Por que validar as variáveis de ambiente na inicialização?", o: ["Para deixar o app mais rápido", "Para falhar cedo, com mensagem clara, em vez de erros estranhos depois", "Porque o Node exige"], c: 1, exp: "Uma configuração faltando detectada na partida é fácil de corrigir; descoberta no meio de uma requisição, vira um mistério." }
+    { p: "Onde guardar a chave secreta de um serviço de pagamento usada pelo seu app Next.js?", o: ["Em NEXT_PUBLIC_PAGAMENTO_KEY", "Direto no componente, num const", "Numa variável sem prefixo, usada só em código de servidor"], c: 2, exp: "Variáveis com ‹NEXT_PUBLIC_› (ou ‹VITE_›) vão para o navegador. Segredos ficam no servidor, que faz a chamada ao serviço." },
+    { p: "Qual arquivo deve ir para o repositório?", o: ["‹.env.example›, com nomes e valores falsos", "‹.env.local›", "Nenhum arquivo .env"], c: 0, exp: "O ‹.env.example› documenta as variáveis necessárias sem expor valores reais. Os arquivos com valores ficam no ‹.gitignore›." },
+    { p: "Por que validar as variáveis de ambiente na inicialização?", o: ["Para falhar cedo, com mensagem clara, em vez de erros estranhos depois", "Para deixar o app mais rápido", "Porque o Node exige"], c: 0, exp: "Uma configuração faltando detectada na partida é fácil de corrigir; descoberta no meio de uma requisição, vira um mistério." }
   ],
   pc: [
     "No projeto Vite, crie ‹.env.local› com ‹VITE_TITULO=Meu app› e mostre ‹import.meta.env.VITE_TITULO› no ‹App.tsx›. Reinicie o ‹pnpm dev› e confira.",

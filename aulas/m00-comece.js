@@ -111,8 +111,8 @@ console.log(saudacao("Vinicius"));
   },
   quiz: [
     { p: "Qual é a ordem recomendada quando você trava num laboratório?", o: ["Olhar a solução direto", "Ler a mensagem do teste, depois a dica, e só então a solução", "Pular para a próxima aula"], c: 1, exp: "A mensagem do teste diz o que era esperado. Resolver com a menor ajuda possível é o que fixa o aprendizado." },
-    { p: "Para que serve a seção Simulador de renderização?", o: ["Para escrever CSS", "Para entender onde e quando a página é montada (servidor, navegador, build)", "Para medir a velocidade da internet"], c: 1, exp: "Os termos CSR, SSR, SSG e Server Components descrevem onde o HTML é gerado. O simulador mostra isso visualmente." },
-    { p: "Por que fazer as tarefas marcadas como \"no seu computador\"?", o: ["Porque o navegador não roda JavaScript", "Porque ferramentas reais (Node, Git, Next.js, banco) rodam fora do navegador", "Porque os laboratórios não têm correção"], c: 1, exp: "Os blocos executáveis ensinam conceitos. Projetos reais exigem terminal, editor, Node e Git na sua máquina." }
+    { p: "Para que serve a seção Simulador de renderização?", o: ["Para escrever CSS", "Para medir a velocidade da internet", "Para entender onde e quando a página é montada (servidor, navegador, build)"], c: 2, exp: "Os termos CSR, SSR, SSG e Server Components descrevem onde o HTML é gerado. O simulador mostra isso visualmente." },
+    { p: "Por que fazer as tarefas marcadas como \"no seu computador\"?", o: ["Porque o navegador não roda JavaScript", "Porque os laboratórios não têm correção", "Porque ferramentas reais (Node, Git, Next.js, banco) rodam fora do navegador"], c: 2, exp: "Os blocos executáveis ensinam conceitos. Projetos reais exigem terminal, editor, Node e Git na sua máquina." }
   ],
   links: [
     { t: "MDN: aprenda desenvolvimento web", u: "https://developer.mozilla.org/pt-BR/docs/Learn" },
@@ -255,7 +255,7 @@ botao.addEventListener("click", () => {
     ]
   },
   quiz: [
-    { p: "Qual destas é a forma moderna de buscar dados de uma API no navegador?", o: ["new XMLHttpRequest()", "await fetch(url)", "$.ajax(url)"], c: 1, exp: "fetch é nativo, baseado em Promises e funciona com async/await. XMLHttpRequest ainda existe, mas ninguém escreve código novo com ele." },
+    { p: "Qual destas é a forma moderna de buscar dados de uma API no navegador?", o: ["await fetch(url)", "new XMLHttpRequest()", "$.ajax(url)"], c: 0, exp: "fetch é nativo, baseado em Promises e funciona com async/await. XMLHttpRequest ainda existe, mas ninguém escreve código novo com ele." },
     { p: "O que a \"hidratação\" faz?", o: ["Comprime as imagens", "Liga a interatividade JavaScript num HTML que já veio pronto do servidor", "Atualiza o banco de dados"], c: 1, exp: "O servidor manda HTML pronto (rápido de exibir) e depois o JavaScript anexa os eventos e o estado aos elementos." },
     { p: "Qual destas coisas praticamente NÃO mudou desde 2008?", o: ["A forma de publicar (FTP)", "O protocolo HTTP e seus métodos e códigos", "O jeito de fazer layout com tabelas"], c: 1, exp: "HTTP com GET, POST, cabeçalhos e códigos de status continua a base de tudo. Publicação e layout mudaram muito." }
   ],
@@ -394,9 +394,9 @@ console.log("itens:", document.querySelectorAll("li").length);
     ]
   },
   quiz: [
-    { p: "O que é o DOM?", o: ["O arquivo HTML no servidor", "A árvore de objetos que o navegador monta a partir do HTML e que o JavaScript manipula", "Um banco de dados do navegador"], c: 1, exp: "O HTML é texto; o DOM é a estrutura viva em memória. Quando o JS muda o DOM, a tela é atualizada." },
-    { p: "Qual a diferença entre ‹defer› e ‹async› num script?", o: ["Nenhuma", "defer executa depois do parse e na ordem; async executa assim que baixar, sem ordem garantida", "async só funciona em HTTPS"], c: 1, exp: "Ambos baixam em paralelo. defer preserva a ordem e espera o HTML terminar; async roda assim que chega." },
-    { p: "Na hidratação, o React...", o: ["Recria toda a página do zero", "Anexa estado e eventos ao HTML que já veio do servidor", "Envia o HTML de volta para o servidor"], c: 1, exp: "Hidratar é reaproveitar o HTML existente e só ligar a interatividade, por isso a página aparece rápido." }
+    { p: "O que é o DOM?", o: ["O arquivo HTML no servidor", "Um banco de dados do navegador", "A árvore de objetos que o navegador monta a partir do HTML e que o JavaScript manipula"], c: 2, exp: "O HTML é texto; o DOM é a estrutura viva em memória. Quando o JS muda o DOM, a tela é atualizada." },
+    { p: "Qual a diferença entre ‹defer› e ‹async› num script?", o: ["‹defer› baixa o script só depois do HTML; ‹async› baixa junto", "defer executa depois do parse e na ordem; async executa assim que baixar, sem ordem garantida", "async só funciona em HTTPS"], c: 1, exp: "Ambos baixam em paralelo. defer preserva a ordem e espera o HTML terminar; async roda assim que chega." },
+    { p: "Na hidratação, o React...", o: ["Recria toda a página do zero", "Envia o HTML de volta para o servidor", "Anexa estado e eventos ao HTML que já veio do servidor"], c: 2, exp: "Hidratar é reaproveitar o HTML existente e só ligar a interatividade, por isso a página aparece rápido." }
   ],
   links: [
     { t: "MDN: como os navegadores funcionam", u: "https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work" },
@@ -626,9 +626,9 @@ Crie uma pasta só para estudos, por exemplo ‹C:\dev\estudos›, fora de pasta
 >💡 Se o computador da empresa bloquear instalações, quase tudo dos módulos 1 a 8 funciona dentro desta plataforma. Deixe as tarefas "no seu computador" para quando tiver uma máquina liberada.
 `,
   quiz: [
-    { p: "Por que preferir a versão LTS do Node?", o: ["Porque é a mais nova", "Porque é a estável, com suporte e correções por mais tempo", "Porque é a única gratuita"], c: 1, exp: "LTS (Long Term Support) é a linha recomendada para trabalho: estável e mantida por bastante tempo." },
+    { p: "Por que preferir a versão LTS do Node?", o: ["Porque é a mais nova", "Porque é a única gratuita", "Porque é a estável, com suporte e correções por mais tempo"], c: 2, exp: "LTS (Long Term Support) é a linha recomendada para trabalho: estável e mantida por bastante tempo." },
     { p: "Qual comando sobe o servidor de desenvolvimento de um projeto Next.js com pnpm?", o: ["pnpm build", "pnpm dev", "git push"], c: 1, exp: "pnpm dev roda o script \"dev\" do package.json, que em projetos Next.js é \"next dev\"." },
-    { p: "O que o Corepack faz?", o: ["Compila TypeScript", "Ativa gerenciadores de pacotes como o pnpm na versão definida pelo projeto", "Faz deploy na Vercel"], c: 1, exp: "Corepack vem com o Node e gerencia pnpm/yarn, respeitando o campo packageManager do package.json." }
+    { p: "O que o Corepack faz?", o: ["Compila TypeScript", "Faz deploy na Vercel", "Ativa gerenciadores de pacotes como o pnpm na versão definida pelo projeto"], c: 2, exp: "Corepack vem com o Node e gerencia pnpm/yarn, respeitando o campo packageManager do package.json." }
   ],
   pc: [
     "Instale o **VS Code** (code.visualstudio.com) e abra o terminal integrado com Ctrl+'.",

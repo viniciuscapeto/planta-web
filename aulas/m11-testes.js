@@ -288,9 +288,9 @@ Ferramentas como o Vitest fazem exatamente isso, só que com muito mais conforto
 Nas próximas aulas você vai escrever testes de verdade com a sintaxe do Vitest, testar componentes React como um usuário, simular APIs e, por fim, automatizar um navegador com Playwright.
 `,
   quiz: [
-    { p: "Qual é a ideia central do \"troféu de testes\"?", o: ["Ter 100% de cobertura de código", "Quanto mais o teste se parece com o uso real, mais confiança ele dá", "Escrever só testes ponta a ponta"], c: 1, exp: "O troféu prioriza testes de integração/componente, que exercitam o software como o usuário o usa, sem o custo de testar tudo ponta a ponta." },
-    { p: "O que significa AAA na estrutura de um teste?", o: ["Arrange, Act, Assert", "Async, Await, Assert", "API, Auth, Accessibility"], c: 0, exp: "Preparar o cenário (Arrange), executar a ação (Act) e conferir o resultado (Assert)." },
-    { p: "Um teste que às vezes passa e às vezes falha sem mudança no código provavelmente:", o: ["Está correto, é normal", "Depende de algo não determinístico, como hora atual, rede ou ordem dos testes", "Precisa de mais cobertura"], c: 1, exp: "Testes \"flaky\" (instáveis) quase sempre dependem de tempo, rede ou estado compartilhado. Eles minam a confiança na suíte e devem ser corrigidos." },
+    { p: "Qual é a ideia central do \"troféu de testes\"?", o: ["Ter 100% de cobertura de código", "Escrever só testes ponta a ponta", "Quanto mais o teste se parece com o uso real, mais confiança ele dá"], c: 2, exp: "O troféu prioriza testes de integração/componente, que exercitam o software como o usuário o usa, sem o custo de testar tudo ponta a ponta." },
+    { p: "O que significa AAA na estrutura de um teste?", o: ["Async, Await, Assert", "API, Auth, Accessibility", "Arrange, Act, Assert"], c: 2, exp: "Preparar o cenário (Arrange), executar a ação (Act) e conferir o resultado (Assert)." },
+    { p: "Um teste que às vezes passa e às vezes falha sem mudança no código provavelmente:", o: ["Está correto, é normal", "Precisa de mais cobertura", "Depende de algo não determinístico, como hora atual, rede ou ordem dos testes"], c: 2, exp: "Testes \"flaky\" (instáveis) quase sempre dependem de tempo, rede ou estado compartilhado. Eles minam a confiança na suíte e devem ser corrigidos." },
   ],
   links: [
     { t: "Vitest: Getting Started", u: "https://vitest.dev/guide/" },
@@ -520,8 +520,8 @@ describe("formatarDuracao", () => {
     ],
   },
   quiz: [
-    { p: "Qual matcher usar para comparar dois objetos pelo conteúdo?", o: ["toBe", "toEqual", "toContain"], c: 1, exp: "‹toBe› compara identidade (mesma referência). ‹toEqual› compara o conteúdo recursivamente." },
-    { p: "Como testar que uma função lança erro?", o: ["expect(f(-1)).toThrow()", "expect(() => f(-1)).toThrow()", "expect(f).toBe(Error)"], c: 1, exp: "O ‹expect› precisa receber uma função para chamá-la dentro de um try/catch. Se você chamar ‹f(-1)› direto, o erro estoura antes do ‹expect›." },
+    { p: "Qual matcher usar para comparar dois objetos pelo conteúdo?", o: ["toBe", "toContain", "toEqual"], c: 2, exp: "‹toBe› compara identidade (mesma referência). ‹toEqual› compara o conteúdo recursivamente." },
+    { p: "Como testar que uma função lança erro?", o: ["expect(f(-1)).toThrow()", "expect(f).toBe(Error)", "expect(() => f(-1)).toThrow()"], c: 2, exp: "O ‹expect› precisa receber uma função para chamá-la dentro de um try/catch. Se você chamar ‹f(-1)› direto, o erro estoura antes do ‹expect›." },
     { p: "Qual comando é o mais indicado para rodar os testes no CI?", o: ["vitest (modo observação)", "vitest run", "vitest --ui"], c: 1, exp: "‹vitest run› executa uma vez e termina com código de saída 0 ou 1, que é o que o CI precisa. O modo observação fica esperando mudanças para sempre." },
   ],
   pc: [
@@ -741,7 +741,7 @@ export default function App() {
     ],
   },
   quiz: [
-    { p: "Qual consulta da Testing Library deve ser a primeira opção?", o: ["getByTestId", "getByRole", "querySelector com classe CSS"], c: 1, exp: "‹getByRole› procura pelo papel acessível e pelo nome, do jeito que tecnologias assistivas e usuários enxergam a página." },
+    { p: "Qual consulta da Testing Library deve ser a primeira opção?", o: ["getByTestId", "querySelector com classe CSS", "getByRole"], c: 2, exp: "‹getByRole› procura pelo papel acessível e pelo nome, do jeito que tecnologias assistivas e usuários enxergam a página." },
     { p: "Para afirmar que um elemento NÃO está na tela, use:", o: ["getByText (lança erro se não achar)", "queryByText (devolve null)", "findByText"], c: 1, exp: "‹getBy› lança erro quando não acha, então não serve para afirmar ausência. ‹queryBy› devolve ‹null› e combina com ‹expect(...).not.toBeInTheDocument()›." },
     { p: "Por que preferir userEvent a fireEvent?", o: ["É mais rápido", "Simula a sequência completa de eventos de um usuário real", "Funciona sem jsdom"], c: 1, exp: "userEvent dispara foco, ponteiro, teclado e clique na ordem real, respeitando elementos desabilitados. fireEvent dispara um evento isolado." },
   ],
@@ -997,8 +997,8 @@ window.__bugs = {
   },
   quiz: [
     { p: "Por que mockar o fetch num teste unitário?", o: ["Para o teste ficar mais bonito", "Para não depender de rede e controlar respostas, inclusive erros", "Porque fetch não funciona em JavaScript"], c: 1, exp: "Com um dublê você controla exatamente o que a \"API\" devolve, incluindo erros raros, e o teste fica rápido e determinístico." },
-    { p: "Qual a vantagem do MSW em relação a mockar o fetch diretamente?", o: ["Ele intercepta no nível da rede, sem acoplar o teste ao jeito que o código faz a requisição", "Ele é mais rápido que vi.fn", "Ele substitui o banco de dados"], c: 0, exp: "O código continua fazendo requisições normais; o MSW responde no lugar do servidor. Trocar a biblioteca de HTTP não quebra os testes, e os mesmos handlers servem para o navegador." },
-    { p: "O que acontece se você esquecer o await em expect(p).rejects.toThrow()?", o: ["O teste falha sempre", "O teste pode terminar antes da conferência e passar sem verificar nada", "Dá erro de sintaxe"], c: 1, exp: "Sem ‹await›, o teste termina antes da Promise ser avaliada. Por isso sempre use ‹await expect(...).rejects...›." },
+    { p: "Qual a vantagem do MSW em relação a mockar o fetch diretamente?", o: ["Ele é mais rápido que vi.fn", "Ele substitui o banco de dados", "Ele intercepta no nível da rede, sem acoplar o teste ao jeito que o código faz a requisição"], c: 2, exp: "O código continua fazendo requisições normais; o MSW responde no lugar do servidor. Trocar a biblioteca de HTTP não quebra os testes, e os mesmos handlers servem para o navegador." },
+    { p: "O que acontece se você esquecer o await em expect(p).rejects.toThrow()?", o: ["O teste falha sempre", "Dá erro de sintaxe", "O teste pode terminar antes da conferência e passar sem verificar nada"], c: 2, exp: "Sem ‹await›, o teste termina antes da Promise ser avaliada. Por isso sempre use ‹await expect(...).rejects...›." },
   ],
   pc: [
     "Instale o MSW: ‹pnpm add -D msw›.",
@@ -1135,9 +1135,9 @@ Depois, no ‹playwright.config.ts›, crie um projeto ‹setup› e faça os ou
 >💡 O instalador do Playwright oferece criar um workflow do GitHub Actions. Aceite: o módulo 12 mostra como juntar lint, testes unitários, build e E2E num pipeline só.
 `,
   quiz: [
-    { p: "O que o \"auto-waiting\" do Playwright faz?", o: ["Espera 3 segundos antes de cada passo", "Espera o elemento estar pronto (visível, habilitado, estável) antes de agir", "Espera o usuário clicar"], c: 1, exp: "Por isso não se usa ‹sleep› em Playwright: as ações e as afirmações esperam a condição certa até um tempo limite." },
+    { p: "O que o \"auto-waiting\" do Playwright faz?", o: ["Espera 3 segundos antes de cada passo", "Espera o usuário clicar", "Espera o elemento estar pronto (visível, habilitado, estável) antes de agir"], c: 2, exp: "Por isso não se usa ‹sleep› em Playwright: as ações e as afirmações esperam a condição certa até um tempo limite." },
     { p: "Qual locator é o mais recomendado?", o: ["page.locator(\".btn-primary\")", "page.getByRole(\"button\", { name: \"Registrar\" })", "page.locator(\"xpath=//form/div[3]/button\")"], c: 1, exp: "Locators por papel e nome acessível são resistentes a mudanças de estilo e estrutura, e ainda conferem acessibilidade." },
-    { p: "Para que serve o bloco webServer no playwright.config.ts?", o: ["Hospedar o site em produção", "Subir o servidor do app automaticamente antes dos testes", "Configurar o banco de dados"], c: 1, exp: "O Playwright executa o comando (ex.: ‹pnpm dev›), espera a URL responder e só então roda os testes." },
+    { p: "Para que serve o bloco webServer no playwright.config.ts?", o: ["Subir o servidor do app automaticamente antes dos testes", "Hospedar o site em produção", "Configurar o banco de dados"], c: 0, exp: "O Playwright executa o comando (ex.: ‹pnpm dev›), espera a URL responder e só então roda os testes." },
   ],
   pc: [
     "No seu projeto Next.js, rode ‹pnpm create playwright› e aceite instalar os navegadores.",
@@ -1322,9 +1322,9 @@ describe("sequencia de dias estudados", () => {
     ],
   },
   quiz: [
-    { p: "No TDD, por que ver o teste falhar antes de implementar?", o: ["É só tradição", "Prova que o teste realmente detecta a ausência do comportamento", "Para o CI ficar vermelho"], c: 1, exp: "Um teste que nunca falhou pode estar testando nada (ex.: sem ‹expect›, ou conferindo a coisa errada). Ver o vermelho primeiro confirma que ele funciona." },
+    { p: "No TDD, por que ver o teste falhar antes de implementar?", o: ["É só tradição", "Para o CI ficar vermelho", "Prova que o teste realmente detecta a ausência do comportamento"], c: 2, exp: "Um teste que nunca falhou pode estar testando nada (ex.: sem ‹expect›, ou conferindo a coisa errada). Ver o vermelho primeiro confirma que ele funciona." },
     { p: "Qual destes é um bom candidato a NÃO ser testado?", o: ["A regra que calcula o valor do frete", "Se o React renderiza um componente que só repassa props", "O fluxo de login"], c: 1, exp: "Código trivial e código de terceiros já são cobertos pelo TypeScript e pelos testes das próprias bibliotecas." },
-    { p: "Quando TDD costuma funcionar pior?", o: ["Em regras de negócio com entradas e saídas claras", "Na fase de exploração e prototipação, quando o comportamento ainda não está definido", "Na correção de bugs"], c: 1, exp: "Enquanto você ainda está descobrindo o que construir, escrever testes primeiro trava a exploração. Explore, depois escreva os testes quando estabilizar." },
+    { p: "Quando TDD costuma funcionar pior?", o: ["Em regras de negócio com entradas e saídas claras", "Na correção de bugs", "Na fase de exploração e prototipação, quando o comportamento ainda não está definido"], c: 2, exp: "Enquanto você ainda está descobrindo o que construir, escrever testes primeiro trava a exploração. Explore, depois escreva os testes quando estabilizar." },
   ],
   pc: [
     "Escolha uma regra de negócio de algum sistema seu (ex.: cálculo de prazo, desconto, validação de CPF).",

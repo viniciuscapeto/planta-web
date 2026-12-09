@@ -154,9 +154,9 @@ Não escreva CSS: o teste confere os estilos calculados que o Tailwind gera.`,
     ]
   },
   quiz: [
-    { p: "Por que o CSS final de um projeto com Tailwind costuma ser pequeno?", o: ["Porque o Tailwind comprime as imagens", "Porque o build gera apenas o CSS das classes realmente usadas no código", "Porque o Tailwind não usa CSS"], c: 1, exp: "O Tailwind varre o projeto, encontra as classes usadas e gera só elas. Classe não usada não vai para o arquivo final." },
-    { p: "No Tailwind, o que significa ‹md:flex-row›?", o: ["Aplicar flex-row só em telas menores que md", "Aplicar flex-row a partir da largura md (mobile-first)", "Aplicar flex-row só no modo escuro"], c: 1, exp: "Prefixos de tela valem daquela largura para cima. Sem prefixo, a classe vale para todas as telas." },
-    { p: "Como se personaliza o tema no Tailwind v4?", o: ["Só com tailwind.config.js", "No próprio CSS, com @import \"tailwindcss\" e variáveis dentro de @theme", "Editando o arquivo do Tailwind em node_modules"], c: 1, exp: "Na v4 a configuração vive no CSS: cada variável do @theme (como --color-marca-500) gera utilitários e vira variável CSS." }
+    { p: "Por que o CSS final de um projeto com Tailwind costuma ser pequeno?", o: ["Porque o build gera apenas o CSS das classes realmente usadas no código", "Porque o Tailwind comprime as imagens", "Porque o Tailwind não usa CSS"], c: 0, exp: "O Tailwind varre o projeto, encontra as classes usadas e gera só elas. Classe não usada não vai para o arquivo final." },
+    { p: "No Tailwind, o que significa ‹md:flex-row›?", o: ["Aplicar flex-row a partir da largura md (mobile-first)", "Aplicar flex-row só em telas menores que md", "Aplicar flex-row só no modo escuro"], c: 0, exp: "Prefixos de tela valem daquela largura para cima. Sem prefixo, a classe vale para todas as telas." },
+    { p: "Como se personaliza o tema no Tailwind v4?", o: ["Só com tailwind.config.js", "Editando o arquivo do Tailwind em node_modules", "No próprio CSS, com @import \"tailwindcss\" e variáveis dentro de @theme"], c: 2, exp: "Na v4 a configuração vive no CSS: cada variável do @theme (como --color-marca-500) gera utilitários e vira variável CSS." }
   ],
   pc: [
     "No seu projeto Vite + React: ‹pnpm add tailwindcss @tailwindcss/vite›.",
@@ -339,7 +339,7 @@ body {
     ]
   },
   quiz: [
-    { p: "Qual a vantagem de tokens **semânticos** (‹--cor-perigo›) sobre usar a paleta direto (‹--vermelho-600›) nos componentes?", o: ["Nenhuma, é só outro nome", "Dá para trocar o tema (escuro, outra marca) mudando só para onde os tokens semânticos apontam", "Ocupam menos bytes"], c: 1, exp: "O componente diz o papel da cor; o tema decide qual cor cumpre aquele papel." },
+    { p: "Qual a vantagem de tokens **semânticos** (‹--cor-perigo›) sobre usar a paleta direto (‹--vermelho-600›) nos componentes?", o: ["Nenhuma, é só outro nome", "Ocupam menos bytes", "Dá para trocar o tema (escuro, outra marca) mudando só para onde os tokens semânticos apontam"], c: 2, exp: "O componente diz o papel da cor; o tema decide qual cor cumpre aquele papel." },
     { p: "Por que variáveis CSS são melhores que variáveis do Sass para temas?", o: ["Porque são mais curtas", "Porque existem no navegador em tempo de execução e podem mudar sem recompilar o CSS", "Porque o Sass não tem variáveis"], c: 1, exp: "As do Sass somem no build; as custom properties podem ser redefinidas por um seletor (como [data-tema=escuro]) na hora." },
     { p: "Para que serve uma escala de espaçamento (4, 8, 12, 16, 24...)?", o: ["Para economizar CSS", "Para dar consistência e ritmo visual, evitando valores aleatórios", "É exigência do navegador"], c: 1, exp: "Poucas opções bem escolhidas fazem a tela parecer coesa e facilitam decisões." }
   ],
@@ -553,9 +553,9 @@ export default function App() {
     ]
   },
   quiz: [
-    { p: "O que caracteriza o shadcn/ui?", o: ["É um pacote npm fechado que você atualiza como qualquer dependência", "Os componentes são copiados para dentro do seu projeto, e o código passa a ser seu", "É um framework que substitui o React"], c: 1, exp: "O CLI do shadcn copia o código do componente (Radix + Tailwind) para a sua pasta de componentes. Você edita à vontade." },
-    { p: "O que uma biblioteca **headless** como Radix ou Base UI entrega?", o: ["Só o visual, sem comportamento", "Comportamento e acessibilidade (teclado, foco, ARIA), deixando o visual com você", "Um servidor sem interface"], c: 1, exp: "Headless = sem visual. A parte difícil (interação e acessibilidade) vem pronta; a aparência é sua." },
-    { p: "Por que um componente ‹Botao› deve repassar ‹...props› para o ‹<button>›?", o: ["Para ficar mais rápido", "Para aceitar tudo que um botão nativo aceita (disabled, type, onClick, aria-*), sem precisar prever cada prop", "Porque o React exige"], c: 1, exp: "Repassar o resto faz o componente se comportar como o elemento nativo e evita reinventar cada atributo." }
+    { p: "O que caracteriza o shadcn/ui?", o: ["Os componentes são copiados para dentro do seu projeto, e o código passa a ser seu", "É um pacote npm fechado que você atualiza como qualquer dependência", "É um framework que substitui o React"], c: 0, exp: "O CLI do shadcn copia o código do componente (Radix + Tailwind) para a sua pasta de componentes. Você edita à vontade." },
+    { p: "O que uma biblioteca **headless** como Radix ou Base UI entrega?", o: ["Comportamento e acessibilidade (teclado, foco, ARIA), deixando o visual com você", "Só o visual, sem comportamento", "Um servidor sem interface"], c: 0, exp: "Headless = sem visual. A parte difícil (interação e acessibilidade) vem pronta; a aparência é sua." },
+    { p: "Por que um componente ‹Botao› deve repassar ‹...props› para o ‹<button>›?", o: ["Para ficar mais rápido", "Porque o React exige", "Para aceitar tudo que um botão nativo aceita (disabled, type, onClick, aria-*), sem precisar prever cada prop"], c: 2, exp: "Repassar o resto faz o componente se comportar como o elemento nativo e evita reinventar cada atributo." }
   ],
   pc: [
     "Num projeto Vite + React + Tailwind v4 (ou Next.js), rode ‹pnpm dlx shadcn@latest init› e siga as perguntas.",
@@ -771,7 +771,7 @@ export default function App() {
     ]
   },
   quiz: [
-    { p: "Por que ‹<div onClick>› é um botão ruim?", o: ["Porque div não aceita onClick", "Porque não recebe foco com Tab, não responde a Enter/Espaço e não é anunciado como botão", "Porque é mais lento"], c: 1, exp: "O <button> nativo traz foco, teclado e semântica de graça. A div exige recriar tudo isso à mão." },
+    { p: "Por que ‹<div onClick>› é um botão ruim?", o: ["Porque não recebe foco com Tab, não responde a Enter/Espaço e não é anunciado como botão", "Porque div não aceita onClick", "Porque é mais lento"], c: 0, exp: "O <button> nativo traz foco, teclado e semântica de graça. A div exige recriar tudo isso à mão." },
     { p: "O que é **roving tabindex**?", o: ["Remover o foco de todos os elementos", "Deixar só o item ativo de um grupo com tabIndex 0 (os outros -1) e mover o foco entre eles com as setas", "Usar tabIndex 1, 2, 3 para definir a ordem"], c: 1, exp: "Assim o grupo vira uma única parada no Tab, e as setas navegam dentro dele, como em abas e menus nativos." },
     { p: "Qual é a primeira regra do ARIA?", o: ["Colocar role em todos os elementos", "Se existe um elemento HTML nativo com a semântica e o comportamento que você precisa, use-o em vez de ARIA", "Usar aria-label em tudo"], c: 1, exp: "ARIA só descreve, não adiciona comportamento. HTML nativo bem usado resolve a maior parte, e ARIA errado atrapalha." }
   ],
@@ -982,9 +982,9 @@ html.dark body { background: #0f172a; color: #e2e8f0; }
     ]
   },
   quiz: [
-    { p: "Um botão tem só um ícone SVG de lixeira. O que ele precisa para ser acessível?", o: ["Nada, o ícone já explica", "Um nome acessível, como aria-label=\"Excluir\", e o SVG com aria-hidden=\"true\"", "Um title no SVG e cursor:pointer"], c: 1, exp: "Sem texto, o leitor de tela anunciaria só 'botão'. O aria-label dá o nome; o aria-hidden evita ler o desenho." },
-    { p: "Por que informar ‹width› e ‹height› em ‹<img>›?", o: ["Para a imagem baixar mais rápido", "Para o navegador reservar o espaço e o layout não pular quando a imagem carregar", "É obrigatório no HTML5"], c: 1, exp: "Com as dimensões, o navegador calcula a proporção antes do download e evita mudanças de layout (CLS)." },
-    { p: "Como o CSS descobre que o sistema do usuário está no modo escuro?", o: ["Com a media query prefers-color-scheme: dark", "Lendo um cookie", "Não é possível"], c: 0, exp: "‹@media (prefers-color-scheme: dark)› reflete a preferência do sistema operacional. Um botão de tema complementa isso com uma classe no html." }
+    { p: "Um botão tem só um ícone SVG de lixeira. O que ele precisa para ser acessível?", o: ["Nada, o ícone já explica", "Um title no SVG e cursor:pointer", "Um nome acessível, como aria-label=\"Excluir\", e o SVG com aria-hidden=\"true\""], c: 2, exp: "Sem texto, o leitor de tela anunciaria só 'botão'. O aria-label dá o nome; o aria-hidden evita ler o desenho." },
+    { p: "Por que informar ‹width› e ‹height› em ‹<img>›?", o: ["Para o navegador reservar o espaço e o layout não pular quando a imagem carregar", "Para a imagem baixar mais rápido", "É obrigatório no HTML5"], c: 0, exp: "Com as dimensões, o navegador calcula a proporção antes do download e evita mudanças de layout (CLS)." },
+    { p: "Como o CSS descobre que o sistema do usuário está no modo escuro?", o: ["Lendo um cookie", "Não é possível", "Com a media query prefers-color-scheme: dark"], c: 2, exp: "‹@media (prefers-color-scheme: dark)› reflete a preferência do sistema operacional. Um botão de tema complementa isso com uma classe no html." }
   ],
   links: [
     { t: "Lucide: ícones", u: "https://lucide.dev/" },

@@ -1,15 +1,12 @@
 // abre uma página no Chrome headless, espera N s e mostra erros + uma expressão
 // uso: node dev/depurar.mjs <url-relativa-a-raiz> <segundos> "<expressão JS>"
-import { spawn } from "node:child_process";
-import { CHROME, EXTRA, fecharChrome } from "./chrome.mjs";
-import { mkdtempSync } from "node:fs";
+import { abrirChrome, fecharChrome } from "./chrome.mjs";
 import { join, dirname, resolve } from "node:path";
-import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const [rel, seg = "10", expr = "document.title"] = process.argv.slice(2);
 const porta = 9300 + Math.floor(Math.random() * 600);
-const ch = spawn(CHROME, [...EXTRA, `--remote-debugging-port=${porta}`, "--headless=new", `--user-data-dir=${mkdtempSync(join(tmpdir(), "pw-"))}`, "--no-first-run", "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
+const ch = abrirChrome([`--remote-debugging-port=${porta}`, "--window-size=1280,900", "about:blank"]);
 const dorme = ms => new Promise(r => setTimeout(r, ms));
 let alvo; for (let i = 0; i < 60 && !alvo; i++) { await dorme(250); try { alvo = (await (await fetch(`http://127.0.0.1:${porta}/json/list`)).json()).find(t => t.type === "page"); } catch {} }
 const ws = new WebSocket(alvo.webSocketDebuggerUrl); await new Promise(r => ws.addEventListener("open", r, { once: true }));

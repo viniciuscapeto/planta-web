@@ -1,18 +1,15 @@
 // Valida módulos de aulas num Chrome headless (via CDP).
 // uso: node dev/validar.mjs m06-react [m07-react-pratica ...]   (sem argumentos = todos os arquivos de aulas/)
-import { spawn } from "node:child_process";
-import { CHROME, EXTRA, fecharChrome } from "./chrome.mjs";
-import { readdirSync, mkdtempSync } from "node:fs";
+import { abrirChrome, fecharChrome } from "./chrome.mjs";
+import { readdirSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
-import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 let mods = process.argv.slice(2);
 if (!mods.length) mods = readdirSync(join(raiz, "aulas")).filter(f => f.endsWith(".js")).map(f => f.replace(/\.js$/, ""));
 const porta = 9300 + Math.floor(Math.random() * 600);
-const perfil = mkdtempSync(join(tmpdir(), "pw-chrome-"));
-const ch = spawn(CHROME, [...EXTRA, `--remote-debugging-port=${porta}`, "--headless=new", `--user-data-dir=${perfil}`, "--no-first-run", "--disable-gpu", "--allow-file-access-from-files", "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
+const ch = abrirChrome([`--remote-debugging-port=${porta}`, "--disable-gpu", "--allow-file-access-from-files", "--window-size=1280,900", "about:blank"]);
 const dorme = ms => new Promise(r => setTimeout(r, ms));
 let alvo;
 for (let i = 0; i < 60 && !alvo; i++) {

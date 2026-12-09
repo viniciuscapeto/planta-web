@@ -247,6 +247,29 @@ Cada aula tem: a explicação, **blocos de código completos para colar** (o ró
 - Os nomes de arquivos, tabelas e funções são os mesmos em todas as aulas. Se você mudar um nome, mude em todos os lugares.
 - As versões das bibliotecas andam rápido. Se um comando ou opção mudou, a documentação oficial (links em cada aula) é a referência.
 
+## O conferidor
+
+Os laboratórios do navegador corrigem sozinhos, mas o projeto de verdade fica no seu PC. Para saber se cada aula ficou pronta, use o **conferidor**: um arquivo só, sem dependências, que lê a pasta do projeto e diz, aula por aula, o que já está certo e o que falta. Ele não altera nem envia nada.
+
+Depois de criar o projeto (aula 2), baixe-o para dentro da pasta ‹diario-estudos›:
+
+~~~bash | no terminal, dentro da pasta do projeto
+# Windows (PowerShell): use curl.exe, com o .exe
+curl.exe -O https://viniciuscapeto.github.io/planta-web/ferramentas/conferir-next.mjs
+# Mac e Linux
+curl -O https://viniciuscapeto.github.io/planta-web/ferramentas/conferir-next.mjs
+~~~
+
+(Ou abra [o arquivo](https://viniciuscapeto.github.io/planta-web/ferramentas/conferir-next.mjs) no navegador e salve com Ctrl+S.) Para rodar:
+
+~~~bash | conferindo
+node conferir-next.mjs           # para na primeira aula pendente e diz o que falta
+node conferir-next.mjs --tudo    # mostra as pendências de todas as aulas
+node conferir-next.mjs --rodar   # também roda lint, typecheck, testes e build
+~~~
+
+Ao fim de cada aula, rode o conferidor antes do commit: a aula que você acabou de fazer deve aparecer com ✓. Os itens com **!** são avisos (não reprovam a aula).
+
 >! Requisitos no PC: **Node 24 LTS**, **pnpm 10**, **Git**, **VS Code** e **Docker Desktop** (para o Postgres local). Sem Docker, você pode usar um banco gratuito no **Neon** desde o início: só troca a ‹DATABASE_URL›.
 `,
   quiz: [
@@ -426,6 +449,7 @@ Extensões do VS Code que ajudam muito neste projeto:
     "Troque ‹app/page.tsx› pela versão provisória e crie ‹.env.example› (com a exceção no ‹.gitignore›).",
     "Rode ‹pnpm lint›, ‹pnpm typecheck› e ‹pnpm build›: tudo deve passar.",
     "Crie o repositório no GitHub e faça o ‹git push›.",
+    "Baixe o conferidor para a pasta do projeto (‹curl.exe -O https://viniciuscapeto.github.io/planta-web/ferramentas/conferir-next.mjs›, veja a aula 1) e rode ‹node conferir-next.mjs›: **projeto-2** deve aparecer com ✓.",
   ],
   links: [
     { t: "Next.js: Installation", u: "https://nextjs.org/docs/app/getting-started/installation" },
@@ -742,6 +766,7 @@ export default function App() {
     "Atualize ‹app/layout.tsx› e o ‹app/globals.css›; use a versão provisória de ‹app/page.tsx› com dados fixos.",
     "Abra no navegador, teste em várias larguras e navegue com Tab pelo cabeçalho.",
     "Commit: ‹git commit -am \"aula 3: layout e componentes\"› (use ‹git add .› antes, para os arquivos novos) e ‹git push›.",
+    "Rode ‹node conferir-next.mjs›: tudo até **projeto-3** deve aparecer com ✓.",
   ],
   links: [
     { t: "shadcn/ui: instalação no Next.js", u: "https://ui.shadcn.com/docs/installation/next" },
@@ -1025,6 +1050,7 @@ order by t.nome;
     "Adicione os scripts ‹db:*› e rode ‹pnpm db:generate›, leia o SQL gerado e rode ‹pnpm db:migrate›.",
     "Rode ‹pnpm db:seed› e confira os dados com ‹pnpm db:studio›.",
     "Commit e push (inclusive a pasta ‹drizzle/› com as migrations).",
+    "Rode ‹node conferir-next.mjs›: tudo até **projeto-4** deve aparecer com ✓.",
   ],
   links: [
     { t: "Drizzle: Get started com PostgreSQL", u: "https://orm.drizzle.team/docs/get-started/postgresql-new" },
@@ -1542,6 +1568,7 @@ export default function App() {
     "Registre sessões pelo formulário e veja o progresso mudar. Tente enviar com erro (minutos = 2) e veja a mensagem.",
     "Faça o desafio: ‹components/form-topico.tsx› e ‹app/topicos/page.tsx›.",
     "Rode ‹pnpm typecheck› e ‹pnpm build›; depois commit e push.",
+    "Rode ‹node conferir-next.mjs›: tudo até **projeto-5** deve aparecer com ✓ (com ‹--rodar›, ele também roda typecheck, testes e build).",
   ],
   links: [
     { t: "Next.js: Updating data (Server Actions)", u: "https://nextjs.org/docs/app/getting-started/updating-data" },
@@ -1877,6 +1904,7 @@ export default function App() {
     "Teste editar uma sessão, excluir outra e, com o banco parado, veja a tela de erro.",
     "Nas DevTools (aba Network), coloque a rede em *Slow 4G* e observe o item sumir antes da resposta.",
     "Commit e push.",
+    "Rode ‹node conferir-next.mjs›: tudo até **projeto-6** deve aparecer com ✓ (com ‹--rodar›, ele também roda typecheck, testes e build).",
   ],
   links: [
     { t: "React: useOptimistic", u: "https://react.dev/reference/react/useOptimistic" },
@@ -2251,6 +2279,7 @@ console.log(listarSessoes("ana"));
     "Troque ‹lib/usuario.ts›, crie a tela ‹/entrar›, o ‹BotaoSair›, o cabeçalho final e o ‹proxy.ts›.",
     "Cadastre-se, rode ‹pnpm db:seed seu@email.com›, saia e entre de novo. Crie uma segunda conta e confira que ela não vê os dados da primeira.",
     "Commit e push.",
+    "Rode ‹node conferir-next.mjs›: tudo até **projeto-7** deve aparecer com ✓ (com ‹--rodar›, ele também roda typecheck, testes e build).",
   ],
   links: [
     { t: "Better Auth: Installation", u: "https://www.better-auth.com/docs/installation" },
@@ -2549,6 +2578,7 @@ window.__bugs = {
     "Quebre ‹inicioDaSemana› de propósito (ex.: troque ‹+ 6› por ‹- 1›) e veja os testes acusarem.",
     "Instale o Playwright, crie ‹playwright.config.ts› e ‹e2e/fluxo.spec.ts›, e rode ‹pnpm e2e› com o banco local no ar.",
     "Adicione ‹test-results/›, ‹playwright-report/› e ‹e2e/.auth/› ao ‹.gitignore›. Commit e push.",
+    "Rode ‹node conferir-next.mjs›: tudo até **projeto-8** deve aparecer com ✓ (com ‹--rodar›, ele também roda typecheck, testes e build).",
   ],
   links: [
     { t: "Next.js: Testing com Vitest", u: "https://nextjs.org/docs/app/guides/testing/vitest" },
@@ -2716,6 +2746,7 @@ Parabéns: você saiu do FTP e do ‹index.php› para um app full stack moderno
     "Proteja a ‹main› exigindo o check **CI**.",
     "Percorra o checklist de produção e rode o Lighthouse na URL pública.",
     "Abra um PR com uma das ideias de evolução e veja CI + preview funcionando juntos.",
+    "Rode ‹node conferir-next.mjs›: tudo até **projeto-9** deve aparecer com ✓ (com ‹--rodar›, ele também roda typecheck, testes e build).",
   ],
   links: [
     { t: "Vercel: Deploying Next.js", u: "https://vercel.com/docs/frameworks/full-stack/nextjs" },

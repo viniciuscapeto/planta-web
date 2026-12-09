@@ -68,7 +68,7 @@ O bloco `{ ... }` externo isola as constantes. Os arquivos são carregados com `
 - **bloco executável**: ~~~live <tipo> | rótulo opcional. O leitor edita e roda. Tipos:
   - `web`: um documento HTML só (pode ter `<style>` e `<script>` dentro). É mostrado renderizado + console.
   - `js`: JavaScript clássico; mostra o console. Use console.log para mostrar resultados.
-  - `ts`: TypeScript (os tipos são removidos antes de rodar; NÃO há checagem de tipos no navegador, então diga isso quando importar).
+  - `ts`: TypeScript. O código roda com os tipos removidos (Babel), mas a página também roda o **compilador TypeScript de verdade** (modo strict) e mostra os erros de tipo embaixo do bloco. O validador exige que todo bloco `live ts` passe sem erro de tipo; se o objetivo for mostrar um erro de propósito, ponha "erro" ou "errado" no rótulo (`~~~live ts | erro de propósito`).
   - `react`: um arquivo App.jsx com `export default function App()`. Pode importar de "react" (useState, useEffect…). **Não** pode importar outros pacotes nem arquivos.
   - `tsx`: igual ao react, em TypeScript.
   - `sql`: PostgreSQL real (PGlite) rodando no navegador. O banco começa vazio: crie as tabelas no próprio bloco. Só roda quando o leitor aperta Rodar.
@@ -89,6 +89,25 @@ lab: {
   testes: [ { d: "descrição curta do que é verificado", f: R`corpo de função async que recebe t` } ]
 }
 ```
+
+### Labs `ts`: checagem de tipos
+
+Num lab `tipo: "ts"`, a lista de itens começa com um item automático, **"Sem erros de tipo (strict)"**: o código do aluno passa pelo compilador TypeScript (strict) na página. Depois vêm os itens de `tipos` (opcional) e, por fim, os `testes` de comportamento.
+
+```js
+tipos: [
+  { d: "soma('a', 1) é erro de tipo", codigo: R`soma("a", 1);`, espera: "erro", erroTS: 2345 },
+  { d: "soma(1, 2) é number", codigo: R`const n: number = soma(1, 2);`, espera: "ok" },
+  { d: "sem any escrito à mão", semAny: true },        // ou semAny: "nomeDaFuncao" (ou uma lista)
+],
+dts: R`declare function buscar(id: number): Promise<string>;`, // opcional: declarações extras visíveis ao aluno
+```
+
+- `codigo`: um trecho que é colado **depois** do código do aluno (num bloco próprio) e checado junto. Serve para provar que os tipos do aluno estão certos: o que deve compilar (`espera: "ok"`, o padrão) e o que deve ser recusado (`espera: "erro"`).
+- `erroTS`: opcional, o código (ou lista de códigos) do erro esperado, ex.: 2345 (argumento de tipo errado), 2322 (atribuição), 2339 (propriedade não existe). Sem ele, qualquer erro no trecho conta.
+- `semAny`: confere que não há `any` escrito à mão no arquivo todo (`true`) ou nas declarações com esses nomes.
+- `msg`: opcional, troca a mensagem padrão de falha.
+- O código inicial normalmente compila mas tem tipos frouxos (sem anotação, `any`), e falha em algum item de `tipos`.
 
 Chaves de `arquivos`/`sol` por tipo:
 - `web`: `html` (conteúdo do body OU documento inteiro), `css`, `js`. Inclua só as que o exercício usa, mas **a mesma chave em arquivos e sol**. Ex.: `{ html: ..., css: ... }`.

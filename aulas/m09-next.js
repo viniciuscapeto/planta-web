@@ -171,6 +171,7 @@ export default function App() {
     "Crie o projeto: ‹pnpm create next-app@latest minha-loja›. Aceite os padrões recomendados (TypeScript, ESLint, Tailwind, App Router, Turbopack, alias ‹@/*›).",
     "Entre na pasta e rode ‹pnpm dev›. Abra http://localhost:3000 e edite ‹app/page.tsx›: a página atualiza sozinha (Fast Refresh).",
     "Abra o código-fonte da página (Ctrl+U) e confirme que o texto já vem no HTML, ao contrário de uma SPA pura.",
+    "Opcional: baixe o conferidor para a pasta ‹minha-loja› (‹curl.exe -O https://viniciuscapeto.github.io/planta-web/ferramentas/conferir-next.mjs›; no Mac/Linux, ‹curl -O›) e rode ‹node conferir-next.mjs --loja›. Ele diz, aula por aula deste módulo, o que já está feito no seu projeto.",
   ],
   links: [
     { t: "nextjs.org: documentação do App Router", u: "https://nextjs.org/docs/app" },
@@ -347,6 +348,7 @@ console.log(rotaDe("app/(loja)/produtos/[id]/page.tsx"));` },
     "No projeto criado, faça ‹app/produtos/page.tsx› (lista) e ‹app/produtos/[id]/page.tsx› (detalhe com ‹await params›).",
     "Crie ‹app/produtos/loading.tsx› com um texto 'Carregando…' e ‹app/not-found.tsx›. Teste uma URL inexistente.",
     "Coloque um ‹<Link href=\"/produtos/1\">› na página inicial e veja, na aba Rede do DevTools, que a navegação não recarrega o documento.",
+    "Rode ‹node conferir-next.mjs --loja›: tudo até **next-2** deve aparecer com ✓.",
   ],
   links: [
     { t: "nextjs.org: layouts e páginas", u: "https://nextjs.org/docs/app/getting-started/layouts-and-pages" },
@@ -533,6 +535,7 @@ export default function App() {
     "Crie ‹app/produtos/botao-curtir.tsx› com ‹\"use client\"› e use-o dentro de uma página que é Server Component.",
     "Rode ‹pnpm build› e observe que a página continua estática/servidor; depois coloque ‹\"use client\"› na página inteira e compare o tamanho do JavaScript na aba Rede.",
     "Experimente usar ‹useState› num arquivo sem a diretiva e leia a mensagem de erro do Next: ela diz exatamente o que fazer.",
+    "Rode ‹node conferir-next.mjs --loja›: tudo até **next-3** deve aparecer com ✓.",
   ],
   links: [
     { t: "nextjs.org: Server e Client Components", u: "https://nextjs.org/docs/app/getting-started/server-and-client-components" },
@@ -735,6 +738,7 @@ export default function App() {
     "Numa página do seu projeto, faça um componente ‹async› que espera 3 segundos (‹await new Promise(r => setTimeout(r, 3000))›) e envolva-o em ‹<Suspense>›. Abra a página e veja o fallback e depois o conteúdo.",
     "Crie ‹loading.tsx› na mesma pasta e compare com o Suspense manual.",
     "Ative ‹cacheComponents: true› no ‹next.config.ts›, marque uma função de dados com ‹\"use cache\"› e ‹cacheLife(\"minutes\")› e observe, com logs no terminal, quando ela realmente executa.",
+    "Rode ‹node conferir-next.mjs --loja›: tudo até **next-4** deve aparecer com ✓.",
   ],
   links: [
     { t: "nextjs.org: buscando dados", u: "https://nextjs.org/docs/app/getting-started/fetching-data" },
@@ -920,6 +924,7 @@ export default function App() {
     "No seu projeto, crie ‹app/tarefas/actions.ts› com ‹\"use server\"› e uma ação que guarda as tarefas num array em memória (o banco vem no próximo módulo).",
     "Crie o formulário cliente com ‹useActionState› e a página que lista as tarefas; chame ‹revalidatePath(\"/tarefas\")› na action e veja a lista atualizar.",
     "Desative o JavaScript no DevTools (Ctrl+Shift+P → Disable JavaScript) e envie o formulário: ele continua funcionando, com recarga de página.",
+    "Rode ‹node conferir-next.mjs --loja›: tudo até **next-5** deve aparecer com ✓.",
   ],
   links: [
     { t: "nextjs.org: atualizando dados (Server Actions)", u: "https://nextjs.org/docs/app/getting-started/updating-data" },
@@ -1108,6 +1113,7 @@ GET(new Request("http://localhost/api/produtos?q=ca"))
     "Teste no terminal com ‹curl -i \"http://localhost:3000/api/produtos?q=c\"› e veja o status 400 e os cabeçalhos.",
     "Adicione ‹export const metadata› ao layout com um ‹title.template› e confira o título de cada página na aba do navegador.",
     "Crie ‹proxy.ts› que redireciona ‹/painel› para ‹/login› quando não há cookie ‹sessao›.",
+    "Rode ‹node conferir-next.mjs --loja›: tudo até **next-6** deve aparecer com ✓.",
   ],
   links: [
     { t: "nextjs.org: Route Handlers", u: "https://nextjs.org/docs/app/getting-started/route-handlers" },
@@ -1271,6 +1277,7 @@ console.log(estrategia({ mesmoParaTodos: true, atualiza: "nunca", trechoPessoal:
     "Rode ‹pnpm build› no seu projeto e leia a tabela de rotas: identifique ○, ◐ e ƒ.",
     "Faça uma página ler ‹await cookies()› e rode o build de novo: veja a rota mudar de símbolo (ou o Next pedir um Suspense, com Cache Components ligado).",
     "Rode ‹pnpm start› (servidor de produção) e compare o tempo de resposta de uma rota estática e de uma dinâmica na aba Rede.",
+    "Rode ‹node conferir-next.mjs --loja›: tudo até **next-7** deve aparecer com ✓.",
   ],
   links: [
     { t: "Simulador de renderização (nesta plataforma)", u: "#/simulador" },

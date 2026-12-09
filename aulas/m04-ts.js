@@ -607,8 +607,11 @@ console.log(n, s, u?.nome);
 
 // tipos genéricos também existem
 type Resposta<T> = { ok: true; dados: T } | { ok: false; erro: string };
-const r: Resposta<number[]> = { ok: true, dados: [1, 2] };
-console.log(r.ok ? r.dados.length : r.erro);
+function dividir(a: number, b: number): Resposta<number> {
+  return b === 0 ? { ok: false, erro: "divisão por zero" } : { ok: true, dados: a / b };
+}
+const r = dividir(10, 4);
+console.log(r.ok ? r.dados : r.erro); // depois do "r.ok ?", o TS sabe qual dos dois lados é
 
 // restrição: T precisa ter "id"
 function porId<T extends { id: number }>(xs: T[], id: number): T | undefined {

@@ -17,7 +17,7 @@ A ideia central é tratar uma aplicação web como a **planta baixa de uma casa*
 | `#/simulador` | Simulador de renderização: CSR, SSR, SSG, ISR e RSC animados como um diagrama de sequência, com navegador simulado, métricas e "rede lenta" |
 | `#/tempo` | Máquina do tempo: o mesmo app em 2004 (PHP), 2009 (jQuery), 2013 (AngularJS), 2017 (React com classes), 2020 (Next pages) e 2026 (Next 16 + RSC). Use as setas do teclado |
 | `#/plano` | Plano de estudos por perfil (ex-dev, do zero, vem de dados), ritmo e data de início, com gantt e fases |
-| `#/aulas`, `#/aula/<id>` | 14 módulos, 94 aulas e 87 labs com correção automática, mais quiz, checklist "No seu PC" e links oficiais |
+| `#/aulas`, `#/aula/<id>` | 16 módulos, 113 aulas e 106 labs com correção automática (de lógica do zero a código legado), mais quiz, checklist "No seu PC" e links oficiais |
 | `#/dicionario` | Dicionário do antigo para o novo (ex.: `$.ajax` → `fetch` + TanStack Query) |
 
 ## Estrutura
@@ -27,7 +27,8 @@ index.html         casca: menu e ordem dos scripts
 css/app.css        tema "planta" (azul) e tema "papel" (claro)
 js/lab.js          motor: markdown, realce de código, editor, labs, quiz, progresso (PW.P)
 js/dados.js        dados das telas: zonas, fluxos, simulador, eras, dicionário, fases e perfis
-aulas/m00…m13.js   módulos de aulas (cada um faz window.MODULOS.push)
+aulas/m00…m14.js   módulos de aulas (cada um faz window.MODULOS.push); m00b = lógica do zero
+ferramentas/       conferir-next.mjs: o aluno roda no próprio PC para conferir o projeto Next (m09 e m13)
 js/app.js          roteador por hash e todas as telas
 total.json         totais (módulos, aulas, labs, minutos), lidos pela página central
 dev/               ferramentas de quem escreve as aulas (não são usadas pelo site)
@@ -41,7 +42,7 @@ Os labs rodam o código do aluno num **iframe sandbox** com origem opaca: dentro
 |---|---|
 | `web` | HTML, CSS e JS. Tailwind 4 disponível via `@tailwindcss/browser` |
 | `js` | JavaScript puro, com saída de console |
-| `ts` | TypeScript. O Babel só remove os tipos, não faz checagem |
+| `ts` | TypeScript. O Babel remove os tipos para rodar, e o compilador TypeScript (strict, carregado do jsdelivr) checa os tipos na página. Labs ts podem ter itens `tipos` |
 | `react` | React 19 via jsdelivr (`+esm`) e JSX pelo Babel standalone. O componente vem de `export default` |
 | `sql` | Postgres de verdade no navegador (PGlite) |
 
@@ -76,4 +77,4 @@ Para cada lab, `validar.mjs` confere que a **solução passa** em todos os teste
 
 ## Dependências externas (CDN)
 
-Todas vêm do jsdelivr: React 19 e react-dom, `@babel/standalone` 7.27, `@electric-sql/pglite` 0.2.17, `@tailwindcss/browser` 4 e `zod` 4. As fontes vêm do Google Fonts. O site precisa de internet.
+Todas vêm do jsdelivr: React 19 e react-dom, `@babel/standalone` 7.27, `@electric-sql/pglite` 0.2.17, `@tailwindcss/browser` 4, `zod` 4 e o compilador `typescript` (só nas aulas de TypeScript). As fontes vêm do Google Fonts. O site precisa de internet.

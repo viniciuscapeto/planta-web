@@ -312,10 +312,10 @@ function simulador() {
     svg.innerHTML = h;
     st.y0 = y0; st.m = m;
     listaPassos.replaceChildren();
-    lista.replaceChildren(
+    lista.replaceChildren(...[ /* replaceChildren escreve "null" como texto: filtra antes */
       el("div", { class: "sl-hd" }, PW.SIM_ATORES.map(a => el("div", {}, el("b", {}, a.nome), el("small", {}, a.sub)))),
       nb ? el("div", { class: "sl-build" }, el("div", { class: "sl-build-t" }, "Antes: no build / deploy"), m.build.map(p => linhaLista(p, "build"))) : null,
-      listaPassos);
+      listaPassos].filter(Boolean));
     sobre.replaceChildren(
       el("div", {}, el("h3", {}, m.nome2), el("b", {}, "Bom para: "), m.bom),
       el("div", {}, el("h3", {}, "Cuidado"), m.ruim));

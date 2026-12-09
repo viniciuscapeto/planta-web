@@ -1,0 +1,34 @@
+name: Validar
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  aulas:
+    name: Aulas, labs, total.json e conferidor
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # Chrome headless (o que já vem no ubuntu-latest): renderiza as aulas, roda os labs
+      # (solução passa, código inicial não passa) e a checagem de tipos do TypeScript
+      - name: Todas as aulas e labs
+        run: node dev/validar.mjs
+
+      - name: total.json está em dia
+        run: |
+          node dev/total.mjs
+          git diff --exit-code -- total.json || { echo "::error::Rode node dev/total.mjs e faça commit do total.json."; exit 1; }
+
+      - name: Conferidor do projeto Next (contra o código das aulas do m13)
+        run: |
+          F="$RUNNER_TEMP/diario-estudos"
+          node dev/montar_fixture.js . "$F"
+          git -C "$F" init -q && git -C "$F" add -A
+          git -C "$F" -c user.name=ci -c user.email=ci@exemplo.com commit -qm fixture
+          git -C "$F" remote add origin https://github.com/exemplo/diario-estudos.git
+          node ferramentas/conferir-next.mjs --pasta "$F" --tudo

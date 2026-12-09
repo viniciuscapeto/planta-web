@@ -20,7 +20,7 @@ const fmtH = min => min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 
 
 /* ---------- roteador ---------- */
 const TITULO = document.title;
-const ROTAS = {"": inicio, inicio, planta, simulador, tempo, plano, aulas, aula, dicionario };
+const ROTAS = {"": inicio, inicio, planta, simulador, tempo, plano, aulas, aula, dicionario, revisar };
 function ir() {
   const [rota, ...resto] = location.hash.replace(/^#\/?/, "").split("/");
   const [nome, qs] = rota.split("?");
@@ -32,6 +32,7 @@ function ir() {
   app.className = "";
   document.title = TITULO;
   f(arg, params);
+  pintaNavRev();
   PW.redimensionar(app);
   window.scrollTo(0, 0);
 }
@@ -556,7 +557,9 @@ function aulas() {
     el("h1", {}, "Todas as aulas"),
     el("p", { class: "lead" }, `${ORDEM.length} aulas em ${MODS.length} módulos, na ordem do plano. Cada aula tem explicação com código para mexer e, na maioria, um laboratório com correção automática.`));
   const busca = el("input", { class: "busca", type: "search", placeholder: "Buscar aula (ex.: useState, grid, Server Actions)…", "aria-label": "Buscar aula" });
-  w.append(el("div", { style: "display:flex;gap:12px;flex-wrap:wrap;align-items:center" }, busca, prox ? el("a", { class: "btn run", href: `#/aula/${prox.id}` }, `▶ Continuar: ${prox.t}`) : null));
+  const nrev = revHoje().length;
+  w.append(el("div", { style: "display:flex;gap:12px;flex-wrap:wrap;align-items:center" }, busca, prox ? el("a", { class: "btn run", href: `#/aula/${prox.id}` }, `▶ Continuar: ${prox.t}`) : null,
+    nrev ? el("a", { class: "btn amber", href: "#/revisar" }, `↻ Revisar o que errei (${nrev})`) : null));
   const lista = el("div");
   w.append(lista);
   app.append(w);
@@ -589,7 +592,7 @@ function aulas() {
 }
 
 /* ================= AULA ================= */
-function aula(id) {
+function aula(id, params) {
   const a = AULA[id];
   if (!a) { location.hash = "#/aulas"; return; }
   app.className = "papel";
@@ -646,6 +649,63 @@ function aula(id) {
     prox ? el("a", { class: "btn run", href: `#/aula/${prox.id}` }, `${prox.t} →`) : el("a", { class: "btn run", href: "#/plano" }, "Ver meu plano →")));
   app.append(el("div", { class: "aula-grid" }, lat, corpo));
   document.title = `${a.t} · Planta Web`;
+  if (params && params.get("lab")) setTimeout(() => { const l = corpo.querySelector(".lab"); if (l) l.scrollIntoView({ block: "start" }); }, 60);
+}
+
+/* ================= REVISÃO ESPAÇADA ================= */
+function itemRev(k) {
+  const [tipo, id, qi] = k.split("|"), a = AULA[id];
+  if (!a) return null;
+  if (tipo === "q") return a.quiz && a.quiz[+qi] ? { k, tipo, a, q: a.quiz[+qi] } : null;
+  return tipo === "lab" && a.lab ? { k, tipo, a } : null;
+}
+const itensRev = () => Object.keys(PW.Rev.d).map(itemRev).filter(Boolean);
+const revHoje = () => itensRev().filter(x => PW.Rev.d[x.k].d <= PW.Rev.dia());
+function pintaNavRev() {
+  const n = revHoje().length, a = document.querySelector('.nav a[data-r="revisar"]');
+  if (a) a.textContent = n ? `Revisar (${n})` : "Revisar";
+}
+PW.aoMudarRevisao = pintaNavRev;
+const ddmm = d => d.slice(8, 10) + "/" + d.slice(5, 7);
+
+function revisar() {
+  app.className = "papel";
+  const w = el("div", { class: "wrap estreito" });
+  const hoje = PW.Rev.dia(), it = itensRev(), vence = it.filter(x => PW.Rev.d[x.k].d <= hoje);
+  w.append(el("div", { class: "eyebrow" }, "Revisão espaçada"), el("h1", {}, "Revisar o que errei"),
+    el("p", { class: "lead", html: "Cada pergunta de fixação que você errou e cada laboratório que não passou na verificação voltam aqui <b>1 dia</b> depois. Acertou na revisão? Ele volta em <b>3</b>, <b>7</b> e <b>14 dias</b> e então sai da lista. Errou de novo, volta para 1 dia. Lembrar depois de um intervalo é o que fixa." }));
+  if (!vence.length) w.append(el("p", { class: "vazio" }, it.length ? "Nada para revisar hoje." : "Nada para revisar ainda. Quando você errar uma pergunta de fixação ou um laboratório não passar na verificação, ele aparece aqui."));
+  const qs = vence.filter(x => x.tipo === "q");
+  if (qs.length) {
+    const box = el("section", { class: "quiz" }, el("h3", {}, `Perguntas para hoje (${qs.length})`));
+    qs.forEach((x, i) => {
+      const { q } = x, fb = el("div", { class: "q-fb" }), opts = el("div", { class: "q-opts" });
+      const ordem = q.o.map((_, j) => j).sort(() => Math.random() - .5);
+      const marcar = j => {
+        opts.querySelectorAll("button").forEach(b => { const k = +b.dataset.o; b.disabled = true; b.classList.toggle("certa", k === q.c); b.classList.toggle("errada", k === j && j !== q.c); });
+        fb.className = "q-fb " + (j === q.c ? "ok" : "no");
+        fb.replaceChildren(el("b", {}, j === q.c ? "Isso! " : "Não é essa. "), md(q.exp || ""));
+        if (j === q.c) PW.Rev.acertou(x.k); else PW.Rev.errou(x.k);
+      };
+      for (const j of ordem) opts.append(el("button", { class: "q-o", "data-o": j, onclick: () => marcar(j), html: inline(q.o[j]) }));
+      box.append(el("div", { class: "q" }, el("p", { class: "q-de" }, "da aula ", el("a", { href: `#/aula/${x.a.id}` }, x.a.t)),
+        el("p", { class: "q-p", html: `<b>${i + 1}.</b> ` + inline(q.p) }), opts, fb));
+    });
+    w.append(box);
+  }
+  const labs = vence.filter(x => x.tipo === "lab");
+  if (labs.length) {
+    w.append(el("section", { class: "quiz" }, el("h3", {}, `Laboratórios para refazer (${labs.length})`),
+      el("p", {}, "Abra e resolva do zero, sem olhar a solução. Quando a verificação passar, a revisão conta."),
+      el("ul", { class: "rev-labs" }, labs.map(x => el("li", {}, el("span", {}, x.a.t, el("small", {}, ` · ${x.a.mod.t}`)),
+        el("button", { class: "btn run small", onclick: () => { delete P.d.codigo[x.a.id + "#lab"]; P.salvar(); location.hash = `#/aula/${x.a.id}?lab=1`; } }, "Refazer do zero"))))));
+  }
+  const fut = {};
+  for (const x of it) { const d = PW.Rev.d[x.k].d; if (d > hoje) fut[d] = (fut[d] || 0) + 1; }
+  const ds = Object.keys(fut).sort();
+  if (ds.length) w.append(el("p", { class: "q-de" }, "Próximas revisões: " + ds.slice(0, 8).map(d => `${ddmm(d)} (${fut[d]})`).join(" · ") + (ds.length > 8 ? " …" : "")));
+  app.append(w);
+  document.title = "Revisar · Planta Web";
 }
 
 /* ================= DICIONÁRIO ================= */

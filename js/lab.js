@@ -33,6 +33,23 @@ const P = PW.P = (() => {
   return { d, salvar };
 })();
 
+/* ---------- revisão espaçada (chave própria; não mexe no progresso) ----------
+   O que você errou volta em 1 dia; acertando na revisão, volta em 3, 7 e 14 dias e sai da lista.
+   Errou de novo? Volta para 1 dia. Chaves: "q|aula|índice" (pergunta) e "lab|aula". */
+PW.Rev = (() => {
+  const K = "planta-web-revisao", GAP = [1, 3, 7, 14];
+  let d; try { d = JSON.parse(localStorage.getItem(K)) || {}; } catch (_) { d = {}; }
+  if (typeof d !== "object" || Array.isArray(d)) d = {};
+  const salvar = () => { try { localStorage.setItem(K, JSON.stringify(d)); } catch (_) {} PW.aoMudarRevisao && PW.aoMudarRevisao(); };
+  const dia = (n = 0) => { const x = new Date(); x.setDate(x.getDate() + n); return x.toLocaleDateString("sv"); };
+  return {
+    d, GAP, dia,
+    errou(k) { d[k] = { n: 0, d: dia(GAP[0]) }; salvar(); },
+    /* só conta quando a revisão já venceu */
+    acertou(k) { const r = d[k]; if (!r || r.d > dia()) return; if (r.n >= GAP.length - 1) delete d[k]; else d[k] = { n: r.n + 1, d: dia(GAP[r.n + 1]) }; salvar(); },
+  };
+})();
+
 /* ---------- realce de código ---------- */
 const KW = "await|async|break|case|catch|class|const|continue|default|delete|do|else|export|extends|finally|for|from|function|if|import|in|instanceof|let|new|of|return|static|super|switch|this|throw|try|typeof|var|void|while|yield|as|interface|type|enum|implements|readonly|keyof|satisfies|declare|namespace|true|false|null|undefined";
 const SQLKW = "select|from|where|and|or|not|insert|into|values|update|set|delete|create|table|primary|key|references|foreign|join|left|right|inner|outer|full|on|group|by|order|having|limit|offset|as|distinct|count|sum|avg|min|max|null|is|in|like|ilike|between|case|when|then|else|end|with|returning|default|unique|index|serial|integer|int|bigint|text|varchar|boolean|timestamp|timestamptz|date|numeric|now|alter|add|drop|column|if|exists|cascade|begin|commit|rollback|asc|desc|union|all|over|partition|row_number|coalesce|true|false|constraint|check|generated|always|identity|jsonb|uuid|explain|analyze|view|trigger|function|returns|language|plpgsql|exists";
@@ -807,12 +824,13 @@ function Lab(lab, idAula, aoPassar) {
     });
     if (ok === res.length) {
       msg.className = "lab-msg ok"; msg.textContent = "Tudo certo! Laboratório concluído. 🎉";
-      P.d.labs[idAula] = Date.now(); P.salvar(); aoPassar && aoPassar();
+      P.d.labs[idAula] = Date.now(); P.salvar(); aoPassar && aoPassar(); PW.Rev.acertou(`lab|${idAula}`);
       btnSol.hidden = false;
       box.classList.add("feito"); const st = box.querySelector(".lab-hd span"); if (st) st.textContent = "concluído ✔";
     } else {
       msg.className = "lab-msg no"; msg.textContent = `${ok} de ${res.length} verificações passaram. Leia o que falta, ajuste e verifique de novo.`;
       if (tentativas >= 2) btnSol.hidden = false;
+      PW.Rev.errou(`lab|${idAula}`);
     }
   };
   const btnV = el("button", { class: "btn ok", onclick: verificar }, "✓ Verificar");
@@ -844,7 +862,7 @@ function Quiz(qs, idAula) {
       opts.querySelectorAll("button").forEach((b, k) => { b.disabled = true; b.classList.toggle("certa", k === q.c); b.classList.toggle("errada", k === j && j !== q.c); });
       fb.className = "q-fb " + (j === q.c ? "ok" : "no");
       fb.replaceChildren(el("b", {}, j === q.c ? "Isso! " : "Não é essa. "), md(q.exp || ""));
-      if (salvar) { resp[i] = j; P.salvar(); }
+      if (salvar) { resp[i] = j; P.salvar(); if (j === q.c) PW.Rev.acertou(`q|${idAula}|${i}`); else PW.Rev.errou(`q|${idAula}|${i}`); }
     };
     q.o.forEach((o, j) => opts.append(el("button", { class: "q-o", onclick: () => marcar(j, true), html: inline(o) })));
     const item = el("div", { class: "q" }, el("p", { class: "q-p", html: `<b>${i + 1}.</b> ` + inline(q.p) }), opts, fb);

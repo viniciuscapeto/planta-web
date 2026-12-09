@@ -298,18 +298,40 @@ function carregarTS() {
 }
 PW.carregarTS = carregarTS;
 
+/* tipos do React (@types/react + csstype), para checar labs em .tsx. Só são baixados quando um lab .tsx roda.
+   Ficam num node_modules em memória: o import "react" (e o "react/jsx-runtime" do JSX) resolve para eles. */
+const TIPOS_REACT = {
+  "/node_modules/@types/react/index.d.ts": "https://cdn.jsdelivr.net/npm/@types/react@19.1.17/index.d.ts",
+  "/node_modules/@types/react/global.d.ts": "https://cdn.jsdelivr.net/npm/@types/react@19.1.17/global.d.ts",
+  "/node_modules/@types/react/jsx-runtime.d.ts": "https://cdn.jsdelivr.net/npm/@types/react@19.1.17/jsx-runtime.d.ts",
+  "/node_modules/csstype/index.d.ts": "https://cdn.jsdelivr.net/npm/csstype@3.2.4/index.d.ts",
+};
+let tiposReactP = null;
+function carregarTiposReact(ts) {
+  return tiposReactP ??= Promise.all(Object.entries(TIPOS_REACT).map(async ([caminho, url]) => {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`Não consegui baixar os tipos do React (${url.split("/npm/")[1]}, HTTP ${r.status}).`);
+    return [caminho, ts.createSourceFile(caminho, await r.text(), ts.ScriptTarget.ES2022, true)];
+  })).then(lista => new Map(lista)).catch(e => { tiposReactP = null; throw e; });
+}
+
 function criarChecador(ts, libs) {
-  const opcoes = {
+  const base = {
     strict: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,
     /* cada arquivo é um módulo: evita colisão com globais do DOM (name, status, length…) */
     moduleDetection: ts.ModuleDetectionKind.Force,
     lib: TS_LIBS, types: [], noEmit: true, skipLibCheck: true, libReplacement: false,
   };
+  /* .tsx: JSX do React 17+ (sem import React) e resolução de módulos como no Vite */
+  const comJsx = { ...base, jsx: ts.JsxEmit.ReactJSX, moduleResolution: ts.ModuleResolutionKind.Bundler };
+  const dirs = new Set(["/", "/lib", "/node_modules", "/node_modules/@types", "/node_modules/@types/react", "/node_modules/csstype"]);
   let antigo;
-  /* arquivos: { "/main.ts": código, "/globais.d.ts": declarações extras } */
-  return function checar(arquivos) {
+  /* arquivos: { "/main.ts" (ou "/main.tsx"): código, "/globais.d.ts": declarações extras }; extras: Map de .d.ts (tipos do React) */
+  return function checar(arquivos, extras) {
     const fontes = new Map(Object.entries(arquivos).map(([n, txt]) => [n, ts.createSourceFile(n, txt, ts.ScriptTarget.ES2022, true)]));
-    const pega = n => fontes.get(n) || (n.startsWith("/lib/") ? libs.get(n.slice(5)) : undefined);
+    const principal = fontes.has("/main.tsx") ? "/main.tsx" : "/main.ts";
+    const opcoes = principal === "/main.tsx" ? comJsx : base;
+    const pega = n => fontes.get(n) || extras?.get(n) || (n.startsWith("/lib/") ? libs.get(n.slice(5)) : undefined);
     const host = {
       getSourceFile: n => pega(n),
       getDefaultLibFileName: () => "/lib/lib.d.ts",
@@ -317,11 +339,11 @@ function criarChecador(ts, libs) {
       writeFile: () => {}, getCurrentDirectory: () => "/", getDirectories: () => [],
       getCanonicalFileName: f => f, useCaseSensitiveFileNames: () => true, getNewLine: () => "\n",
       fileExists: n => !!pega(n), readFile: n => pega(n)?.text,
-      directoryExists: d => d === "/" || d === "/lib",
+      directoryExists: d => dirs.has(d.replace(/\/$/, "") || "/"),
     };
     const prog = ts.createProgram({ rootNames: [...fontes.keys()], options: opcoes, host, oldProgram: antigo });
     antigo = prog;
-    const sf = prog.getSourceFile("/main.ts");
+    const sf = prog.getSourceFile(principal);
     const diags = [...prog.getSyntacticDiagnostics(sf), ...prog.getSemanticDiagnostics(sf)];
     return { ts, prog, sf, diags };
   };
@@ -380,18 +402,21 @@ const fmtDiag = e => (e.lin > 0 ? `linha ${e.lin}, col ${e.col}: ` : "") + e.msg
 PW.fmtDiag = fmtDiag;
 
 /* checagem simples do código do aluno (usada no Rodar) */
-async function checarTipos(codigo, dts) {
+async function checarTipos(codigo, dts, tsx = false) {
   const checar = await carregarTS();
-  const arqs = { "/main.ts": codigo };
+  const arqs = { [tsx ? "/main.tsx" : "/main.ts"]: codigo };
   if (dts) arqs["/globais.d.ts"] = dts;
-  return listarDiags(checar(arqs));
+  return listarDiags(checar(arqs, tsx ? await carregarTiposReact(window.ts) : null));
 }
 PW.checarTipos = checarTipos;
 
 /* itens automáticos + "tipos" do lab, na ordem em que aparecem na lista */
 const ITEM_STRICT = "Sem erros de tipo (strict)";
+/* labs com checagem de tipos: os "ts" e os "react" escritos em .tsx */
+const labComTipos = lab => lab.tipo === "ts" || (lab.tipo === "react" && lab.arquivos?.tsx != null);
+PW.labComTipos = labComTipos;
 PW.itensLab = lab => [
-  ...(lab.tipo === "ts" ? [{ d: ITEM_STRICT, auto: true }, ...(lab.tipos || [])] : []),
+  ...(labComTipos(lab) ? [{ d: ITEM_STRICT, auto: true }, ...(lab.tipos || [])] : []),
   ...lab.testes,
 ];
 
@@ -414,13 +439,14 @@ function acharAny(ts, sf, nome) {
 }
 
 /* resultado dos itens de tipo de um lab: [{ok, msg, lista}] alinhado com PW.itensLab(lab) */
-async function verificarTiposLab(codigo, lab) {
+async function verificarTiposLab(codigo, lab, tsx = false) {
   const tipos = lab.tipos || [];
-  let checar;
-  try { checar = await carregarTS(); }
+  let checar, react = null;
+  try { checar = await carregarTS(); if (tsx) react = await carregarTiposReact(window.ts); }
   catch (e) { return [{ ok: false, msg: e.message }, ...tipos.map(() => ({ ok: false, msg: e.message }))]; }
   const extra = lab.dts ? { "/globais.d.ts": lab.dts } : {};
-  const r0 = checar({ "/main.ts": codigo, ...extra });
+  const MAIN = tsx ? "/main.tsx" : "/main.ts";
+  const r0 = checar({ [MAIN]: codigo, ...extra }, react);
   const erros = listarDiags(r0);
   const res = [erros.length
     ? { ok: false, msg: `${erros.length} erro(s) de tipo: ` + erros.slice(0, 3).map(fmtDiag).join(" · "), lista: erros.slice(0, 8).map(fmtDiag).concat(erros.length > 8 ? [`… e mais ${erros.length - 8}`] : []) }
@@ -434,7 +460,7 @@ async function verificarTiposLab(codigo, lab) {
         continue;
       }
       const pre = codigo + "\n;{\n", fim = "\n}\n";
-      const r = checar({ "/main.ts": pre + it.codigo + fim, ...extra });
+      const r = checar({ [MAIN]: pre + it.codigo + fim, ...extra }, react);
       const base = pre.split("\n").length - 1;
       const noTrecho = listarDiags(r, pre.length, pre.length + it.codigo.length + 1, base);
       const cods = it.erroTS == null ? null : [].concat(it.erroTS);
@@ -645,7 +671,9 @@ function Bancada({ tipo, arquivos, setup, dts, chave, mini, rotulo, aoRodar }) {
   const guardar = () => { if (!chave) return; P.d.codigo[chave] = { ...atual }; P.salvar(); };
 
   /* TypeScript: erros de tipo aparecem abaixo do editor (não impedem de rodar) */
-  const comTipos = tipo === "ts";
+  const tsx = tipo === "react" && arquivos.tsx != null;
+  const comTipos = tipo === "ts" || tsx;
+  const abaCodigo = tsx ? "tsx" : "ts";
   const tsDiag = comTipos ? el("div", { class: "ts-diag", hidden: true, role: "status" }) : null;
   let gTipos = 0, timerTipos = 0;
   if (comTipos) cssTipos();
@@ -653,18 +681,19 @@ function Bancada({ tipo, arquivos, setup, dts, chave, mini, rotulo, aoRodar }) {
     const g = ++gTipos;
     if (!PW.tsPronto) { tsDiag.hidden = false; tsDiag.className = "ts-diag carga"; tsDiag.textContent = "Baixando o compilador TypeScript para checar os tipos…"; }
     let erros;
-    try { erros = await checarTipos(atual.ts ?? "", dts); }
+    try { erros = await checarTipos((tsx ? atual.tsx : atual.ts) ?? "", dts, tsx); }
     catch (e) { if (g === gTipos) { tsDiag.hidden = false; tsDiag.className = "ts-diag carga"; tsDiag.textContent = e.message; } return; }
     if (g !== gTipos) return;
     tsDiag.hidden = false;
     const marcas = new Map();
     for (const e of erros) if (e.lin > 0 && !marcas.has(e.lin)) marcas.set(e.lin, e.msg);
-    edRef.e.marcar(marcas);
+    /* num lab .tsx há também a aba do CSS: as marcas só valem no editor do código */
+    edRef.e.marcar(aba === abaCodigo ? marcas : new Map());
     if (!erros.length) { tsDiag.className = "ts-diag ok"; tsDiag.textContent = "✔ Sem erros de tipo (strict)"; return; }
     tsDiag.className = "ts-diag";
     tsDiag.replaceChildren(
       el("div", { class: "ts-hd" }, `⚠ ${erros.length} erro(s) de tipo (strict). O código roda mesmo assim; no VS Code isto apareceria sublinhado em vermelho.`),
-      ...erros.slice(0, 12).map(e => el("button", { class: "ts-e", type: "button", title: "Ir para a linha", onclick: () => edRef.e.ir(e.lin, e.col) },
+      ...erros.slice(0, 12).map(e => el("button", { class: "ts-e", type: "button", title: "Ir para a linha", onclick: () => { if (aba !== abaCodigo) abas.querySelector(`[data-k="${abaCodigo}"]`)?.click(); edRef.e.ir(e.lin, e.col); } },
         el("span", { class: "ts-pos" }, e.lin > 0 ? `${e.lin}:${e.col}` : "—"), `${e.msg} (TS${e.cod})`)),
       erros.length > 12 ? el("div", {}, `… e mais ${erros.length - 12}`) : null
     );
@@ -682,6 +711,7 @@ function Bancada({ tipo, arquivos, setup, dts, chave, mini, rotulo, aoRodar }) {
     const novo = Editor(atual[aba], lang, mudou, rodar);
     edWrap.replaceChildren(novo.box);
     edRef.e = novo;
+    if (comTipos && PW.tsPronto) mostrarTipos();
   }
   const edRef = { e: ed };
   const edWrap = el("div", { class: "ed-wrap" }, ed.box);
@@ -747,7 +777,7 @@ function Bancada({ tipo, arquivos, setup, dts, chave, mini, rotulo, aoRodar }) {
   /* testar(testes, lab): em labs "ts", a lista de resultados começa com a checagem strict e os itens lab.tipos
      (mesma ordem de PW.itensLab(lab)); depois vêm os testes que rodam no iframe */
   async function testar(testes, lab) {
-    const pre = comTipos ? await verificarTiposLab(atual.ts ?? "", { dts, ...(lab || {}) }) : [];
+    const pre = comTipos ? await verificarTiposLab((tsx ? atual.tsx : atual.ts) ?? "", { dts, ...(lab || {}) }, tsx) : [];
     return [...pre, ...await testarIframe(testes)];
   }
   function testarIframe(testes) {

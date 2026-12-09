@@ -685,6 +685,14 @@ function agruparPor<T, K extends keyof T>(xs: T[], chave: K): Record<string, T[]
 console.log(agruparPor([{ s: "a" }, { s: "b" }, { s: "a" }], "s"));
 ` },
     dica: R`‹xs.at(-1)› pega o último. ‹xs.map(x => x[chave])›. Para agrupar: crie ‹const grupos: Record<string, T[]> = {}›, percorra com ‹for...of›, calcule ‹String(x[chave])› e faça ‹(grupos[k] ??= []).push(x)›.`,
+    tipos: [
+      { d: "‹ultimo([1, 2, 3])› é ‹number | undefined›: usar como texto é erro", codigo: R`const s: string = ultimo([1, 2, 3]);`, espera: "erro", erroTS: 2322 },
+      { d: "‹pegarCampo› devolve o tipo do campo: ‹string[]› para ‹\"nome\"›", codigo: R`const nomes: string[] = pegarCampo([{ nome: "Ana", idade: 30 }], "nome");
+const idades: number[] = pegarCampo([{ nome: "Ana", idade: 30 }], "idade");`, espera: "ok" },
+      { d: "pedir um campo que não existe é erro: ‹pegarCampo(usuarios, \"email\")›", codigo: R`pegarCampo([{ nome: "Ana" }], "email");`, espera: "erro", erroTS: 2345 },
+      { d: "‹agruparPor› mantém o tipo dos itens em cada grupo", codigo: R`const g: Record<string, { s: string; n: number }[]> = agruparPor([{ s: "a", n: 1 }], "s");`, espera: "ok" },
+      { d: "nenhum ‹any› escrito à mão (os genéricos fazem o trabalho)", semAny: true }
+    ],
     testes: [
       { d: "ultimo", f: R`const a = ultimo([1, 2, 3]), b = ultimo([]); return (a === 3 && b === undefined) || "Recebi " + a + " e " + b;` },
       { d: "pegarCampo", f: R`const r = pegarCampo([{ id: 1, nome: "Ana" }, { id: 2, nome: "Bia" }], "nome"); return JSON.stringify(r) === '["Ana","Bia"]' || "Recebi " + JSON.stringify(r);` },
@@ -890,6 +898,14 @@ function atualizar(u: Usuario, mudancas: Partial<Omit<Usuario, "id">>): Usuario 
 buscarUsuario(1).then((u) => console.log(u.nome));
 ` },
     dica: R`Em ‹ehUsuario›: primeiro ‹typeof x === "object" && x !== null›, depois ‹const o = x as Record<string, unknown>› e confira ‹typeof o.id === "number"› etc. Em ‹buscarUsuario›: ‹if (!resp.ok) throw new Error(...)›, guarde o JSON como ‹unknown› e use ‹ehUsuario›. Em ‹atualizar›: ‹{ ...u, ...mudancas, id: u.id }›.`,
+    tipos: [
+      { d: "‹buscarUsuario› devolve ‹Promise<Usuario>›", codigo: R`const p: Promise<Usuario> = buscarUsuario(1);`, espera: "ok" },
+      { d: "‹ehUsuario› é um type guard: depois do ‹if›, ‹v.email› é string", codigo: R`const v: unknown = JSON.parse("{}");
+if (ehUsuario(v)) { const e: string = v.email; }`, espera: "ok" },
+      { d: "‹atualizar› não aceita mudar o ‹id›", codigo: R`atualizar({ id: 1, nome: "Ana", email: "a@b.com" }, { id: 2 });`, espera: "erro" },
+      { d: "‹atualizar› confere o tipo de cada campo: ‹{ nome: 5 }› é erro", codigo: R`atualizar({ id: 1, nome: "Ana", email: "a@b.com" }, { nome: 5 });`, espera: "erro", erroTS: 2322 },
+      { d: "nenhum ‹any› escrito à mão (use ‹unknown› para o que vem da API)", semAny: true }
+    ],
     testes: [
       { d: "ehUsuario aceita válido e recusa inválidos", f: R`if (!ehUsuario({ id: 1, nome: "A", email: "a@x" })) return "Recusou um usuário válido"; if (ehUsuario({ id: "1", nome: "A", email: "a@x" })) return "Aceitou id como texto"; if (ehUsuario(null)) return "Aceitou null"; return !ehUsuario({ id: 1, nome: "A" }) || "Aceitou sem email";` },
       { d: "buscarUsuario(1) retorna a Ana", f: R`const u = await buscarUsuario(1); return (u && u.nome === "Ana" && u.id === 1) || "Recebi " + JSON.stringify(u);` },
@@ -1070,6 +1086,14 @@ export default function App() {
 .destaque { border-color: #0b6bcb; box-shadow: 0 0 0 2px #0b6bcb33 }
 h2 { margin: 0 0 4px; font-size: 18px }` },
     dica: R`Acrescente ‹descricao?: string› e ‹destaque?: boolean› ao tipo. No parâmetro: ‹{ titulo, descricao, destaque = false }›. Classe: ‹className={destaque ? "cartao destaque" : "cartao"}›. Texto: ‹{descricao ?? "Sem descrição"}›.`,
+    tipos: [
+      { d: "‹<Cartao titulo=\"…\" descricao=\"…\" destaque />› é aceito (as props opcionais existem)", codigo: R`const a = <Cartao titulo="Pro" descricao="Tudo" destaque />;
+const b = <Cartao titulo="Básico" />;`, espera: "ok" },
+      { d: "sem ‹titulo› é erro: ele é obrigatório", codigo: R`const c = <Cartao descricao="x" />;`, espera: "erro", erroTS: 2741 },
+      { d: "‹titulo={1}› é erro: o título é texto", codigo: R`const d = <Cartao titulo={1} />;`, espera: "erro", erroTS: 2322 },
+      { d: "‹destaque=\"sim\"› é erro: destaque é boolean", codigo: R`const e = <Cartao titulo="X" destaque="sim" />;`, espera: "erro", erroTS: 2322 },
+      { d: "nenhum ‹any› escrito à mão", semAny: true }
+    ],
     testes: [
       { d: "renderiza os dois cartões com títulos", f: R`const cs = t.$$(".cartao"); if (cs.length !== 2) return "Esperava 2 elementos .cartao, achei " + cs.length; return (t.text(cs[0].querySelector("h2")) === "Plano Pro" && t.text(cs[1].querySelector("h2")) === "Plano Básico") || "Títulos errados";` },
       { d: "mostra a descrição", f: R`const p = t.$$(".cartao")[0].querySelector("p"); return (p && t.text(p) === "Tudo liberado") || "O primeiro cartão deveria mostrar 'Tudo liberado'";` },

@@ -272,6 +272,98 @@ Ao fim de cada aula, rode o conferidor antes do commit: a aula que você acabou 
 
 >! Requisitos no PC: **Node 24 LTS**, **pnpm 10**, **Git**, **VS Code** e **Docker Desktop** (para o Postgres local). Sem Docker, você pode usar um banco gratuito no **Neon** desde o início: só troca a ‹DATABASE_URL›.
 `,
+  lab: {
+    tipo: "ts",
+    enun: R`Antes de qualquer tela, o modelo de dados. Escreva em TypeScript os tipos e as três regras da tabela da aula:
+
+1. ‹type Topico›: ‹id› (number), ‹usuarioId› (string), ‹nome› (string), ‹cor› (string) e ‹metaSemanalMin› (number).
+2. ‹type Sessao›: ‹id› (number), ‹usuarioId› (string), ‹topicoId› (number), ‹data› (string, ‹"AAAA-MM-DD"›), ‹minutos› (number) e ‹anotacao› **opcional** (string).
+3. ‹nomeDisponivel(topicos, usuarioId, nome)›: ‹false› se **esse usuário** já tem um tópico com esse nome, ignorando maiúsculas e espaços nas pontas (‹" react "› bate com ‹"React"›). Outro usuário pode ter o mesmo nome.
+4. ‹sessaoValida(s)›: ‹true› só se ‹minutos› for um **inteiro maior que 0**.
+5. ‹excluirTopico(topicos, sessoes, topicoId)›: devolve ‹{ topicos, sessoes }› **novos**, sem o tópico e sem as sessões dele (o "apagar o tópico apaga as sessões" do banco). Não altere os arrays recebidos.`,
+    arquivos: { ts: R`// TODO: os tipos do modelo de dados (veja a tabela "O modelo de dados")
+type Topico = any;
+type Sessao = any;
+
+function nomeDisponivel(topicos: Topico[], usuarioId: string, nome: string): boolean {
+  // TODO: nome único por usuário
+  return true;
+}
+
+function sessaoValida(s: Omit<Sessao, "id">): boolean {
+  // TODO: minutos > 0
+  return true;
+}
+
+function excluirTopico(topicos: Topico[], sessoes: Sessao[], topicoId: number) {
+  // TODO: apagar o tópico apaga as sessões dele
+  return { topicos, sessoes };
+}
+` },
+    sol: { ts: R`type Topico = {
+  id: number;
+  usuarioId: string;
+  nome: string;
+  cor: string;
+  metaSemanalMin: number;
+};
+
+type Sessao = {
+  id: number;
+  usuarioId: string;
+  topicoId: number;
+  data: string;
+  minutos: number;
+  anotacao?: string;
+};
+
+function nomeDisponivel(topicos: Topico[], usuarioId: string, nome: string): boolean {
+  const alvo = nome.trim().toLowerCase();
+  return !topicos.some((t) => t.usuarioId === usuarioId && t.nome.trim().toLowerCase() === alvo);
+}
+
+function sessaoValida(s: Omit<Sessao, "id">): boolean {
+  return Number.isInteger(s.minutos) && s.minutos > 0;
+}
+
+function excluirTopico(topicos: Topico[], sessoes: Sessao[], topicoId: number): { topicos: Topico[]; sessoes: Sessao[] } {
+  return {
+    topicos: topicos.filter((t) => t.id !== topicoId),
+    sessoes: sessoes.filter((s) => s.topicoId !== topicoId),
+  };
+}
+` },
+    dica: R`Os tipos são objetos simples; o opcional é ‹anotacao?: string›. Em ‹nomeDisponivel›, compare ‹t.usuarioId === usuarioId› **e** ‹t.nome.trim().toLowerCase()› com o nome normalizado, dentro de um ‹some›. Em ‹sessaoValida›, ‹Number.isInteger(s.minutos) && s.minutos > 0›. Em ‹excluirTopico›, dois ‹filter›, que já devolvem arrays novos.`,
+    tipos: [
+      { d: "um tópico completo é aceito como ‹Topico›", codigo: R`const t: Topico = { id: 1, usuarioId: "ana", nome: "React", cor: "#61dafb", metaSemanalMin: 120 };`, espera: "ok" },
+      { d: "sessão sem ‹anotacao› é aceita (ela é opcional)", codigo: R`const s: Sessao = { id: 1, usuarioId: "ana", topicoId: 1, data: "2026-12-07", minutos: 30 };`, espera: "ok" },
+      { d: "‹minutos: \"30\"› é erro: minutos é number", codigo: R`const s: Sessao = { id: 1, usuarioId: "ana", topicoId: 1, data: "2026-12-07", minutos: "30" };`, espera: "erro", erroTS: 2322 },
+      { d: "tópico sem ‹metaSemanalMin› é erro", codigo: R`const t: Topico = { id: 1, usuarioId: "ana", nome: "SQL", cor: "#000" };`, espera: "erro", erroTS: 2741 },
+      { d: "‹excluirTopico(...).sessoes› é ‹Sessao[]›", codigo: R`const r = excluirTopico([], [], 1);
+const ss: Sessao[] = r.sessoes;
+const n: number = r.topicos.length;`, espera: "ok" },
+      { d: "nenhum ‹any› escrito à mão", semAny: true },
+    ],
+    testes: [
+      { d: "nomeDisponivel: nome único por usuário, ignorando maiúsculas e espaços", f: R`const ts = [{ id: 1, usuarioId: "ana", nome: "React", cor: "", metaSemanalMin: 60 }, { id: 2, usuarioId: "bia", nome: "SQL", cor: "", metaSemanalMin: 60 }];
+if (nomeDisponivel(ts, "ana", " react ") !== false) return "A ana já tem React: ' react ' deveria dar false.";
+if (nomeDisponivel(ts, "ana", "SQL") !== true) return "SQL é da bia: para a ana, deveria dar true.";
+if (nomeDisponivel(ts, "bia", "React") !== true) return "React é da ana: para a bia, deveria dar true.";
+return true;` },
+      { d: "sessaoValida: minutos inteiro maior que 0", f: R`const base = { usuarioId: "ana", topicoId: 1, data: "2026-12-07" };
+const casos = [[30, true], [0, false], [-5, false], [1.5, false]];
+for (const [m, esp] of casos) if (sessaoValida({ ...base, minutos: m }) !== esp) return "Com minutos = " + m + ", esperava " + esp + ".";
+return true;` },
+      { d: "excluirTopico: tira o tópico e as sessões dele, sem alterar os originais", f: R`const ts = [{ id: 1, usuarioId: "ana", nome: "React", cor: "", metaSemanalMin: 60 }, { id: 2, usuarioId: "ana", nome: "SQL", cor: "", metaSemanalMin: 60 }];
+const ss = [{ id: 10, usuarioId: "ana", topicoId: 1, data: "2026-12-07", minutos: 30 }, { id: 11, usuarioId: "ana", topicoId: 2, data: "2026-12-08", minutos: 20 }, { id: 12, usuarioId: "ana", topicoId: 1, data: "2026-12-09", minutos: 15 }];
+const r = excluirTopico(ts, ss, 1);
+if (!r || !Array.isArray(r.topicos) || !Array.isArray(r.sessoes)) return "Devolva { topicos, sessoes }.";
+if (JSON.stringify(r.topicos.map(t => t.id)) !== "[2]") return "Sobrou o tópico errado: " + JSON.stringify(r.topicos.map(t => t.id));
+if (JSON.stringify(r.sessoes.map(s => s.id)) !== "[11]") return "As sessões do tópico 1 deveriam sair; sobraram " + JSON.stringify(r.sessoes.map(s => s.id));
+if (ts.length !== 2 || ss.length !== 3) return "Você alterou os arrays recebidos. Use filter, que cria arrays novos.";
+return true;` },
+    ],
+  },
   quiz: [
     { p: "Neste projeto, como as páginas obtêm os dados do banco?", o: ["Chamando uma API REST separada com fetch", "Pelo navegador, conectando no Postgres", "Diretamente no servidor, em Server Components que usam o Drizzle", "Por GraphQL, numa camada separada no navegador"], c: 2, exp: "Server Components rodam no servidor e podem consultar o banco diretamente. Formulários chamam Server Actions. Não há API REST própria além da do Better Auth." },
     { p: "Para que serve a coluna usuario_id em topicos e sessoes?", o: ["Para ordenar os registros", "É exigida pelo Drizzle", "Para que cada usuário veja e altere só os próprios dados", "Para guardar quem criou a tabela"], c: 2, exp: "Toda consulta e alteração filtra pelo usuário logado. Isso é a autorização no nível dos dados." },
@@ -437,6 +529,88 @@ Extensões do VS Code que ajudam muito neste projeto:
 - **Pretty TypeScript Errors** (erros de tipo legíveis);
 - **Vitest** e **Playwright Test for VSCode** (para as aulas de testes).
 `,
+  lab: {
+    tipo: "js",
+    enun: R`Antes do primeiro ‹git push›, a pergunta que importa é: **qual arquivo vai para o GitHub?** Escreva ‹vaiProCommit(caminho, gitignore)›, que recebe um caminho como ‹"app/page.tsx"› e o texto do ‹.gitignore›, e devolve ‹true› se o arquivo vai para o commit ou ‹false› se é ignorado. Use as regras reais do Git (simplificadas):
+
+1. linha vazia ou começando com ‹#› não conta;
+2. padrão terminado em ‹/› (‹node_modules/›) casa se **alguma pasta** do caminho tem esse nome;
+3. os outros padrões casam com o **nome do arquivo** (a parte depois da última ‹/›), e ‹*› vale qualquer sequência de caracteres (‹.env*› casa ‹.env›, ‹.env.local› e ‹.env.example›);
+4. padrão com ‹!› na frente **desfaz**: o arquivo volta a ir para o commit;
+5. vale o **último** padrão que casar. Se nenhum casar, o arquivo vai.
+
+Depois guarde em ‹resultado› o que acontece com cada arquivo de ‹ARQUIVOS›, usando o ‹GITIGNORE› da aula.`,
+    arquivos: { js: R`const GITIGNORE = [
+  "# dependências e build",
+  "node_modules/",
+  ".next/",
+  "",
+  "# variáveis de ambiente",
+  ".env*",
+  "!.env.example",
+  "*.log",
+].join("\n");
+
+const ARQUIVOS = ["app/page.tsx", ".env.local", ".env.example", "node_modules/react/index.js", ".next/server/app.js", "erro.log", "package.json"];
+
+function vaiProCommit(caminho, gitignore) {
+  // TODO: percorra as linhas; o último padrão que casar decide
+  return true;
+}
+
+const resultado = Object.fromEntries(ARQUIVOS.map((a) => [a, vaiProCommit(a, GITIGNORE)]));
+console.log(resultado);
+` },
+    sol: { js: R`const GITIGNORE = [
+  "# dependências e build",
+  "node_modules/",
+  ".next/",
+  "",
+  "# variáveis de ambiente",
+  ".env*",
+  "!.env.example",
+  "*.log",
+].join("\n");
+
+const ARQUIVOS = ["app/page.tsx", ".env.local", ".env.example", "node_modules/react/index.js", ".next/server/app.js", "erro.log", "package.json"];
+
+function casaNome(padrao, nome) {
+  const re = new RegExp("^" + padrao.split("*").map((p) => p.replace(/[.+?^$(){}|[\]\\]/g, "\\$&")).join(".*") + "$");
+  return re.test(nome);
+}
+
+function vaiProCommit(caminho, gitignore) {
+  const partes = caminho.split("/");
+  const nome = partes[partes.length - 1];
+  const pastas = partes.slice(0, -1);
+  let ignorado = false;
+  for (const bruta of gitignore.split("\n")) {
+    const linha = bruta.trim();
+    if (!linha || linha.startsWith("#")) continue;
+    const nega = linha.startsWith("!");
+    const padrao = nega ? linha.slice(1) : linha;
+    const casa = padrao.endsWith("/") ? pastas.includes(padrao.slice(0, -1)) : casaNome(padrao, nome);
+    if (casa) ignorado = !nega;
+  }
+  return !ignorado;
+}
+
+const resultado = Object.fromEntries(ARQUIVOS.map((a) => [a, vaiProCommit(a, GITIGNORE)]));
+console.log(resultado);
+` },
+    dica: R`Separe o nome do arquivo (‹caminho.split("/").pop()›) das pastas. Para o ‹*›, monte uma expressão regular: escape os pontos e troque ‹*› por ‹.*›, com ‹^› e ‹$› nas pontas. Guarde ‹ignorado› numa variável e, a cada padrão que casar, faça ‹ignorado = !nega›: assim o último vence.`,
+    testes: [
+      { d: "o código do app vai: ‹app/page.tsx› e ‹package.json›", f: R`return (vaiProCommit("app/page.tsx", GITIGNORE) === true && vaiProCommit("package.json", GITIGNORE) === true) || "Arquivos que nenhum padrão casa vão para o commit (true).";` },
+      { d: "segredo não vai: ‹.env.local› e ‹.env› são ignorados", f: R`return (vaiProCommit(".env.local", GITIGNORE) === false && vaiProCommit(".env", GITIGNORE) === false) || ".env* casa .env e .env.local: devolva false.";` },
+      { d: "a exceção funciona: ‹.env.example› vai (o ‹!› desfaz)", f: R`return vaiProCommit(".env.example", GITIGNORE) === true || ".env.example casa .env*, mas o !.env.example vem depois e desfaz: devolva true.";` },
+      { d: "pastas: nada dentro de ‹node_modules/› ou ‹.next/› vai", f: R`const r = [vaiProCommit("node_modules/react/index.js", GITIGNORE), vaiProCommit(".next/server/app.js", GITIGNORE), vaiProCommit("pacotes/node_modules/x.js", GITIGNORE)];
+return r.every(x => x === false) || "Um padrão terminado em / casa qualquer pasta com esse nome no caminho. Veio " + JSON.stringify(r);` },
+      { d: "o último padrão vence (‹!› antes do padrão não adianta)", f: R`const g = "!.env.example\n.env*";
+return vaiProCommit(".env.example", g) === false || "Aqui o .env* vem depois do !.env.example, então ele vence: devolva false.";` },
+      { d: "‹resultado› tem a resposta para cada arquivo de ‹ARQUIVOS›", f: R`const esp = { "app/page.tsx": true, ".env.local": false, ".env.example": true, "node_modules/react/index.js": false, ".next/server/app.js": false, "erro.log": false, "package.json": true };
+return JSON.stringify(resultado) === JSON.stringify(esp) || "resultado deveria ser " + JSON.stringify(esp) + "; veio " + JSON.stringify(resultado);` },
+    ],
+  },
   quiz: [
     { p: "Por que o pnpm-lock.yaml deve ir para o Git?", o: ["Não deve, é um arquivo temporário", "Porque o GitHub exige", "Porque a Vercel só aceita projetos com lockfile do npm", "Porque guarda as versões exatas instaladas, garantindo o mesmo resultado no CI e no deploy"], c: 3, exp: "Com o lockfile, ‹pnpm install --frozen-lockfile› instala exatamente as mesmas versões em qualquer máquina." },
     { p: "Qual a diferença entre pnpm dev e pnpm build?", o: ["‹pnpm build› roda o app em produção; ‹pnpm dev› só compila", "dev é o servidor de desenvolvimento com atualização instantânea; build gera a versão de produção, com checagens mais rigorosas", "build só funciona na Vercel", "Nenhuma, são apelidos para o mesmo comando"], c: 1, exp: "O build checa tipos, pré-renderiza páginas e otimiza tudo. Rodá-lo localmente antecipa erros que apareceriam no deploy." },
@@ -2734,6 +2908,89 @@ Cada ideia abaixo exercita uma parte do curso. Escolha uma por semana e faça nu
 
 Parabéns: você saiu do FTP e do ‹index.php› para um app full stack moderno, tipado, testado, com CI e deploy contínuo. O resto é prática.
 `,
+  lab: {
+    tipo: "js",
+    enun: R`Antes de clicar em **Deploy**, revise as variáveis de produção. Escreva ‹conferirVariaveis(prod, dev)›: recebe as variáveis de produção e as do seu PC (objetos ‹{ NOME: "valor" }›) e devolve a **lista de problemas**, nesta ordem:
+
+1. para cada uma de ‹DATABASE_URL›, ‹BETTER_AUTH_SECRET› e ‹BETTER_AUTH_URL› que faltar (ou vier vazia): ‹"falta NOME"›;
+2. ‹DATABASE_URL› com ‹localhost› ou ‹127.0.0.1›: ‹"DATABASE_URL aponta para o seu PC"›;
+3. ‹DATABASE_URL› sem ‹-pooler› no endereço: ‹"DATABASE_URL não é a pooled do Neon"›;
+4. ‹BETTER_AUTH_SECRET› com menos de 32 caracteres: ‹"BETTER_AUTH_SECRET curto"›;
+5. ‹BETTER_AUTH_SECRET› igual ao do seu PC: ‹"BETTER_AUTH_SECRET reaproveitado do PC"›;
+6. ‹BETTER_AUTH_URL› que não começa com ‹https://›: ‹"BETTER_AUTH_URL sem https"›;
+7. cada variável que começa com ‹NEXT_PUBLIC_› e tem ‹SECRET›, ‹TOKEN› ou ‹KEY› no nome (em ordem alfabética): ‹"NOME vai parar no navegador"› (tudo que é ‹NEXT_PUBLIC_› entra no JavaScript que o navegador baixa).
+
+As regras 2 a 6 só valem quando a variável existe. Guarde em ‹problemas› o resultado para ‹PROD› e ‹DEV›.`,
+    arquivos: { js: R`const DEV = {
+  DATABASE_URL: "postgres://diario:diario@localhost:5432/diario",
+  BETTER_AUTH_SECRET: "segredo-de-desenvolvimento-com-mais-de-32-caracteres",
+  BETTER_AUTH_URL: "http://localhost:3000",
+};
+
+const PROD = {
+  DATABASE_URL: "postgres://usuario:senha@ep-calmo-rio-123456.sa-east-1.aws.neon.tech/diario",
+  BETTER_AUTH_SECRET: "segredo-de-desenvolvimento-com-mais-de-32-caracteres",
+  BETTER_AUTH_URL: "http://diario-estudos.vercel.app",
+  NEXT_PUBLIC_STRIPE_SECRET_KEY: "sk_live_123",
+};
+
+function conferirVariaveis(prod, dev) {
+  const problemas = [];
+  // TODO: as 7 regras, nesta ordem
+  return problemas;
+}
+
+const problemas = conferirVariaveis(PROD, DEV);
+problemas.forEach((p) => console.log("✗ " + p));
+` },
+    sol: { js: R`const DEV = {
+  DATABASE_URL: "postgres://diario:diario@localhost:5432/diario",
+  BETTER_AUTH_SECRET: "segredo-de-desenvolvimento-com-mais-de-32-caracteres",
+  BETTER_AUTH_URL: "http://localhost:3000",
+};
+
+const PROD = {
+  DATABASE_URL: "postgres://usuario:senha@ep-calmo-rio-123456.sa-east-1.aws.neon.tech/diario",
+  BETTER_AUTH_SECRET: "segredo-de-desenvolvimento-com-mais-de-32-caracteres",
+  BETTER_AUTH_URL: "http://diario-estudos.vercel.app",
+  NEXT_PUBLIC_STRIPE_SECRET_KEY: "sk_live_123",
+};
+
+function conferirVariaveis(prod, dev) {
+  const problemas = [];
+  for (const nome of ["DATABASE_URL", "BETTER_AUTH_SECRET", "BETTER_AUTH_URL"]) {
+    if (!prod[nome]) problemas.push("falta " + nome);
+  }
+  const db = prod.DATABASE_URL, segredo = prod.BETTER_AUTH_SECRET, url = prod.BETTER_AUTH_URL;
+  if (db && /localhost|127\.0\.0\.1/.test(db)) problemas.push("DATABASE_URL aponta para o seu PC");
+  if (db && !db.includes("-pooler")) problemas.push("DATABASE_URL não é a pooled do Neon");
+  if (segredo && segredo.length < 32) problemas.push("BETTER_AUTH_SECRET curto");
+  if (segredo && segredo === dev.BETTER_AUTH_SECRET) problemas.push("BETTER_AUTH_SECRET reaproveitado do PC");
+  if (url && !url.startsWith("https://")) problemas.push("BETTER_AUTH_URL sem https");
+  for (const nome of Object.keys(prod).sort()) {
+    if (nome.startsWith("NEXT_PUBLIC_") && /SECRET|TOKEN|KEY/.test(nome)) problemas.push(nome + " vai parar no navegador");
+  }
+  return problemas;
+}
+
+const problemas = conferirVariaveis(PROD, DEV);
+problemas.forEach((p) => console.log("✗ " + p));
+` },
+    dica: R`Comece pelas que faltam, com um ‹for› sobre os três nomes e ‹if (!prod[nome])›. Depois, uma linha por regra, sempre com ‹if (db && ...)› para só conferir o que existe. Para a regra 7: ‹Object.keys(prod).sort()›, ‹nome.startsWith("NEXT_PUBLIC_")› e ‹/SECRET|TOKEN|KEY/.test(nome)›.`,
+    testes: [
+      { d: "acha os 4 problemas do ‹PROD› de exemplo, na ordem", f: R`const esp = ["DATABASE_URL não é a pooled do Neon", "BETTER_AUTH_SECRET reaproveitado do PC", "BETTER_AUTH_URL sem https", "NEXT_PUBLIC_STRIPE_SECRET_KEY vai parar no navegador"];
+return JSON.stringify(problemas) === JSON.stringify(esp) || "Esperava " + JSON.stringify(esp) + "; veio " + JSON.stringify(problemas);` },
+      { d: "um ambiente certo não tem problema nenhum", f: R`const ok = { DATABASE_URL: "postgres://u:s@ep-x-pooler.sa-east-1.aws.neon.tech/diario", BETTER_AUTH_SECRET: "x".repeat(40), BETTER_AUTH_URL: "https://diario.vercel.app", NEXT_PUBLIC_APP_NAME: "Diário" };
+const r = conferirVariaveis(ok, DEV);
+return r.length === 0 || "Este ambiente está certo (NEXT_PUBLIC_APP_NAME não é segredo), mas veio " + JSON.stringify(r);` },
+      { d: "aponta o que falta e o banco no PC", f: R`const r = conferirVariaveis({ DATABASE_URL: "postgres://diario:diario@localhost:5432/diario-pooler" }, DEV);
+const esp = ["falta BETTER_AUTH_SECRET", "falta BETTER_AUTH_URL", "DATABASE_URL aponta para o seu PC"];
+return JSON.stringify(r) === JSON.stringify(esp) || "Esperava " + JSON.stringify(esp) + "; veio " + JSON.stringify(r) + ". Regras 2 a 6 só valem para variáveis que existem.";` },
+      { d: "segredo curto e variável vazia", f: R`const r = conferirVariaveis({ DATABASE_URL: "", BETTER_AUTH_SECRET: "curto", BETTER_AUTH_URL: "https://a.app" }, DEV);
+const esp = ["falta DATABASE_URL", "BETTER_AUTH_SECRET curto"];
+return JSON.stringify(r) === JSON.stringify(esp) || "Esperava " + JSON.stringify(esp) + "; veio " + JSON.stringify(r) + ". Valor vazio conta como faltando.";` },
+    ],
+  },
   quiz: [
     { p: "Por que usar a connection string \"pooled\" do Neon na Vercel?", o: ["É mais barata", "É obrigatória para SSL", "Porque só ela aceita conexões fora dos Estados Unidos", "Funções serverless abrem muitas conexões curtas; o pooler evita esgotar o limite de conexões do Postgres"], c: 3, exp: "Cada instância de função pode abrir conexões. O pooler (PgBouncer) as reaproveita, protegendo o banco." },
     { p: "Qual o efeito do Build Command \"pnpm db:migrate && pnpm build\"?", o: ["Recria o banco a cada deploy", "Roda o seed em produção", "Roda as migrations só depois que o deploy estiver no ar", "Aplica as migrations pendentes antes de cada build de deploy"], c: 3, exp: "O drizzle-kit aplica só o que ainda não foi aplicado, na ordem. Se a migration falhar, o build para e o deploy anterior continua no ar." },

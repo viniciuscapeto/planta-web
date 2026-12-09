@@ -186,6 +186,78 @@ function MINI_TL() {
 }
 const TL = "(" + MINI_TL.toString() + ")();\n";
 
+/* Mini Playwright: page.goto/getByRole/getByLabel/getByText/locator, fill/click/selectOption e um expect
+   que espera sozinho (auto-waiting), como o @playwright/test. Usa o MINI_TL para achar os elementos. */
+function MINI_PW() {
+  /* esperas com MessageChannel, não setTimeout: num iframe escondido (a aba Console do lab), o Chrome
+     atrasa cada setTimeout para cerca de 1 s, e um teste E2E faz dezenas de esperas curtas */
+  const tique = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
+  const dorme = async ms => { const fim = Date.now() + ms; do { await tique(); } while (Date.now() < fim); };
+  window.__dorme = dorme;
+  const LIMITE = 1500;
+  const esperar = async cond => { const fim = Date.now() + LIMITE; for (;;) { const r = cond(); if (r) return r; if (Date.now() > fim) return null; await dorme(25); } };
+  const limpa = s => String(s || "").replace(/\s+/g, " ").trim();
+  const casaTexto = (txt, alvo, exato) => alvo instanceof RegExp ? alvo.test(txt) : exato ? txt === alvo : txt.toLowerCase().includes(String(alvo).toLowerCase());
+  const visivel = el => el.isConnected && !el.closest("[hidden]") && getComputedStyle(el).display !== "none" && getComputedStyle(el).visibility !== "hidden";
+  function locator(achar, descr) {
+    async function um() {
+      const els = await esperar(() => { const a = achar(); return a.length ? a : null; });
+      if (!els) throw new Error("não achei " + descr + " na página (esperei " + LIMITE / 1000 + " s)");
+      if (els.length > 1) throw new Error(descr + " achou " + els.length + " elementos: no Playwright, uma ação exige um só (use .first() ou .filter())");
+      return els[0];
+    }
+    const disparar = (el, tipo) => el.dispatchEvent(new Event(tipo, { bubbles: true }));
+    return {
+      _achar: achar, _descr: descr,
+      async click() { const el = await um(); el.click(); await dorme(0); },
+      async fill(v) { const el = await um(); el.value = v; disparar(el, "input"); disparar(el, "change"); },
+      async selectOption(o) {
+        const el = await um();
+        const op = [...(el.options || [])].find(x => typeof o === "string" ? x.value === o || limpa(x.textContent) === o : o.label != null ? limpa(x.textContent) === o.label : x.value === o.value);
+        if (!op) throw new Error("a opção " + JSON.stringify(o) + " não existe em " + descr);
+        el.value = op.value; disparar(el, "input"); disparar(el, "change");
+      },
+      async textContent() { return (await um()).textContent; },
+      async count() { return achar().length; },
+      filter({ hasText }) { return locator(() => achar().filter(e => casaTexto(limpa(e.textContent), hasText)), descr + ".filter({ hasText: " + JSON.stringify(String(hasText)) + " })"); },
+      first() { return locator(() => achar().slice(0, 1), descr + ".first()"); },
+      nth(i) { return locator(() => achar().slice(i, i + 1), descr + ".nth(" + i + ")"); },
+    };
+  }
+  const folhas = () => [...document.body.querySelectorAll("*")].filter(e => !["SCRIPT", "STYLE"].includes(e.tagName) && limpa(e.textContent) && ![...e.children].some(f => limpa(f.textContent)));
+  const page = {
+    async goto() { window.montarApp(); await dorme(0); },
+    getByRole: (papel, op) => locator(() => tl.queryAllByRole(papel, op), "getByRole(" + JSON.stringify(papel) + (op ? ", " + JSON.stringify(op) : "") + ")"),
+    getByLabel: txt => locator(() => [...document.querySelectorAll("input, textarea, select")].filter(e => (e.labels && e.labels.length || e.getAttribute("aria-label")) && casaTexto(tl.nomeAcessivel(e), txt, true)), "getByLabel(" + JSON.stringify(txt) + ")"),
+    getByText: txt => locator(() => folhas().filter(e => casaTexto(limpa(e.textContent), txt)), "getByText(" + JSON.stringify(txt) + ")"),
+    locator: css => locator(() => [...document.querySelectorAll(css)], "locator(" + JSON.stringify(css) + ")"),
+  };
+  /* expect(locator) é assíncrono e tenta de novo até o limite; expect(valor) continua o do Vitest */
+  const base = window.expect;
+  function pw(loc, neg) {
+    const confere = async (cond, msg) => {
+      const ok = await esperar(() => { try { return !!cond() !== neg; } catch (_) { return false; } });
+      if (!ok) throw new Error((neg ? "esperava que NÃO: " : "") + msg + " (esperei " + LIMITE / 1000 + " s)");
+    };
+    const textos = () => loc._achar().map(e => limpa(e.textContent));
+    return {
+      toBeVisible: () => confere(() => loc._achar().some(visivel), loc._descr + " deveria estar visível"),
+      toHaveText: e => confere(() => { const x = textos(); return x.length === 1 && casaTexto(x[0], e, true); }, loc._descr + " deveria ter o texto " + JSON.stringify(String(e)) + "; tem " + JSON.stringify(textos())),
+      toContainText: e => confere(() => textos().some(x => casaTexto(x, e)), loc._descr + " deveria conter " + JSON.stringify(String(e)) + "; tem " + JSON.stringify(textos())),
+      toHaveCount: n => confere(() => loc._achar().length === n, loc._descr + " deveria achar " + n + " elemento(s); achou " + loc._achar().length),
+      toHaveValue: v => confere(() => { const a = loc._achar(); return a.length === 1 && a[0].value === String(v); }, loc._descr + " deveria ter o valor " + JSON.stringify(String(v))),
+    };
+  }
+  window.expect = v => {
+    if (v && v._achar) { const m = pw(v, false); m.not = pw(v, true); return m; }
+    return base(v);
+  };
+  window.page = page;
+  /* test("...", async ({ page }) => { ... }), como no @playwright/test */
+  window.test = (nome, fn) => window.it(nome, () => fn({ page }));
+}
+const PW_SHIM = "(" + MINI_PW.toString() + ")();\n";
+
 M.push({
   id: "testes",
   n: 11,
@@ -287,6 +359,74 @@ Ferramentas como o Vitest fazem exatamente isso, só que com muito mais conforto
 
 Nas próximas aulas você vai escrever testes de verdade com a sintaxe do Vitest, testar componentes React como um usuário, simular APIs e, por fim, automatizar um navegador com Playwright.
 `,
+  lab: {
+    tipo: "js",
+    enun: R`Seu primeiro conjunto de testes, ainda sem ferramenta: só a função ‹confere(descricao, obtido, esperado)› desta aula (já carregada na página). A função ‹precoComCupom(preco, cupom)› também já existe, e segue esta regra:
+
+| Cupom | O que faz |
+|---|---|
+| ‹"DEZ"› | 10% de desconto |
+| ‹"VINTE"› | 20% de desconto, **só** em compras de 100 ou mais (abaixo disso, preço cheio) |
+| qualquer outro, ou ‹""› | preço cheio |
+
+O resultado é arredondado a 2 casas. Escreva chamadas de ‹confere› (Arrange, Act e Assert numa linha) que:
+
+1. sejam pelo menos **4**, todas passando com a função correta;
+2. **peguem bugs**: o verificador vai rodar o seu código contra três versões quebradas da função (uma que tira 10 reais em vez de 10%, uma que dá os 20% em qualquer compra e uma que dá desconto para qualquer cupom). Em cada uma, pelo menos um ‹confere› seu precisa falhar.
+
+Não declare ‹precoComCupom› nem ‹confere›: só use. O console mostra ✓ e ✗ de cada linha.`,
+    setup: RUNNER + R`
+window.confere = function (descricao, obtido, esperado) {
+  it(descricao, function () { expect(obtido).toBe(esperado); });
+};
+var arred = function (x) { return Math.round(x * 100) / 100; };
+window.precoComCupom = function (preco, cupom) {
+  if (cupom === "DEZ") return arred(preco * 0.9);
+  if (cupom === "VINTE" && preco >= 100) return arred(preco * 0.8);
+  return arred(preco);
+};
+window.__bugs = {
+  dezReais: function (preco, cupom) {
+    if (cupom === "DEZ") return arred(preco - 10);
+    if (cupom === "VINTE" && preco >= 100) return arred(preco * 0.8);
+    return arred(preco);
+  },
+  vinteSempre: function (preco, cupom) {
+    if (cupom === "DEZ") return arred(preco * 0.9);
+    if (cupom === "VINTE") return arred(preco * 0.8);
+    return arred(preco);
+  },
+  qualquerCupom: function (preco, cupom) {
+    if (cupom === "VINTE" && preco >= 100) return arred(preco * 0.8);
+    if (cupom) return arred(preco * 0.9);
+    return arred(preco);
+  }
+};
+`,
+    arquivos: { js: R`// precoComCupom(preco, cupom) e confere(descricao, obtido, esperado) já existem nesta página.
+// Cada confere é um teste: Arrange + Act + Assert numa linha.
+
+confere("sem cupom, preço cheio", precoComCupom(80, ""), 80);
+
+// TODO: cupom DEZ (10% de desconto)
+// TODO: cupom VINTE numa compra de 100 ou mais, e numa de menos de 100
+// TODO: um cupom que não existe
+` },
+    sol: { js: R`confere("sem cupom, preço cheio", precoComCupom(80, ""), 80);
+confere("DEZ dá 10% de desconto", precoComCupom(50, "DEZ"), 45);
+confere("VINTE dá 20% a partir de 100", precoComCupom(150, "VINTE"), 120);
+confere("VINTE abaixo de 100 não dá desconto", precoComCupom(99, "VINTE"), 99);
+confere("cupom que não existe: preço cheio", precoComCupom(80, "BLACKFRIDAY"), 80);
+` },
+    dica: R`Para pegar o bug dos "10 reais", use um preço em que 10% **não** dá 10, como ‹precoComCupom(50, "DEZ")› → ‹45›. Para o do VINTE, teste uma compra **abaixo** de 100. Para o terceiro, teste um cupom inventado, que deve dar o preço cheio.`,
+    testes: [
+      { d: "Há pelo menos 4 confere", f: R`const r = await __esperar(); return r.length >= 4 || "Encontrei " + r.length + " confere. Escreva pelo menos 4."` },
+      { d: "Todos passam com a função correta", f: R`const r = await __esperar(); const f = r.filter(x => !x.ok); if (!r.length) return "Nenhum confere rodou."; return f.length === 0 || "Com a função correta, estes falharam: " + f.map(x => x.nome + " (" + x.erro + ")").join("; ")` },
+      { d: "Pegam o bug dos **10 reais** (DEZ tira R$ 10, não 10%)", f: R`const r = await __reexecutar(t.src.js, { precoComCupom: __bugs.dezReais }); return r.some(x => !x.ok) || "Com a versão bugada, tudo passou. Teste o DEZ num preço em que 10% não dá 10 reais, como 50."` },
+      { d: "Pegam o bug do **VINTE sem mínimo**", f: R`const r = await __reexecutar(t.src.js, { precoComCupom: __bugs.vinteSempre }); return r.some(x => !x.ok) || "Com a versão bugada, tudo passou. Teste o VINTE numa compra abaixo de 100."` },
+      { d: "Pegam o bug do **cupom qualquer**", f: R`const r = await __reexecutar(t.src.js, { precoComCupom: __bugs.qualquerCupom }); return r.some(x => !x.ok) || "Com a versão bugada, tudo passou. Teste um cupom que não existe: o preço tem que ficar cheio."` },
+    ],
+  },
   quiz: [
     { p: "Qual é a ideia central do \"troféu de testes\"?", o: ["Ter 100% de cobertura de código", "Escrever só testes ponta a ponta", "Ter mais testes de integração que de unidade, sempre", "Quanto mais o teste se parece com o uso real, mais confiança ele dá"], c: 3, exp: "O troféu prioriza testes de integração/componente, que exercitam o software como o usuário o usa, sem o custo de testar tudo ponta a ponta." },
     { p: "O que significa AAA na estrutura de um teste?", o: ["Arrange, Act, Assert", "Async, Await, Assert", "API, Auth, Accessibility", "Assert, Act, Arrange"], c: 0, exp: "Preparar o cenário (Arrange), executar a ação (Act) e conferir o resultado (Assert)." },
@@ -1134,6 +1274,91 @@ Depois, no ‹playwright.config.ts›, crie um projeto ‹setup› e faça os ou
 
 >💡 O instalador do Playwright oferece criar um workflow do GitHub Actions. Aceite: o módulo 12 mostra como juntar lint, testes unitários, build e E2E num pipeline só.
 `,
+  lab: {
+    tipo: "js",
+    enun: R`O app de "registrar sessão" já está nesta página: um campo **Tópico** (lista de opções), um campo **Minutos**, o botão **Registrar**, uma mensagem com papel ‹status› e a lista de sessões. Como um servidor de verdade, ele demora um pouco para responder. ‹page.goto("/")› monta o app do zero.
+
+O teste inicial funciona, mas usa seletores CSS (‹#topico›, ‹.btn-primario›) e não confere nada. Reescreva no estilo do Playwright (‹test›, ‹page›, ‹expect›, já disponíveis aqui):
+
+1. pelo menos **2 testes**: um que registra uma sessão de 45 min de React e confere a mensagem **"Sessão registrada!"** e o item na lista; outro que tenta **0 minutos** e confere a mensagem **"Informe os minutos"** e a lista vazia;
+2. use **locators como o usuário enxerga** (‹getByRole›, ‹getByLabel›, ‹getByText›), sem ‹page.locator(...)› com CSS;
+3. nada de ‹setTimeout› para esperar: ‹await expect(locator)...› já espera.
+
+O verificador roda os seus testes contra duas versões **com bug** (uma que mostra a mensagem mas não põe o item na lista, outra que aceita 0 minutos), em que algum teste precisa falhar, e contra uma versão **só com o visual mudado** (outras classes, ids e divs), em que todos precisam continuar passando.`,
+    setup: RUNNER + TL + PW_SHIM + R`
+function montar(versao) {
+  var raiz = document.getElementById("app");
+  if (!raiz) { raiz = document.createElement("div"); raiz.id = "app"; document.body.prepend(raiz); }
+  var nova = versao === "visual";
+  raiz.innerHTML = nova
+    ? '<section class="card"><h1 class="t">Registrar sessão</h1><form class="f2"><div class="linha"><label for="sel-topico-2">Tópico</label><select id="sel-topico-2" class="s"><option>HTML</option><option>CSS</option><option>React</option></select></div><div class="linha"><label for="inp-minutos-2">Minutos</label><input id="inp-minutos-2" class="i" type="number"></div><div class="acoes"><button class="btn btn--azul">Registrar</button></div></form><div class="aviso" role="status"></div><ol class="historico"></ol></section>'
+    : '<h2>Registrar sessão</h2><form class="form-sessao"><label for="topico">Tópico</label> <select id="topico"><option>HTML</option><option>CSS</option><option>React</option></select> <label for="min">Minutos</label> <input id="min" class="campo-min" type="number"> <button class="btn-primario">Registrar</button></form><p class="msg" role="status"></p><ul class="sessoes"></ul>';
+  var form = raiz.querySelector("form"), sel = raiz.querySelector("select"), min = raiz.querySelector("input");
+  var st = raiz.querySelector('[role="status"]'), lista = raiz.querySelector("ul, ol");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var n = Number(min.value), topico = sel.value;
+    st.textContent = "";
+    window.__dorme(150).then(function () {   /* o "servidor" responde depois de 150 ms */
+      if (versao !== "aceitaZero" && !(n > 0)) { st.textContent = "Informe os minutos"; return; }
+      st.textContent = "Sessão registrada!";
+      if (versao !== "naoLista") { var li = document.createElement("li"); li.textContent = topico + ": " + n + " min"; lista.append(li); }
+      min.value = "";
+    });
+  });
+}
+window.montarApp = function () { montar("certo"); };
+window.__apps = {
+  naoLista: function () { montar("naoLista"); },
+  aceitaZero: function () { montar("aceitaZero"); },
+  visual: function () { montar("visual"); }
+};
+window.montarApp();
+`,
+    arquivos: { js: R`// O app está montado nesta página; page.goto("/") monta de novo, do zero.
+// test, page e expect funcionam como no @playwright/test.
+
+test("registra uma sessão de estudo", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#topico").selectOption("React");
+  await page.locator(".campo-min").fill("45");
+  await page.locator(".btn-primario").click();
+  // TODO: confira a mensagem (papel "status") e o item na lista
+});
+
+// TODO: um segundo teste com 0 minutos
+` },
+    sol: { js: R`test("registra uma sessão de estudo", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Tópico").selectOption("React");
+  await page.getByLabel("Minutos").fill("45");
+  await page.getByRole("button", { name: "Registrar" }).click();
+
+  await expect(page.getByRole("status")).toHaveText("Sessão registrada!");
+  await expect(page.getByRole("listitem").filter({ hasText: "React" })).toHaveCount(1);
+});
+
+test("não aceita 0 minutos", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Tópico").selectOption("CSS");
+  await page.getByLabel("Minutos").fill("0");
+  await page.getByRole("button", { name: "Registrar" }).click();
+
+  await expect(page.getByRole("status")).toHaveText("Informe os minutos");
+  await expect(page.getByRole("listitem")).toHaveCount(0);
+});
+` },
+    dica: R`Os campos: ‹page.getByLabel("Tópico")› e ‹page.getByLabel("Minutos")›; o botão: ‹page.getByRole("button", { name: "Registrar" })›. A mensagem: ‹await expect(page.getByRole("status")).toHaveText("Sessão registrada!")›. O item: ‹await expect(page.getByRole("listitem").filter({ hasText: "React" })).toHaveCount(1)›. No teste dos 0 minutos, a lista vazia é ‹toHaveCount(0)›.`,
+    testes: [
+      { d: "Há pelo menos 2 testes", f: R`const r = await __esperar(); return r.length >= 2 || "Encontrei " + r.length + " teste(s). Escreva pelo menos 2 chamadas de test(...)."` },
+      { d: "Todos passam com o app correto", f: R`const r = await __esperar(); const f = r.filter(x => !x.ok); if (!r.length) return "Nenhum teste rodou."; return f.length === 0 || "Com o app correto, estes falharam: " + f.map(x => x.nome + " (" + x.erro + ")").join("; ")` },
+      { d: "Sem ‹page.locator(...)› com CSS: só ‹getByRole›, ‹getByLabel› e ‹getByText›", f: R`return !/\.locator\s*\(/.test(t.src.js) || "Ainda há page.locator(...) no seu código. Troque por getByRole, getByLabel ou getByText."` },
+      { d: "Sem ‹setTimeout› ou ‹waitForTimeout› para esperar", f: R`return !/setTimeout|waitForTimeout/.test(t.src.js) || "Não espere com tempo fixo: await expect(locator) já tenta de novo até o elemento aparecer."` },
+      { d: "Pegam o bug **mensagem sem item na lista**", f: R`const r = await __reexecutar(t.src.js, { montarApp: __apps.naoLista }); return r.some(x => !x.ok) || "Com a versão bugada, todos os seus testes passaram. Confira que o item entra na lista (getByRole('listitem'))."` },
+      { d: "Pegam o bug **aceita 0 minutos**", f: R`const r = await __reexecutar(t.src.js, { montarApp: __apps.aceitaZero }); return r.some(x => !x.ok) || "Com a versão bugada, todos os seus testes passaram. Teste 0 minutos e confira a mensagem Informe os minutos."` },
+      { d: "Continuam passando com o **visual mudado** (outras classes, ids e divs)", f: R`const r = await __reexecutar(t.src.js, { montarApp: __apps.visual }); if (!r.length) return "Nenhum teste rodou."; const f = r.filter(x => !x.ok); return f.length === 0 || "Só o visual mudou, mas estes falharam: " + f.map(x => x.nome + " (" + x.erro + ")").join("; ") + ". Locators por papel e label não dependem de classes."` },
+    ],
+  },
   quiz: [
     { p: "O que o \"auto-waiting\" do Playwright faz?", o: ["Espera 3 segundos antes de cada passo", "Espera o elemento estar pronto (visível, habilitado, estável) antes de agir", "Espera o usuário clicar", "Repete o teste até ele passar"], c: 1, exp: "Por isso não se usa ‹sleep› em Playwright: as ações e as afirmações esperam a condição certa até um tempo limite." },
     { p: "Qual locator é o mais recomendado?", o: ["page.getByRole(\"button\", { name: \"Registrar\" })", "page.locator(\".btn-primary\")", "page.locator(\"xpath=//form/div[3]/button\")", "page.locator(\"#botao-3\")"], c: 0, exp: "Locators por papel e nome acessível são resistentes a mudanças de estilo e estrutura, e ainda conferem acessibilidade." },

@@ -90,9 +90,9 @@ lab: {
 }
 ```
 
-### Labs `ts`: checagem de tipos
+### Labs `ts` e `react` em `.tsx`: checagem de tipos
 
-Num lab `tipo: "ts"`, a lista de itens começa com um item automático, **"Sem erros de tipo (strict)"**: o código do aluno passa pelo compilador TypeScript (strict) na página. Depois vêm os itens de `tipos` (opcional) e, por fim, os `testes` de comportamento.
+Num lab `tipo: "ts"`, ou num lab `tipo: "react"` cujos arquivos usam a chave `tsx`, a lista de itens começa com um item automático, **"Sem erros de tipo (strict)"**: o código do aluno passa pelo compilador TypeScript (strict) na página. Depois vêm os itens de `tipos` (opcional) e, por fim, os `testes` de comportamento.
 
 ```js
 tipos: [
@@ -108,6 +108,7 @@ dts: R`declare function buscar(id: number): Promise<string>;`, // opcional: decl
 - `semAny`: confere que não há `any` escrito à mão no arquivo todo (`true`) ou nas declarações com esses nomes.
 - `msg`: opcional, troca a mensagem padrão de falha.
 - O código inicial normalmente compila mas tem tipos frouxos (sem anotação, `any`), e falha em algum item de `tipos`.
+- Em `.tsx`, a página baixa os tipos reais do React (`@types/react` 19.1 e `csstype`, só quando um lab `.tsx` roda), com `jsx: react-jsx` e `moduleResolution: bundler`, como num projeto Vite. Nos trechos de `tipos` pode haver JSX, por exemplo ``codigo: R`const c = <Cartao />;`, espera: "erro", erroTS: 2741`` (falta uma prop obrigatória).
 
 Chaves de `arquivos`/`sol` por tipo:
 - `web`: `html` (conteúdo do body OU documento inteiro), `css`, `js`. Inclua só as que o exercício usa, mas **a mesma chave em arquivos e sol**. Ex.: `{ html: ..., css: ... }`.

@@ -52,7 +52,7 @@
         const L = A.lab;
         for (const k of ["tipo", "enun", "arquivos", "sol", "testes"]) if (L[k] == null) ra.problemas.push("lab sem " + k);
         if (L.tipos != null) {
-          if (L.tipo !== "ts") ra.problemas.push("lab.tipos só vale para labs tipo ts");
+          if (!PW.labComTipos(L)) ra.problemas.push("lab.tipos só vale para labs tipo ts ou react em .tsx");
           else if (!Array.isArray(L.tipos)) ra.problemas.push("lab.tipos precisa ser um array");
           else L.tipos.forEach((x, i) => {
             if (!x.d) ra.problemas.push(`tipos[${i}] sem d`);

@@ -157,9 +157,9 @@ Isso é ótimo para integrar CSS de terceiros: coloque a biblioteca numa camada 
     ]
   },
   quiz: [
-    { p: "Qual seletor vence: ‹#menu a› ou ‹.nav .item .link›?", o: ["#menu a, porque um id pesa mais que qualquer número de classes", ".nav .item .link, porque tem mais partes", "O que vier por último"], c: 0, exp: "Especificidade compara colunas da esquerda para a direita: (1,0,1) vence (0,3,0)." },
-    { p: "Com ‹box-sizing: border-box›, ‹width: 200px› e ‹padding: 20px›, quanto a caixa ocupa (sem borda)?", o: ["200px", "240px", "160px"], c: 0, exp: "Em border-box o width inclui padding e borda; o conteúdo é que encolhe para 160px." },
-    { p: "Uma regra fora de qualquer ‹@layer› e uma dentro de ‹@layer componentes›, com especificidade maior. Quem vence?", o: ["A de dentro da camada, pela especificidade", "A de fora da camada", "Depende da ordem no arquivo"], c: 1, exp: "Camada é comparada antes da especificidade, e estilos sem camada ficam acima de todas as camadas." }
+    { p: "Qual seletor vence: ‹#menu a› ou ‹.nav .item .link›?", o: [".nav .item .link, porque tem mais partes", "O que vier por último", "Os dois empatam, então vence o primeiro do arquivo", "#menu a, porque um id pesa mais que qualquer número de classes"], c: 3, exp: "Especificidade compara colunas da esquerda para a direita: (1,0,1) vence (0,3,0)." },
+    { p: "Com ‹box-sizing: border-box›, ‹width: 200px› e ‹padding: 20px›, quanto a caixa ocupa (sem borda)?", o: ["240px", "160px", "220px", "200px"], c: 3, exp: "Em border-box o width inclui padding e borda; o conteúdo é que encolhe para 160px." },
+    { p: "Uma regra fora de qualquer ‹@layer› e uma dentro de ‹@layer componentes›, com especificidade maior. Quem vence?", o: ["A de dentro da camada, pela especificidade", "A de fora da camada", "Depende da ordem no arquivo", "As duas se anulam e nenhuma é aplicada"], c: 1, exp: "Camada é comparada antes da especificidade, e estilos sem camada ficam acima de todas as camadas." }
   ],
   links: [
     { t: "MDN: cascata, especificidade e herança", u: "https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Styling_basics/Handling_conflicts" },
@@ -380,9 +380,9 @@ button:focus-visible { outline: 3px solid var(--cor-marca); outline-offset: 2px;
     ]
   },
   quiz: [
-    { p: "Qual a principal diferença entre ‹--cor› (CSS) e ‹$cor› (Sass)?", o: ["Nenhuma, só a sintaxe", "A do Sass funciona em mais navegadores", "A variável CSS existe em tempo de execução: herda, pode ser redefinida por seletor e alterada por JS"], c: 2, exp: "Variáveis Sass somem na compilação; custom properties vivem no navegador e participam da cascata." },
-    { p: "Qual a especificidade de ‹:where(.menu a)›?", o: ["Zero", "A mesma de .menu a", "A de um id"], c: 0, exp: ":where sempre contribui com especificidade zero, ótimo para estilos base fáceis de sobrescrever. Já :is assume a do argumento mais específico." },
-    { p: "Como estilizar um ‹label› quando o checkbox dentro dele está marcado, sem JavaScript?", o: ["label:checked", "label:has(input:checked)", "input:checked + label"], c: 1, exp: ":has seleciona o elemento que contém algo que casa com o argumento. O seletor de irmão (+) não serve quando o input está dentro do label." }
+    { p: "Qual a principal diferença entre ‹--cor› (CSS) e ‹$cor› (Sass)?", o: ["Nenhuma, só a sintaxe", "A do Sass funciona em mais navegadores", "A variável CSS só aceita cores", "A variável CSS existe em tempo de execução: herda, pode ser redefinida por seletor e alterada por JS"], c: 3, exp: "Variáveis Sass somem na compilação; custom properties vivem no navegador e participam da cascata." },
+    { p: "Qual a especificidade de ‹:where(.menu a)›?", o: ["Zero", "A mesma de .menu a", "A de um id", "A de uma classe"], c: 0, exp: ":where sempre contribui com especificidade zero, ótimo para estilos base fáceis de sobrescrever. Já :is assume a do argumento mais específico." },
+    { p: "Como estilizar um ‹label› quando o checkbox dentro dele está marcado, sem JavaScript?", o: ["label:checked", "input:checked + label", "label:has(input:checked)", "label[checked]"], c: 2, exp: ":has seleciona o elemento que contém algo que casa com o argumento. O seletor de irmão (+) não serve quando o input está dentro do label." }
   ],
   links: [
     { t: "MDN: custom properties", u: "https://developer.mozilla.org/pt-BR/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties" },
@@ -592,9 +592,9 @@ Regra prática: **Flexbox para uma dimensão** (uma linha ou uma coluna de coisa
     ]
   },
   quiz: [
-    { p: "Num container com ‹flex-direction: row›, qual propriedade alinha os itens na vertical?", o: ["align-items", "justify-content", "flex-wrap"], c: 0, exp: "Em row, o eixo principal é horizontal (justify-content) e o cruzado é vertical (align-items)." },
-    { p: "O que ‹flex: 1› faz em cada item?", o: ["Fixa a largura em 1px", "Faz os itens dividirem o espaço disponível por igual", "Impede que o item encolha"], c: 1, exp: "flex: 1 equivale a flex-grow 1, flex-shrink 1, flex-basis 0: todos partem de zero e crescem igualmente." },
-    { p: "Para empurrar só o último item de uma barra flex para a direita, o mais simples é...", o: ["margin-left: auto no item", "float: right", "position: absolute"], c: 0, exp: "Uma margem automática num item flex absorve todo o espaço livre daquele lado." }
+    { p: "Num container com ‹flex-direction: row›, qual propriedade alinha os itens na vertical?", o: ["justify-content", "flex-wrap", "align-content", "align-items"], c: 3, exp: "Em row, o eixo principal é horizontal (justify-content) e o cruzado é vertical (align-items)." },
+    { p: "O que ‹flex: 1› faz em cada item?", o: ["Fixa a largura em 1px", "Impede que o item encolha", "Faz os itens dividirem o espaço disponível por igual", "Deixa cada item com 1/10 da largura"], c: 2, exp: "flex: 1 equivale a flex-grow 1, flex-shrink 1, flex-basis 0: todos partem de zero e crescem igualmente." },
+    { p: "Para empurrar só o último item de uma barra flex para a direita, o mais simples é...", o: ["float: right", "position: absolute", "justify-content: flex-end no container", "margin-left: auto no item"], c: 3, exp: "Uma margem automática num item flex absorve todo o espaço livre daquele lado." }
   ],
   links: [
     { t: "MDN: Flexbox (conceitos básicos)", u: "https://developer.mozilla.org/pt-BR/docs/Web/CSS/Guides/Flexible_box_layout/Basic_concepts" },
@@ -798,9 +798,9 @@ Quando cards lado a lado têm títulos de tamanhos diferentes, os botões ficam 
     ]
   },
   quiz: [
-    { p: "O que significa ‹1fr›?", o: ["1 pixel fixo", "100% da largura da tela", "Uma fração do espaço livre do container"], c: 2, exp: "fr divide o espaço que sobra depois das trilhas de tamanho fixo. 1fr 1fr são duas metades iguais." },
-    { p: "O que ‹repeat(auto-fit, minmax(200px, 1fr))› faz?", o: ["Cria sempre 200 colunas", "Cria quantas colunas de no mínimo 200px couberem e divide o resto igualmente", "Cria uma coluna de 200px e outra de 1fr"], c: 1, exp: "É o padrão de galeria responsiva sem media query: o número de colunas se adapta à largura." },
-    { p: "Ao reorganizar visualmente com grid-template-areas, o que acontece com a ordem do Tab?", o: ["Continua seguindo a ordem do HTML", "Segue a ordem visual", "O Tab para de funcionar"], c: 0, exp: "Grid muda só a posição visual. Leitores de tela e teclado seguem o DOM, por isso a ordem do HTML deve continuar lógica." }
+    { p: "O que significa ‹1fr›?", o: ["1 pixel fixo", "100% da largura da tela", "1em, o tamanho da fonte", "Uma fração do espaço livre do container"], c: 3, exp: "fr divide o espaço que sobra depois das trilhas de tamanho fixo. 1fr 1fr são duas metades iguais." },
+    { p: "O que ‹repeat(auto-fit, minmax(200px, 1fr))› faz?", o: ["Cria sempre 200 colunas", "Cria quantas colunas de no mínimo 200px couberem e divide o resto igualmente", "Cria uma coluna de 200px e outra de 1fr", "Cria colunas de exatamente 200px e deixa sobra à direita"], c: 1, exp: "É o padrão de galeria responsiva sem media query: o número de colunas se adapta à largura." },
+    { p: "Ao reorganizar visualmente com grid-template-areas, o que acontece com a ordem do Tab?", o: ["Segue a ordem visual", "Continua seguindo a ordem do HTML", "O Tab para de funcionar", "Segue a ordem alfabética das áreas"], c: 1, exp: "Grid muda só a posição visual. Leitores de tela e teclado seguem o DOM, por isso a ordem do HTML deve continuar lógica." }
   ],
   links: [
     { t: "MDN: CSS Grid (conceitos básicos)", u: "https://developer.mozilla.org/pt-BR/docs/Web/CSS/Guides/Grid_layout/Basic_concepts" },
@@ -996,9 +996,9 @@ O teste vai mudar a largura de ‹.area› para conferir.`,
     ]
   },
   quiz: [
-    { p: "Qual a diferença entre media query e container query?", o: ["Media query olha a janela; container query olha o tamanho do container do componente", "Container query só funciona com Grid; media query com qualquer layout", "Container query só funciona em celular"], c: 0, exp: "Container queries deixam o componente se adaptar ao espaço onde foi colocado, independentemente do tamanho da tela." },
-    { p: "O que ‹clamp(1rem, 4vw, 2rem)› devolve numa tela muito larga?", o: ["2rem", "4vw, sem limite", "1rem"], c: 0, exp: "clamp limita o valor ideal entre o mínimo e o máximo; numa tela larga 4vw passaria de 2rem, então vale 2rem." },
-    { p: "Por que preferir ‹100dvh› a ‹100vh› para seções de tela cheia no celular?", o: ["dvh acompanha a altura visível real, considerando a barra do navegador que aparece e some", "dvh é mais antigo e compatível", "vh não funciona em celular"], c: 0, exp: "100vh costuma corresponder à maior altura possível e o conteúdo fica escondido atrás da barra; dvh se ajusta dinamicamente." }
+    { p: "Qual a diferença entre media query e container query?", o: ["Container query só funciona com Grid; media query com qualquer layout", "Container query só funciona em celular", "Nenhuma: são dois nomes para a mesma coisa", "Media query olha a janela; container query olha o tamanho do container do componente"], c: 3, exp: "Container queries deixam o componente se adaptar ao espaço onde foi colocado, independentemente do tamanho da tela." },
+    { p: "O que ‹clamp(1rem, 4vw, 2rem)› devolve numa tela muito larga?", o: ["4vw, sem limite", "1rem", "2rem", "O valor do meio, 4vw, convertido para rem"], c: 2, exp: "clamp limita o valor ideal entre o mínimo e o máximo; numa tela larga 4vw passaria de 2rem, então vale 2rem." },
+    { p: "Por que preferir ‹100dvh› a ‹100vh› para seções de tela cheia no celular?", o: ["dvh é mais antigo e compatível", "vh não funciona em celular", "dvh acompanha a altura visível real, considerando a barra do navegador que aparece e some", "dvh ignora a barra de rolagem da página"], c: 2, exp: "100vh costuma corresponder à maior altura possível e o conteúdo fica escondido atrás da barra; dvh se ajusta dinamicamente." }
   ],
   links: [
     { t: "MDN: container queries", u: "https://developer.mozilla.org/pt-BR/docs/Web/CSS/Guides/Containment/Container_queries" },
@@ -1222,9 +1222,9 @@ Também existe a versão **entre páginas** de um site (navegação comum, sem S
     ]
   },
   quiz: [
-    { p: "Quais propriedades são mais baratas de animar?", o: ["width e height", "margin e top", "transform e opacity"], c: 2, exp: "transform e opacity podem ser animadas sem recalcular layout, muitas vezes na GPU. As outras forçam layout a cada quadro." },
-    { p: "Para que serve ‹@starting-style›?", o: ["Carregar CSS antes do HTML", "Definir o estilo inicial de um elemento que acaba de aparecer, permitindo transição na entrada", "Definir a fonte padrão"], c: 1, exp: "Sem um estado anterior não há transição. @starting-style fornece esse estado para elementos recém-inseridos ou que saem de display: none." },
-    { p: "Como tratar a View Transitions API em navegadores sem suporte?", o: ["Bloquear o acesso ao site", "Carregar jQuery", "Como melhoria progressiva: verificar se existe e, se não, aplicar a mudança sem animar"], c: 2, exp: "if (document.startViewTransition) ... else mudar(): sem suporte, a interface funciona igual, só que sem a animação." }
+    { p: "Quais propriedades são mais baratas de animar?", o: ["width e height", "margin e top", "box-shadow e border-radius", "transform e opacity"], c: 3, exp: "transform e opacity podem ser animadas sem recalcular layout, muitas vezes na GPU. As outras forçam layout a cada quadro." },
+    { p: "Para que serve ‹@starting-style›?", o: ["Carregar CSS antes do HTML", "Definir o estilo inicial de um elemento que acaba de aparecer, permitindo transição na entrada", "Definir a fonte padrão", "Definir a primeira regra que o navegador lê no arquivo"], c: 1, exp: "Sem um estado anterior não há transição. @starting-style fornece esse estado para elementos recém-inseridos ou que saem de display: none." },
+    { p: "Como tratar a View Transitions API em navegadores sem suporte?", o: ["Como melhoria progressiva: verificar se existe e, se não, aplicar a mudança sem animar", "Bloquear o acesso ao site", "Carregar jQuery", "Usar um polyfill que reescreve a página em canvas"], c: 0, exp: "if (document.startViewTransition) ... else mudar(): sem suporte, a interface funciona igual, só que sem a animação." }
   ],
   links: [
     { t: "MDN: transições CSS", u: "https://developer.mozilla.org/pt-BR/docs/Web/CSS/Guides/Transitions/Using" },
@@ -1396,9 +1396,9 @@ document.querySelector("#alternar").addEventListener("click", () => {
     ]
   },
   quiz: [
-    { p: "O que ‹color-scheme: light dark› faz?", o: ["Força o tema escuro", "Informa que a página suporta os dois esquemas, e o navegador adapta controles nativos, rolagem e cores padrão", "Inverte todas as cores"], c: 1, exp: "Com color-scheme o navegador ajusta o que é dele (inputs, scrollbars, fundo padrão) e light-dark() passa a funcionar." },
-    { p: "Qual é a condição para ‹light-dark()› funcionar?", o: ["Ter color-scheme definido (light dark, light ou dark)", "Ter JavaScript", "Usar Sass"], c: 0, exp: "light-dark escolhe a cor conforme o esquema em uso, que vem da propriedade color-scheme." },
-    { p: "Como evitar que a página \"pisque\" no tema errado ao carregar?", o: ["Usar setTimeout", "Carregar o CSS no fim do body", "Aplicar a escolha salva num script pequeno no head, antes da pintura"], c: 2, exp: "Se o atributo do tema for aplicado só depois da pintura, o usuário vê o tema padrão por um instante. Um script síncrono no head evita isso." }
+    { p: "O que ‹color-scheme: light dark› faz?", o: ["Força o tema escuro", "Inverte todas as cores", "Troca o tema a cada recarga da página", "Informa que a página suporta os dois esquemas, e o navegador adapta controles nativos, rolagem e cores padrão"], c: 3, exp: "Com color-scheme o navegador ajusta o que é dele (inputs, scrollbars, fundo padrão) e light-dark() passa a funcionar." },
+    { p: "Qual é a condição para ‹light-dark()› funcionar?", o: ["Ter JavaScript", "Usar Sass", "Estar dentro de uma media query prefers-color-scheme", "Ter color-scheme definido (light dark, light ou dark)"], c: 3, exp: "light-dark escolhe a cor conforme o esquema em uso, que vem da propriedade color-scheme." },
+    { p: "Como evitar que a página \"pisque\" no tema errado ao carregar?", o: ["Usar setTimeout", "Carregar o CSS no fim do body", "Aplicar a escolha salva num script pequeno no head, antes da pintura", "Esconder o body até o tema carregar com display: none"], c: 2, exp: "Se o atributo do tema for aplicado só depois da pintura, o usuário vê o tema padrão por um instante. Um script síncrono no head evita isso." }
   ],
   links: [
     { t: "MDN: color-scheme", u: "https://developer.mozilla.org/pt-BR/docs/Web/CSS/color-scheme" },

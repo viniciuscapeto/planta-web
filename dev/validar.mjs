@@ -1,7 +1,7 @@
 // Valida módulos de aulas num Chrome headless (via CDP).
 // uso: node dev/validar.mjs m06-react [m07-react-pratica ...]   (sem argumentos = todos os arquivos de aulas/)
 import { spawn } from "node:child_process";
-import { CHROME, EXTRA } from "./chrome.mjs";
+import { CHROME, EXTRA, fecharChrome } from "./chrome.mjs";
 import { readdirSync, mkdtempSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
@@ -19,7 +19,7 @@ for (let i = 0; i < 60 && !alvo; i++) {
   await dorme(250);
   try { alvo = (await (await fetch(`http://127.0.0.1:${porta}/json/list`)).json()).find(t => t.type === "page"); } catch {}
 }
-if (!alvo) { console.error("Chrome não abriu"); ch.kill(); process.exit(2); }
+if (!alvo) { console.error("Chrome não abriu"); fecharChrome(ch); process.exit(2); }
 const ws = new WebSocket(alvo.webSocketDebuggerUrl);
 await new Promise(r => ws.addEventListener("open", r, { once: true }));
 let seq = 0; const pend = new Map();
@@ -33,7 +33,7 @@ await cdp("Page.navigate", { url });
 const limite = Date.now() + 30 * 60 * 1000;
 let rel = null;
 while (!rel && Date.now() < limite) { await dorme(1000); rel = await avalia("window.__relatorio && JSON.stringify(window.__relatorio)"); }
-ws.close(); ch.kill();
+ws.close(); fecharChrome(ch);
 if (!rel) { console.error("Tempo esgotado sem relatório"); process.exit(2); }
 const R = JSON.parse(rel);
 let falhas = 0;

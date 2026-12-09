@@ -160,9 +160,9 @@ console.log(saudacao("Ana", 9), iniciais("ana maria souza"));
     ]
   },
   quiz: [
-    { p: "O que acontece com ‹const lista = [1]; lista.push(2);›?", o: ["Erro: const não pode mudar", "Funciona: lista vira [1, 2]", "Cria uma nova constante"], c: 1, exp: "‹const› impede **reatribuir** a variável (‹lista = ...›), mas o conteúdo do array ou objeto pode ser alterado." },
-    { p: "Qual arrow function retorna um objeto ‹{ ok: true }›?", o: ["‹() => { ok: true }›", "‹() => ({ ok: true })›", "‹=> { return ok }›"], c: 1, exp: "Sem parênteses, as chaves viram o corpo da função (e ‹ok:› vira um rótulo). Envolver em parênteses diz que é uma expressão de objeto." },
-    { p: "Por que o laço com ‹var› e ‹setTimeout› imprime 3, 3, 3?", o: ["Porque setTimeout é lento", "Porque var tem escopo de função: existe um único i compartilhado", "Porque arrow functions não enxergam var"], c: 1, exp: "Com ‹var› há um único ‹i› para todas as voltas; quando os callbacks rodam, o laço já terminou e ‹i› vale 3. Com ‹let›, cada volta tem o seu ‹i›." }
+    { p: "O que acontece com ‹const lista = [1]; lista.push(2);›?", o: ["Erro: const não pode mudar", "Cria uma nova constante", "Funciona: lista vira [1, 2]", "Erro só se a lista tiver mais de um item"], c: 2, exp: "‹const› impede **reatribuir** a variável (‹lista = ...›), mas o conteúdo do array ou objeto pode ser alterado." },
+    { p: "Qual arrow function retorna um objeto ‹{ ok: true }›?", o: ["‹() => { ok: true }›", "‹() => ({ ok: true })›", "‹=> { return ok }›", "‹() => return { ok: true }›"], c: 1, exp: "Sem parênteses, as chaves viram o corpo da função (e ‹ok:› vira um rótulo). Envolver em parênteses diz que é uma expressão de objeto." },
+    { p: "Por que o laço com ‹var› e ‹setTimeout› imprime 3, 3, 3?", o: ["Porque setTimeout é lento", "Porque arrow functions não enxergam var", "Porque var tem escopo de função: existe um único i compartilhado", "Porque o setTimeout roda antes do laço começar"], c: 2, exp: "Com ‹var› há um único ‹i› para todas as voltas; quando os callbacks rodam, o laço já terminou e ‹i› vale 3. Com ‹let›, cada volta tem o seu ‹i›." }
   ],
   links: [
     { t: "MDN: let", u: "https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Statements/let" },
@@ -322,9 +322,9 @@ console.log(resumo({ id: 1, cliente: { nome: "Ana" }, desconto: 0 }));
     ]
   },
   quiz: [
-    { p: "Quanto vale ‹0 || 10› e ‹0 ?? 10›?", o: ["10 e 10", "0 e 0", "10 e 0"], c: 2, exp: "‹||› troca qualquer valor \"falso\" (0, \"\", false, null, undefined). ‹??› só troca ‹null› e ‹undefined›, então ‹0 ?? 10› é 0." },
-    { p: "Em ‹const { senha, ...resto } = usuario›, o que é ‹resto›?", o: ["Um array com os valores", "Um objeto com todas as propriedades menos senha", "Uma cópia completa de usuario"], c: 1, exp: "É o **rest** em desestruturação de objeto: junta num objeto novo as propriedades que não foram desestruturadas por nome." },
-    { p: "Em ‹{ ...a, ...b }›, se ambos têm a chave ‹cor›, qual valor fica?", o: ["O de a", "O de b", "Dá erro de chave duplicada"], c: 1, exp: "As propriedades são copiadas na ordem: a última a escrever ‹cor› (a de ‹b›) vence. Por isso o padrão vem primeiro e as escolhas depois." }
+    { p: "Quanto vale ‹0 || 10› e ‹0 ?? 10›?", o: ["10 e 10", "10 e 0", "0 e 0", "0 e 10"], c: 1, exp: "‹||› troca qualquer valor \"falso\" (0, \"\", false, null, undefined). ‹??› só troca ‹null› e ‹undefined›, então ‹0 ?? 10› é 0." },
+    { p: "Em ‹const { senha, ...resto } = usuario›, o que é ‹resto›?", o: ["Um objeto com todas as propriedades menos senha", "Um array com os valores", "Uma cópia completa de usuario", "O valor da propriedade senha"], c: 0, exp: "É o **rest** em desestruturação de objeto: junta num objeto novo as propriedades que não foram desestruturadas por nome." },
+    { p: "Em ‹{ ...a, ...b }›, se ambos têm a chave ‹cor›, qual valor fica?", o: ["O de b", "O de a", "Dá erro de chave duplicada", "Os dois, num array"], c: 0, exp: "As propriedades são copiadas na ordem: a última a escrever ‹cor› (a de ‹b›) vence. Por isso o padrão vem primeiro e as escolhas depois." }
   ],
   links: [
     { t: "MDN: Atribuição via desestruturação", u: "https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment" },
@@ -484,9 +484,9 @@ const maisBarato = (lista) => ordenarPorPreco(lista)[0];
     ]
   },
   quiz: [
-    { p: "Qual método retorna **um único item** (o primeiro que passa no teste)?", o: ["filter", "some", "find"], c: 2, exp: "‹find› retorna o item (ou ‹undefined›). ‹filter› retorna um array; ‹some› retorna ‹true›/‹false›." },
-    { p: "Por que preferir ‹toSorted› a ‹sort› no código moderno?", o: ["Não altera o array original, evitando efeitos colaterais", "É mais rápido", "Ordena números sem função de comparação"], c: 0, exp: "‹sort› altera o array no lugar. ‹toSorted› devolve uma cópia ordenada; você ainda precisa da função ‹(a, b) => a - b› para números." },
-    { p: "O que ‹structuredClone(obj)› faz?", o: ["Cópia profunda, incluindo objetos aninhados", "Cópia rasa, igual ao spread", "Congela o objeto para não ser alterado"], c: 0, exp: "Ele copia a estrutura inteira (inclusive objetos e arrays aninhados, datas, Map, Set). O spread copia só o primeiro nível." }
+    { p: "Qual método retorna **um único item** (o primeiro que passa no teste)?", o: ["filter", "some", "find", "map"], c: 2, exp: "‹find› retorna o item (ou ‹undefined›). ‹filter› retorna um array; ‹some› retorna ‹true›/‹false›." },
+    { p: "Por que preferir ‹toSorted› a ‹sort› no código moderno?", o: ["É mais rápido", "Ordena números sem função de comparação", "Não altera o array original, evitando efeitos colaterais", "Funciona em arrays de objetos, e sort não"], c: 2, exp: "‹sort› altera o array no lugar. ‹toSorted› devolve uma cópia ordenada; você ainda precisa da função ‹(a, b) => a - b› para números." },
+    { p: "O que ‹structuredClone(obj)› faz?", o: ["Cópia profunda, incluindo objetos aninhados", "Cópia rasa, igual ao spread", "Congela o objeto para não ser alterado", "Transforma o objeto num texto JSON"], c: 0, exp: "Ele copia a estrutura inteira (inclusive objetos e arrays aninhados, datas, Map, Set). O spread copia só o primeiro nível." }
   ],
   links: [
     { t: "MDN: Array", u: "https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Array" },
@@ -686,9 +686,9 @@ console.log(c.total, c.quantidade, c.itens());
     ]
   },
   quiz: [
-    { p: "Qual a diferença entre ‹export default› e ‹export› nomeado?", o: ["Não há diferença", "Nomeados só funcionam no Node", "Default é um por arquivo e importado sem chaves; nomeados podem ser vários e vão entre chaves"], c: 2, exp: "‹import x from \"./a.js\"› pega o default (o nome é livre). ‹import { y } from \"./a.js\"› pega o export nomeado ‹y› (o nome precisa bater, ou use ‹as›)." },
-    { p: "Que problema os módulos ES resolveram?", o: ["Deixar o JavaScript mais rápido", "Permitir usar classes", "Variáveis globais colidindo e dependências implícitas entre scripts"], c: 2, exp: "Cada módulo tem escopo próprio e declara o que importa e exporta, então não há colisão no global nem dependência da ordem das tags ‹<script>›." },
-    { p: "O que o ‹#› em ‹#saldo› significa numa classe?", o: ["Comentário", "Campo estático", "Campo privado, inacessível fora da classe"], c: 2, exp: "Campos com ‹#› são privados de verdade (garantido pela linguagem). Estático é ‹static›." }
+    { p: "Qual a diferença entre ‹export default› e ‹export› nomeado?", o: ["Não há diferença", "Nomeados só funcionam no Node", "Default é um por arquivo e importado sem chaves; nomeados podem ser vários e vão entre chaves", "Default só pode exportar funções; nomeados, qualquer coisa"], c: 2, exp: "‹import x from \"./a.js\"› pega o default (o nome é livre). ‹import { y } from \"./a.js\"› pega o export nomeado ‹y› (o nome precisa bater, ou use ‹as›)." },
+    { p: "Que problema os módulos ES resolveram?", o: ["Deixar o JavaScript mais rápido", "Permitir usar classes", "Variáveis globais colidindo e dependências implícitas entre scripts", "Rodar JavaScript no servidor"], c: 2, exp: "Cada módulo tem escopo próprio e declara o que importa e exporta, então não há colisão no global nem dependência da ordem das tags ‹<script>›." },
+    { p: "O que o ‹#› em ‹#saldo› significa numa classe?", o: ["Comentário", "Campo privado, inacessível fora da classe", "Campo estático", "Campo que só pode ser lido, não alterado"], c: 1, exp: "Campos com ‹#› são privados de verdade (garantido pela linguagem). Estático é ‹static›." }
   ],
   links: [
     { t: "MDN: Módulos JavaScript", u: "https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Modules" },
@@ -877,9 +877,9 @@ nomesDosUsuarios().then((n) => console.log(n));
     ]
   },
   quiz: [
-    { p: "Um ‹fetch› recebe resposta 404. O que acontece?", o: ["A Promise é rejeitada e cai no catch", "O navegador mostra um alerta", "A Promise é cumprida; você precisa checar resp.ok"], c: 2, exp: "‹fetch› só rejeita em falha de rede. Respostas HTTP de erro chegam normalmente, com ‹resp.ok === false›." },
-    { p: "No código ‹setTimeout(A, 0); Promise.resolve().then(B); C();›, qual a ordem?", o: ["C, B, A", "A, B, C", "C, A, B"], c: 0, exp: "Primeiro o código síncrono (C), depois as microtarefas (Promises: B), depois as tarefas (timers: A)." },
-    { p: "Duas chamadas independentes: qual a forma mais rápida?", o: ["await uma, depois await a outra", "await Promise.all([a(), b()])", "Usar dois setTimeout"], c: 1, exp: "Com ‹Promise.all› as duas começam juntas; o tempo total é o da mais lenta, não a soma." }
+    { p: "Um ‹fetch› recebe resposta 404. O que acontece?", o: ["A Promise é rejeitada e cai no catch", "O navegador mostra um alerta", "A Promise é cumprida; você precisa checar resp.ok", "O fetch tenta de novo automaticamente"], c: 2, exp: "‹fetch› só rejeita em falha de rede. Respostas HTTP de erro chegam normalmente, com ‹resp.ok === false›." },
+    { p: "No código ‹setTimeout(A, 0); Promise.resolve().then(B); C();›, qual a ordem?", o: ["C, B, A", "A, B, C", "C, A, B", "B, C, A"], c: 0, exp: "Primeiro o código síncrono (C), depois as microtarefas (Promises: B), depois as tarefas (timers: A)." },
+    { p: "Duas chamadas independentes: qual a forma mais rápida?", o: ["await uma, depois await a outra", "await Promise.all([a(), b()])", "Usar dois setTimeout", "Chamar as duas sem await"], c: 1, exp: "Com ‹Promise.all› as duas começam juntas; o tempo total é o da mais lenta, não a soma." }
   ],
   links: [
     { t: "MDN: Usando promises", u: "https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Using_promises" },
@@ -1068,9 +1068,9 @@ function atualizarContador() {
     ]
   },
   quiz: [
-    { p: "Qual o equivalente nativo de ‹$(\".item\")›?", o: ["‹document.getElementById(\"item\")›", "‹document.find(\".item\")›", "‹document.querySelectorAll(\".item\")›"], c: 2, exp: "‹querySelectorAll› aceita qualquer seletor CSS e retorna todos os elementos que casam. ‹querySelector› retorna só o primeiro." },
-    { p: "Por que a delegação de eventos funciona?", o: ["Porque eventos sobem (bubbling) do alvo até os ancestrais", "Porque o navegador copia o ouvinte para os filhos", "Porque usa setTimeout"], c: 0, exp: "O clique num ‹<li>› também é percebido pelo ‹<ul>›, pelo ‹<body>› etc. Um ouvinte no pai, com ‹e.target.closest(...)›, atende todos os filhos, inclusive os criados depois." },
-    { p: "Qual é a forma segura de mostrar um nome digitado pelo usuário?", o: ["‹el.textContent = nome›", "‹el.innerHTML = nome›", "‹document.write(nome)›"], c: 0, exp: "‹textContent› trata o valor como texto puro, então HTML ou scripts embutidos não são interpretados (evita XSS)." }
+    { p: "Qual o equivalente nativo de ‹$(\".item\")›?", o: ["‹document.getElementById(\"item\")›", "‹document.find(\".item\")›", "‹document.querySelectorAll(\".item\")›", "‹document.querySelector(\".item\")›"], c: 2, exp: "‹querySelectorAll› aceita qualquer seletor CSS e retorna todos os elementos que casam. ‹querySelector› retorna só o primeiro." },
+    { p: "Por que a delegação de eventos funciona?", o: ["Porque eventos sobem (bubbling) do alvo até os ancestrais", "Porque o navegador copia o ouvinte para os filhos", "Porque usa setTimeout", "Porque o ouvinte é adicionado a cada elemento novo automaticamente"], c: 0, exp: "O clique num ‹<li>› também é percebido pelo ‹<ul>›, pelo ‹<body>› etc. Um ouvinte no pai, com ‹e.target.closest(...)›, atende todos os filhos, inclusive os criados depois." },
+    { p: "Qual é a forma segura de mostrar um nome digitado pelo usuário?", o: ["‹el.innerHTML = nome›", "‹document.write(nome)›", "‹el.textContent = nome›", "‹el.outerHTML = nome›"], c: 2, exp: "‹textContent› trata o valor como texto puro, então HTML ou scripts embutidos não são interpretados (evita XSS)." }
   ],
   links: [
     { t: "MDN: Document.querySelector", u: "https://developer.mozilla.org/pt-BR/docs/Web/API/Document/querySelector" },
@@ -1234,9 +1234,9 @@ console.log(ordenarNumeros([10, 2, 33]));
     ]
   },
   quiz: [
-    { p: "‹Cannot read properties of undefined (reading 'email')› quer dizer que:", o: ["A propriedade email não existe no objeto", "O email está vazio", "O objeto antes de .email é undefined"], c: 2, exp: "O erro é ler uma propriedade **de** ‹undefined›: em ‹usuario.email›, quem é ‹undefined› é o ‹usuario›. Se só ‹email› não existisse, o resultado seria ‹undefined›, sem erro." },
-    { p: "Quanto é ‹\"10\" + 5› em JavaScript?", o: ["15", "NaN", "\"105\""], c: 2, exp: "Se um dos lados do ‹+› é texto, ele concatena. Converta antes com ‹Number(\"10\")›." },
-    { p: "O que faz a instrução ‹debugger;›?", o: ["Pausa a execução ali, se o DevTools estiver aberto", "Liga um modo de depuração permanente", "Mostra todas as variáveis no console"], c: 0, exp: "Funciona como um breakpoint escrito no código. Sem o DevTools aberto, é ignorada." }
+    { p: "‹Cannot read properties of undefined (reading 'email')› quer dizer que:", o: ["O objeto antes de .email é undefined", "A propriedade email não existe no objeto", "O email está vazio", "O email não passou na validação"], c: 0, exp: "O erro é ler uma propriedade **de** ‹undefined›: em ‹usuario.email›, quem é ‹undefined› é o ‹usuario›. Se só ‹email› não existisse, o resultado seria ‹undefined›, sem erro." },
+    { p: "Quanto é ‹\"10\" + 5› em JavaScript?", o: ["\"105\"", "15", "NaN", "\"10 5\""], c: 0, exp: "Se um dos lados do ‹+› é texto, ele concatena. Converta antes com ‹Number(\"10\")›." },
+    { p: "O que faz a instrução ‹debugger;›?", o: ["Liga um modo de depuração permanente", "Pausa a execução ali, se o DevTools estiver aberto", "Mostra todas as variáveis no console", "Desliga as mensagens de erro do console"], c: 1, exp: "Funciona como um breakpoint escrito no código. Sem o DevTools aberto, é ignorada." }
   ],
   pc: [
     "Abra qualquer site, aperte **F12** e explore as abas **Elements**, **Console**, **Sources** e **Network**.",

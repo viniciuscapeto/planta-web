@@ -1,7 +1,7 @@
 // abre uma página no Chrome headless, espera N s e mostra erros + uma expressão
 // uso: node dev/depurar.mjs <url-relativa-a-raiz> <segundos> "<expressão JS>"
 import { spawn } from "node:child_process";
-import { CHROME, EXTRA } from "./chrome.mjs";
+import { CHROME, EXTRA, fecharChrome } from "./chrome.mjs";
 import { mkdtempSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
@@ -27,4 +27,4 @@ await cdp("Page.navigate", { url });
 await dorme(+seg * 1000);
 const r = await cdp("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true });
 console.log("RESULTADO:", JSON.stringify(r.result?.result?.value ?? r.result, null, 1));
-ws.close(); ch.kill(); process.exit(0);
+ws.close(); fecharChrome(ch); process.exit(0);

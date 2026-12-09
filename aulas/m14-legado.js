@@ -184,9 +184,9 @@ console.log(diagnosticar({ dependencies: { next: "^12.3.4", react: "^17.0.2", re
     ]
   },
   quiz: [
-    { p: "O package.json tem ‹\"next\": \"^12.3.4\"›. O que você espera encontrar?", o: ["A pasta app/ com Server Components", "A pasta pages/ com getServerSideProps/getStaticProps", "Um projeto Vite"], c: 1, exp: "O App Router só chegou no Next 13. No 12, todas as rotas ficam em ‹pages/›." },
-    { p: "Você entrou num projeto com componentes de classe bem organizados. Qual a melhor primeira atitude?", o: ["Entender o padrão, seguir o estilo do projeto e propor migrações pequenas e testadas", "Reescrever tudo em hooks no primeiro PR", "Misturar estilos para mostrar que conhece hooks"], c: 0, exp: "Consistência e mudanças pequenas com testes. Reescrever tudo de uma vez é caro e arriscado." },
-    { p: "Onde você confirma a versão realmente instalada de uma dependência?", o: ["No lockfile (ou com ‹pnpm list›/‹npm ls›)", "Só no package.json", "No README"], c: 0, exp: "O package.json guarda a faixa aceita (‹^12.3.4›); o lockfile guarda a versão exata que foi instalada." }
+    { p: "O package.json tem ‹\"next\": \"^12.3.4\"›. O que você espera encontrar?", o: ["A pasta app/ com Server Components", "Um projeto Vite", "Um projeto Next.js com Turbopack e proxy.ts", "A pasta pages/ com getServerSideProps/getStaticProps"], c: 3, exp: "O App Router só chegou no Next 13. No 12, todas as rotas ficam em ‹pages/›." },
+    { p: "Você entrou num projeto com componentes de classe bem organizados. Qual a melhor primeira atitude?", o: ["Reescrever tudo em hooks no primeiro PR", "Misturar estilos para mostrar que conhece hooks", "Converter só os componentes que você achar mais feios", "Entender o padrão, seguir o estilo do projeto e propor migrações pequenas e testadas"], c: 3, exp: "Consistência e mudanças pequenas com testes. Reescrever tudo de uma vez é caro e arriscado." },
+    { p: "Onde você confirma a versão realmente instalada de uma dependência?", o: ["Só no package.json", "No README", "Na pasta .next", "No lockfile (ou com ‹pnpm list›/‹npm ls›)"], c: 3, exp: "O package.json guarda a faixa aceita (‹^12.3.4›); o lockfile guarda a versão exata que foi instalada." }
   ],
   pc: [
     "Abra no GitHub um projeto open source popular com alguns anos (procure por um template de Next 12 ou um app React com Redux) e leia só o ‹package.json›: tente adivinhar a arquitetura antes de abrir o código.",
@@ -423,9 +423,9 @@ export default function App() {
     ]
   },
   quiz: [
-    { p: "Numa classe, ‹this.state = { a: 1, b: 2 }› e você chama ‹this.setState({ a: 5 })›. Como fica o estado?", o: ["‹{ a: 5, b: 2 }›", "‹{ a: 5 }›", "Dá erro"], c: 0, exp: "O ‹setState› de classe mescla (rasamente) com o estado atual. O setter do ‹useState› substitui o valor inteiro." },
-    { p: "Qual a tradução de ‹componentDidMount› + ‹componentWillUnmount› de um mesmo assunto?", o: ["Dois useEffect separados", "useMemo", "Um useEffect com [] que devolve uma função de limpeza"], c: 2, exp: "O corpo do efeito faz o papel do DidMount, e a função devolvida faz o do WillUnmount." },
-    { p: "O clique num método de classe dá ‹Cannot read properties of undefined (reading 'setState')›. Causa provável?", o: ["Faltou o bind do método (ou usar arrow function como campo de classe)", "React 19 não suporta classes", "Faltou o key"], c: 0, exp: "Métodos de classe passados como callback perdem o ‹this›. Resolve-se com ‹this.metodo = this.metodo.bind(this)› no constructor ou ‹metodo = () => {...}›." }
+    { p: "Numa classe, ‹this.state = { a: 1, b: 2 }› e você chama ‹this.setState({ a: 5 })›. Como fica o estado?", o: ["‹{ a: 5 }›", "‹{ a: 5, b: 2 }›", "Dá erro", "‹{ a: 1, b: 2, a: 5 }›"], c: 1, exp: "O ‹setState› de classe mescla (rasamente) com o estado atual. O setter do ‹useState› substitui o valor inteiro." },
+    { p: "Qual a tradução de ‹componentDidMount› + ‹componentWillUnmount› de um mesmo assunto?", o: ["Dois useEffect separados", "useMemo", "Um useEffect com [] que devolve uma função de limpeza", "useState com valor inicial"], c: 2, exp: "O corpo do efeito faz o papel do DidMount, e a função devolvida faz o do WillUnmount." },
+    { p: "O clique num método de classe dá ‹Cannot read properties of undefined (reading 'setState')›. Causa provável?", o: ["React 19 não suporta classes", "Faltou o bind do método (ou usar arrow function como campo de classe)", "Faltou o key", "O componente não chamou super(props) no render"], c: 1, exp: "Métodos de classe passados como callback perdem o ‹this›. Resolve-se com ‹this.metodo = this.metodo.bind(this)› no constructor ou ‹metodo = () => {...}›." }
   ],
   pc: [
     "Num projeto React seu, crie um componente de classe com ‹componentDidMount› e ‹componentWillUnmount› logando no console. Monte e desmonte com um botão.",
@@ -634,9 +634,9 @@ export default function App() {
     ]
   },
   quiz: [
-    { p: "Por que você ainda encontra componentes de classe num projeto React 19 todo em hooks?", o: ["Porque Error Boundary só pode ser escrito como classe", "Por descuido", "Porque classes são mais rápidas"], c: 0, exp: "Não existe hook para capturar erros de renderização. A classe existe direta ou indiretamente (react-error-boundary, error.tsx do Next)." },
-    { p: "Um erro lançado dentro de um ‹onClick› é capturado pelo Error Boundary?", o: ["Sim, sempre", "Só no StrictMode", "Não: erros em handlers de eventos precisam de try/catch"], c: 2, exp: "Boundaries pegam erros de renderização, ciclo de vida e efeitos. Em handlers, o React não está renderizando; trate com try/catch (ou use ‹showBoundary› da react-error-boundary)." },
-    { p: "Qual método é o lugar certo para enviar o erro ao Sentry?", o: ["getDerivedStateFromError", "render", "componentDidCatch"], c: 2, exp: "‹getDerivedStateFromError› deve ser puro (só devolve estado). Efeitos colaterais, como log remoto, ficam no ‹componentDidCatch›." }
+    { p: "Por que você ainda encontra componentes de classe num projeto React 19 todo em hooks?", o: ["Por descuido", "Porque classes são mais rápidas", "Porque Error Boundary só pode ser escrito como classe", "Porque hooks não funcionam dentro de layouts"], c: 2, exp: "Não existe hook para capturar erros de renderização. A classe existe direta ou indiretamente (react-error-boundary, error.tsx do Next)." },
+    { p: "Um erro lançado dentro de um ‹onClick› é capturado pelo Error Boundary?", o: ["Sim, sempre", "Só no StrictMode", "Sim, se o botão estiver dentro do Boundary", "Não: erros em handlers de eventos precisam de try/catch"], c: 3, exp: "Boundaries pegam erros de renderização, ciclo de vida e efeitos. Em handlers, o React não está renderizando; trate com try/catch (ou use ‹showBoundary› da react-error-boundary)." },
+    { p: "Qual método é o lugar certo para enviar o erro ao Sentry?", o: ["componentDidCatch", "getDerivedStateFromError", "render", "constructor"], c: 0, exp: "‹getDerivedStateFromError› deve ser puro (só devolve estado). Efeitos colaterais, como log remoto, ficam no ‹componentDidCatch›." }
   ],
   pc: [
     "Instale ‹react-error-boundary› num projeto e envolva um componente com ‹<ErrorBoundary fallback={<p>Falhou</p>}>›. Force um erro e veja o resultado.",
@@ -827,9 +827,9 @@ console.log(rotaDoArquivo("pages/blog/[slug].tsx"));
     ]
   },
   quiz: [
-    { p: "No Pages Router, onde ficam o provider do Redux e o CSS global que valem para todas as páginas?", o: ["‹pages/index.tsx›", "‹pages/_app.tsx›", "‹next.config.js›"], c: 1, exp: "O ‹_app› envolve todas as páginas. No App Router, esse papel é do ‹app/layout.tsx›." },
-    { p: "A página de pedidos mostra os pedidos de quem está logado. Qual função usar no Pages Router?", o: ["getStaticProps", "getServerSideProps", "getStaticPaths"], c: 1, exp: "Depende da requisição (cookie de sessão), então precisa rodar a cada pedido: ‹getServerSideProps›." },
-    { p: "Dá para ter ‹pages/› e ‹app/› no mesmo projeto?", o: ["Não, é preciso migrar tudo de uma vez", "Só com um plugin", "Sim, desde o Next 13; migra-se rota por rota, sem a mesma rota nos dois"], c: 2, exp: "É a estratégia oficial de migração incremental. Só não pode haver a mesma URL definida nos dois roteadores." }
+    { p: "No Pages Router, onde ficam o provider do Redux e o CSS global que valem para todas as páginas?", o: ["‹pages/index.tsx›", "‹pages/_app.tsx›", "‹next.config.js›", "‹pages/_document.tsx›, que roda no navegador"], c: 1, exp: "O ‹_app› envolve todas as páginas. No App Router, esse papel é do ‹app/layout.tsx›." },
+    { p: "A página de pedidos mostra os pedidos de quem está logado. Qual função usar no Pages Router?", o: ["getServerSideProps", "getStaticProps", "getStaticPaths", "getInitialProps no _document.tsx"], c: 0, exp: "Depende da requisição (cookie de sessão), então precisa rodar a cada pedido: ‹getServerSideProps›." },
+    { p: "Dá para ter ‹pages/› e ‹app/› no mesmo projeto?", o: ["Não, é preciso migrar tudo de uma vez", "Sim, desde o Next 13; migra-se rota por rota, sem a mesma rota nos dois", "Só com um plugin", "Sim, mas as duas pastas precisam ter as mesmas rotas"], c: 1, exp: "É a estratégia oficial de migração incremental. Só não pode haver a mesma URL definida nos dois roteadores." }
   ],
   pc: [
     "Crie um projeto de estudo com Pages Router: ‹pnpm create next-app@latest legado-pages› e, quando perguntar, **não** escolha o App Router (ou crie a pasta ‹pages/› à mão num projeto vazio).",
@@ -1063,9 +1063,9 @@ function criarSlice({ name, initialState, reducers }) {
     ]
   },
   quiz: [
-    { p: "Por que um reducer Redux não pode fazer ‹state.itens.push(x); return state›?", o: ["Porque muta o estado anterior: o React-Redux compara referências e não percebe a mudança, e o DevTools perde o histórico", "Porque push é lento", "Porque arrays não são permitidos na store"], c: 0, exp: "Reducers devem ser puros e imutáveis. Mesmo objeto devolvido = 'nada mudou' para quem compara referências." },
-    { p: "Dentro de um ‹createSlice› do Redux Toolkit, ‹state.itens.push(x)› é permitido?", o: ["Sim, porque o Immer converte a 'mutação' num estado novo", "Não, nunca", "Só em produção"], c: 0, exp: "O RTK usa Immer dentro do createSlice. Fora dele (num reducer escrito à mão), mutar continua errado." },
-    { p: "O Redux de um projeto guarda principalmente listas vindas da API, com flags de loading e erro escritas à mão. Qual a melhoria mais natural?", o: ["Trocar tudo por Context", "Usar localStorage", "Mover esses dados para TanStack Query ou RTK Query"], c: 2, exp: "Dado do servidor precisa de cache, revalidação e deduplicação; é exatamente o que essas bibliotecas fazem." }
+    { p: "Por que um reducer Redux não pode fazer ‹state.itens.push(x); return state›?", o: ["Porque push é lento", "Porque arrays não são permitidos na store", "Porque muta o estado anterior: o React-Redux compara referências e não percebe a mudança, e o DevTools perde o histórico", "Porque o Redux só aceita objetos congelados com Object.freeze"], c: 2, exp: "Reducers devem ser puros e imutáveis. Mesmo objeto devolvido = 'nada mudou' para quem compara referências." },
+    { p: "Dentro de um ‹createSlice› do Redux Toolkit, ‹state.itens.push(x)› é permitido?", o: ["Não, nunca", "Só em produção", "Só se o slice usar createAsyncThunk", "Sim, porque o Immer converte a 'mutação' num estado novo"], c: 3, exp: "O RTK usa Immer dentro do createSlice. Fora dele (num reducer escrito à mão), mutar continua errado." },
+    { p: "O Redux de um projeto guarda principalmente listas vindas da API, com flags de loading e erro escritas à mão. Qual a melhoria mais natural?", o: ["Trocar tudo por Context", "Mover esses dados para TanStack Query ou RTK Query", "Usar localStorage", "Juntar tudo num único reducer gigante"], c: 1, exp: "Dado do servidor precisa de cache, revalidação e deduplicação; é exatamente o que essas bibliotecas fazem." }
   ],
   pc: [
     "Num projeto Vite + React, instale ‹@reduxjs/toolkit› e ‹react-redux›, crie um slice de contador, o ‹configureStore› e o ‹<Provider store={store}>›.",
@@ -1285,9 +1285,9 @@ export default function App() {
     ]
   },
   quiz: [
-    { p: "Qual a regra de ouro ao misturar jQuery e React na mesma tela?", o: ["Cada pedaço do DOM tem um dono só: o React não mexe dentro da div do plugin, e o plugin não mexe no que o React desenha", "Carregar o jQuery depois do React", "Usar só jQuery 3"], c: 0, exp: "Se os dois alteram o mesmo nó, um desfaz o trabalho do outro e o React perde o controle do que está na tela." },
-    { p: "Em desenvolvimento aparecem dois datepickers iguais no componente que embrulha o plugin. Causa mais provável?", o: ["Bug do jQuery", "Faltou key", "O StrictMode montou duas vezes e a limpeza não destruiu o plugin"], c: 2, exp: "A montagem dupla do StrictMode existe para revelar exatamente isso: efeito sem limpeza correta." },
-    { p: "O que é a estratégia strangler fig?", o: ["Reescrever tudo e trocar num fim de semana", "Congelar o sistema antigo para sempre", "Substituir o sistema antigo por partes, desviando rota por rota para o novo até o antigo não atender mais nada"], c: 2, exp: "Migração incremental, com valor entregue desde o começo e risco pequeno a cada passo." }
+    { p: "Qual a regra de ouro ao misturar jQuery e React na mesma tela?", o: ["Carregar o jQuery depois do React", "Usar só jQuery 3", "Cada pedaço do DOM tem um dono só: o React não mexe dentro da div do plugin, e o plugin não mexe no que o React desenha", "Envolver o plugin em dangerouslySetInnerHTML"], c: 2, exp: "Se os dois alteram o mesmo nó, um desfaz o trabalho do outro e o React perde o controle do que está na tela." },
+    { p: "Em desenvolvimento aparecem dois datepickers iguais no componente que embrulha o plugin. Causa mais provável?", o: ["Bug do jQuery", "Faltou key", "O StrictMode montou duas vezes e a limpeza não destruiu o plugin", "O plugin foi importado duas vezes no package.json"], c: 2, exp: "A montagem dupla do StrictMode existe para revelar exatamente isso: efeito sem limpeza correta." },
+    { p: "O que é a estratégia strangler fig?", o: ["Reescrever tudo e trocar num fim de semana", "Congelar o sistema antigo para sempre", "Rodar o sistema antigo e o novo lado a lado para sempre, sem desligar nenhum", "Substituir o sistema antigo por partes, desviando rota por rota para o novo até o antigo não atender mais nada"], c: 3, exp: "Migração incremental, com valor entregue desde o começo e risco pequeno a cada passo." }
   ],
   pc: [
     "Crie uma página HTML simples com jQuery (via CDN) e um ‹<div id=\"ilha\">›. Num projeto Vite separado, gere um bundle com um componente React montado em ‹#ilha› e inclua o ‹.js› gerado na página.",
@@ -1456,9 +1456,9 @@ console.log(buscarTexto(repo, "exportar csv"));
     ]
   },
   quiz: [
-    { p: "Você precisa achar o código do botão \"Gerar boleto\" num repositório desconhecido. Qual o primeiro passo mais eficiente?", o: ["Ler todos os componentes em ordem alfabética", "Perguntar ao time antes de olhar", "Buscar o texto \"Gerar boleto\" no projeto (Ctrl+Shift+F ou git grep)"], c: 2, exp: "O texto da tela é o fio da meada. Se não aparecer, procure por pedaços ou pela chave de tradução." },
-    { p: "Um Client Component mostra ‹{new Date().toLocaleTimeString()}› e o Next acusa erro de hidratação. Por quê?", o: ["Client Components não podem usar Date", "Faltou \"use server\"", "A hora calculada no servidor é diferente da calculada no navegador alguns instantes depois"], c: 2, exp: "O HTML do servidor e a renderização do cliente divergem. Calcule depois de montar (useEffect) ou use suppressHydrationWarning nesse texto." },
-    { p: "Onde aparece um ‹console.log› escrito dentro de um Server Component?", o: ["No console do navegador apenas", "Em lugar nenhum", "No terminal onde o Next está rodando (logs do servidor)"], c: 2, exp: "Server Components rodam no servidor. Em desenvolvimento o Next pode repetir o log no navegador, mas a origem é o terminal." }
+    { p: "Você precisa achar o código do botão \"Gerar boleto\" num repositório desconhecido. Qual o primeiro passo mais eficiente?", o: ["Ler todos os componentes em ordem alfabética", "Perguntar ao time antes de olhar", "Buscar o texto \"Gerar boleto\" no projeto (Ctrl+Shift+F ou git grep)", "Rodar o projeto e clicar em tudo até achar"], c: 2, exp: "O texto da tela é o fio da meada. Se não aparecer, procure por pedaços ou pela chave de tradução." },
+    { p: "Um Client Component mostra ‹{new Date().toLocaleTimeString()}› e o Next acusa erro de hidratação. Por quê?", o: ["A hora calculada no servidor é diferente da calculada no navegador alguns instantes depois", "Client Components não podem usar Date", "Faltou \"use server\"", "O Next não suporta toLocaleTimeString no servidor"], c: 0, exp: "O HTML do servidor e a renderização do cliente divergem. Calcule depois de montar (useEffect) ou use suppressHydrationWarning nesse texto." },
+    { p: "Onde aparece um ‹console.log› escrito dentro de um Server Component?", o: ["No console do navegador apenas", "No terminal onde o Next está rodando (logs do servidor)", "Em lugar nenhum", "Na aba Network do DevTools"], c: 1, exp: "Server Components rodam no servidor. Em desenvolvimento o Next pode repetir o log no navegador, mas a origem é o terminal." }
   ],
   pc: [
     "Escolha um repositório open source de Next.js que você nunca viu. Em 30 minutos, sem rodar nada, responda: qual gerenciador, qual roteador (‹app/› ou ‹pages/›), onde ficam os componentes e como se roda.",
@@ -1644,9 +1644,9 @@ console.log(resolverConflitos(exemplo, "deles"));
     ]
   },
   quiz: [
-    { p: "Você fez rebase da sua branch pessoal, que já estava no GitHub. Como enviar?", o: ["‹git push --force-with-lease›", "‹git push› normal", "Apagar a branch remota e criar outra"], c: 0, exp: "O rebase criou commits novos; a branch remota precisa ser reescrita. O ‹--force-with-lease› recusa se alguém tiver enviado algo que você não viu." },
-    { p: "Quando NÃO fazer rebase?", o: ["Na sua branch local antes de abrir o PR", "Em commits que outras pessoas já baixaram, como a main", "Nunca há problema"], c: 1, exp: "Rebase reescreve hashes. Em branch compartilhada, isso bagunça o histórico de todo mundo." },
-    { p: "Qual comentário de code review é mais útil?", o: ["\"Não gostei.\"", "\"Se a lista vier vazia, itens[0] quebra; sugiro um retorno antecipado.\"", "Aprovar sem comentar para não atrasar"], c: 1, exp: "Comentário bom aponta o problema concreto, o impacto e uma sugestão." }
+    { p: "Você fez rebase da sua branch pessoal, que já estava no GitHub. Como enviar?", o: ["‹git push› normal", "Apagar a branch remota e criar outra", "‹git push --set-upstream› de novo", "‹git push --force-with-lease›"], c: 3, exp: "O rebase criou commits novos; a branch remota precisa ser reescrita. O ‹--force-with-lease› recusa se alguém tiver enviado algo que você não viu." },
+    { p: "Quando NÃO fazer rebase?", o: ["Na sua branch local antes de abrir o PR", "Nunca há problema", "Em commits que outras pessoas já baixaram, como a main", "Em branches com mais de 10 commits"], c: 2, exp: "Rebase reescreve hashes. Em branch compartilhada, isso bagunça o histórico de todo mundo." },
+    { p: "Qual comentário de code review é mais útil?", o: ["\"Se a lista vier vazia, itens[0] quebra; sugiro um retorno antecipado.\"", "\"Não gostei.\"", "Aprovar sem comentar para não atrasar", "\"Eu faria diferente.\""], c: 0, exp: "Comentário bom aponta o problema concreto, o impacto e uma sugestão." }
   ],
   pc: [
     "Rode ‹git config --global merge.conflictStyle diff3› (ou ‹zdiff3› em Git 2.35+) e provoque um conflito: veja a seção base aparecer.",

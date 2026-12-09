@@ -273,9 +273,9 @@ Ao fim de cada aula, rode o conferidor antes do commit: a aula que você acabou 
 >! Requisitos no PC: **Node 24 LTS**, **pnpm 10**, **Git**, **VS Code** e **Docker Desktop** (para o Postgres local). Sem Docker, você pode usar um banco gratuito no **Neon** desde o início: só troca a ‹DATABASE_URL›.
 `,
   quiz: [
-    { p: "Neste projeto, como as páginas obtêm os dados do banco?", o: ["Chamando uma API REST separada com fetch", "Pelo navegador, conectando no Postgres", "Diretamente no servidor, em Server Components que usam o Drizzle"], c: 2, exp: "Server Components rodam no servidor e podem consultar o banco diretamente. Formulários chamam Server Actions. Não há API REST própria além da do Better Auth." },
-    { p: "Para que serve a coluna usuario_id em topicos e sessoes?", o: ["Para que cada usuário veja e altere só os próprios dados", "Para ordenar os registros", "É exigida pelo Drizzle"], c: 0, exp: "Toda consulta e alteração filtra pelo usuário logado. Isso é a autorização no nível dos dados." },
-    { p: "O que acontece com as sessões quando um tópico é apagado?", o: ["Ficam órfãs no banco", "São apagadas junto (on delete cascade)", "O banco impede apagar o tópico"], c: 1, exp: "A chave estrangeira ‹topico_id› tem ‹on delete cascade›: apagar o tópico remove as sessões dele." },
+    { p: "Neste projeto, como as páginas obtêm os dados do banco?", o: ["Chamando uma API REST separada com fetch", "Pelo navegador, conectando no Postgres", "Diretamente no servidor, em Server Components que usam o Drizzle", "Por GraphQL, numa camada separada no navegador"], c: 2, exp: "Server Components rodam no servidor e podem consultar o banco diretamente. Formulários chamam Server Actions. Não há API REST própria além da do Better Auth." },
+    { p: "Para que serve a coluna usuario_id em topicos e sessoes?", o: ["Para ordenar os registros", "É exigida pelo Drizzle", "Para que cada usuário veja e altere só os próprios dados", "Para guardar quem criou a tabela"], c: 2, exp: "Toda consulta e alteração filtra pelo usuário logado. Isso é a autorização no nível dos dados." },
+    { p: "O que acontece com as sessões quando um tópico é apagado?", o: ["Ficam órfãs no banco", "O banco impede apagar o tópico", "São apagadas junto (on delete cascade)", "Passam para um tópico chamado \"sem tópico\""], c: 2, exp: "A chave estrangeira ‹topico_id› tem ‹on delete cascade›: apagar o tópico remove as sessões dele." },
   ],
   pc: [
     "Confira as versões: ‹node -v› (24.x), ‹pnpm -v› (10.x), ‹git --version›, ‹docker --version›.",
@@ -438,9 +438,9 @@ Extensões do VS Code que ajudam muito neste projeto:
 - **Vitest** e **Playwright Test for VSCode** (para as aulas de testes).
 `,
   quiz: [
-    { p: "Por que o pnpm-lock.yaml deve ir para o Git?", o: ["Não deve, é um arquivo temporário", "Porque o GitHub exige", "Porque guarda as versões exatas instaladas, garantindo o mesmo resultado no CI e no deploy"], c: 2, exp: "Com o lockfile, ‹pnpm install --frozen-lockfile› instala exatamente as mesmas versões em qualquer máquina." },
-    { p: "Qual a diferença entre pnpm dev e pnpm build?", o: ["‹pnpm build› roda o app em produção; ‹pnpm dev› só compila", "build só funciona na Vercel", "dev é o servidor de desenvolvimento com atualização instantânea; build gera a versão de produção, com checagens mais rigorosas"], c: 2, exp: "O build checa tipos, pré-renderiza páginas e otimiza tudo. Rodá-lo localmente antecipa erros que apareceriam no deploy." },
-    { p: "Para que serve o campo packageManager no package.json?", o: ["Informar a versão do pnpm que o projeto usa, para CI e Vercel usarem a mesma", "Escolher o nome do pacote", "Listar dependências"], c: 0, exp: "Ferramentas como ‹pnpm/action-setup› e a Vercel leem esse campo para instalar a versão certa do gerenciador." },
+    { p: "Por que o pnpm-lock.yaml deve ir para o Git?", o: ["Não deve, é um arquivo temporário", "Porque o GitHub exige", "Porque a Vercel só aceita projetos com lockfile do npm", "Porque guarda as versões exatas instaladas, garantindo o mesmo resultado no CI e no deploy"], c: 3, exp: "Com o lockfile, ‹pnpm install --frozen-lockfile› instala exatamente as mesmas versões em qualquer máquina." },
+    { p: "Qual a diferença entre pnpm dev e pnpm build?", o: ["‹pnpm build› roda o app em produção; ‹pnpm dev› só compila", "dev é o servidor de desenvolvimento com atualização instantânea; build gera a versão de produção, com checagens mais rigorosas", "build só funciona na Vercel", "Nenhuma, são apelidos para o mesmo comando"], c: 1, exp: "O build checa tipos, pré-renderiza páginas e otimiza tudo. Rodá-lo localmente antecipa erros que apareceriam no deploy." },
+    { p: "Para que serve o campo packageManager no package.json?", o: ["Escolher o nome do pacote", "Informar a versão do pnpm que o projeto usa, para CI e Vercel usarem a mesma", "Listar dependências", "Definir o script que roda no ‹pnpm dev›"], c: 1, exp: "Ferramentas como ‹pnpm/action-setup› e a Vercel leem esse campo para instalar a versão certa do gerenciador." },
   ],
   pc: [
     "Rode ‹pnpm create next-app@latest diario-estudos› com as respostas da tabela.",
@@ -756,9 +756,9 @@ export default function App() {
     ],
   },
   quiz: [
-    { p: "Por que o ProgressoTopico não precisa de \"use client\"?", o: ["Porque usa Tailwind", "Porque não tem estado nem eventos: pode ser Server Component e não envia JS ao navegador", "Porque está na pasta components"], c: 1, exp: "Só componentes interativos (estado, efeitos, eventos) precisam de ‹\"use client\"›. Os demais renderizam no servidor." },
-    { p: "Por que a cor do tópico vai em style e não numa classe do Tailwind?", o: ["Por gosto", "O Tailwind não suporta cores", "O valor vem do banco em tempo de execução; classes do Tailwind precisam existir no código no build"], c: 2, exp: "O Tailwind gera o CSS das classes que encontra no código-fonte. Uma classe montada com um valor do banco não existe no build." },
-    { p: "Como o shadcn/ui é distribuído?", o: ["Como pacote npm fechado", "O CLI copia o código dos componentes para o seu projeto", "Por CDN"], c: 1, exp: "Os componentes ficam em ‹components/ui/› e você pode editá-los livremente." },
+    { p: "Por que o ProgressoTopico não precisa de \"use client\"?", o: ["Porque usa Tailwind", "Porque não tem estado nem eventos: pode ser Server Component e não envia JS ao navegador", "Porque está na pasta components", "Porque é importado só por páginas"], c: 1, exp: "Só componentes interativos (estado, efeitos, eventos) precisam de ‹\"use client\"›. Os demais renderizam no servidor." },
+    { p: "Por que a cor do tópico vai em style e não numa classe do Tailwind?", o: ["Por gosto", "O valor vem do banco em tempo de execução; classes do Tailwind precisam existir no código no build", "O Tailwind não suporta cores", "Porque style é mais rápido que classes"], c: 1, exp: "O Tailwind gera o CSS das classes que encontra no código-fonte. Uma classe montada com um valor do banco não existe no build." },
+    { p: "Como o shadcn/ui é distribuído?", o: ["Como pacote npm fechado", "Por CDN", "O CLI copia o código dos componentes para o seu projeto", "Como componentes Web carregados em iframe"], c: 2, exp: "Os componentes ficam em ‹components/ui/› e você pode editá-los livremente." },
   ],
   pc: [
     "Rode ‹pnpm dlx shadcn@latest init› e ‹pnpm dlx shadcn@latest add button card input label textarea›.",
@@ -1039,9 +1039,9 @@ order by t.nome;
     ],
   },
   quiz: [
-    { p: "O que o comando drizzle-kit generate faz?", o: ["Aplica o schema direto no banco, sem arquivos", "Compara o schema TypeScript com as migrations existentes e gera um novo arquivo SQL com a diferença", "Apaga e recria o banco"], c: 1, exp: "As migrations geradas ficam em ‹drizzle/› e vão para o Git. O ‹migrate› aplica na ordem, registrando quais já rodaram." },
-    { p: "Num LEFT JOIN, por que o filtro de data das sessões vai no ON e não no WHERE?", o: ["Por desempenho apenas", "No WHERE, as linhas de tópicos sem sessão (colunas NULL) seriam descartadas, sumindo do painel", "O Postgres não aceita no WHERE"], c: 1, exp: "No ‹ON›, o filtro só decide quais sessões se juntam; o tópico continua no resultado com total 0." },
-    { p: "Uma migration já aplicada em produção precisa mudar. O que fazer?", o: ["Editar o arquivo SQL dela", "Alterar o schema e gerar uma nova migration", "Rodar o SQL na mão em produção"], c: 1, exp: "Migrations aplicadas são histórico. Mudanças viram novas migrations, aplicadas em todos os ambientes na mesma ordem." },
+    { p: "O que o comando drizzle-kit generate faz?", o: ["Aplica o schema direto no banco, sem arquivos", "Compara o schema TypeScript com as migrations existentes e gera um novo arquivo SQL com a diferença", "Apaga e recria o banco", "Gera os tipos TypeScript a partir do banco"], c: 1, exp: "As migrations geradas ficam em ‹drizzle/› e vão para o Git. O ‹migrate› aplica na ordem, registrando quais já rodaram." },
+    { p: "Num LEFT JOIN, por que o filtro de data das sessões vai no ON e não no WHERE?", o: ["Por desempenho apenas", "O Postgres não aceita no WHERE", "Porque no ON a consulta não precisa de índice", "No WHERE, as linhas de tópicos sem sessão (colunas NULL) seriam descartadas, sumindo do painel"], c: 3, exp: "No ‹ON›, o filtro só decide quais sessões se juntam; o tópico continua no resultado com total 0." },
+    { p: "Uma migration já aplicada em produção precisa mudar. O que fazer?", o: ["Alterar o schema e gerar uma nova migration", "Editar o arquivo SQL dela", "Rodar o SQL na mão em produção", "Apagar a migration antiga e gerar tudo de novo"], c: 0, exp: "Migrations aplicadas são histórico. Mudanças viram novas migrations, aplicadas em todos os ambientes na mesma ordem." },
   ],
   pc: [
     "Crie ‹docker-compose.yml› e rode ‹docker compose up -d› (ou crie um banco no Neon).",
@@ -1558,9 +1558,9 @@ export default function App() {
     ],
   },
   quiz: [
-    { p: "Por que a Server Action confere se o tópico pertence ao usuário, se o select só mostra os tópicos dele?", o: ["Porque qualquer pessoa pode enviar um POST com outro topicoId; o navegador não é confiável", "Por redundância desnecessária", "Porque o Zod exige"], c: 0, exp: "A interface é só uma sugestão. Requisições podem ser forjadas; a autorização tem que ser checada no servidor." },
-    { p: "O que revalidatePath(\"/\") faz depois do insert?", o: ["Faz o Next renderizar a rota de novo com os dados atualizados, que chegam ao cliente na resposta da action", "Recarrega o navegador inteiro", "Limpa o banco"], c: 0, exp: "Depois da action, a página é renderizada novamente no servidor e a interface se atualiza sem recarregar." },
-    { p: "Qual o papel do terceiro valor de useActionState (pendente)?", o: ["Indica se houve erro", "Guarda o FormData", "Indica que a action está em execução, para desabilitar o botão e mostrar feedback"], c: 2, exp: "Com ‹pendente›, você evita cliques duplos e mostra \"Salvando…\"." },
+    { p: "Por que a Server Action confere se o tópico pertence ao usuário, se o select só mostra os tópicos dele?", o: ["Por redundância desnecessária", "Porque qualquer pessoa pode enviar um POST com outro topicoId; o navegador não é confiável", "Porque o Zod exige", "Porque a action roda no navegador e precisa conferir de novo"], c: 1, exp: "A interface é só uma sugestão. Requisições podem ser forjadas; a autorização tem que ser checada no servidor." },
+    { p: "O que revalidatePath(\"/\") faz depois do insert?", o: ["Recarrega o navegador inteiro", "Faz o Next renderizar a rota de novo com os dados atualizados, que chegam ao cliente na resposta da action", "Limpa o banco", "Apaga o cache do navegador do usuário"], c: 1, exp: "Depois da action, a página é renderizada novamente no servidor e a interface se atualiza sem recarregar." },
+    { p: "Qual o papel do terceiro valor de useActionState (pendente)?", o: ["Indica se houve erro", "Indica que a action está em execução, para desabilitar o botão e mostrar feedback", "Guarda o FormData", "Guarda a última resposta da action"], c: 1, exp: "Com ‹pendente›, você evita cliques duplos e mostra \"Salvando…\"." },
   ],
   pc: [
     "Rode ‹pnpm add server-only zod› e crie ‹lib/usuario.ts›, ‹lib/datas.ts›, ‹lib/consultas.ts› e ‹lib/validacao.ts›.",
@@ -1894,9 +1894,9 @@ export default function App() {
     ],
   },
   quiz: [
-    { p: "Por que o where de excluirSessao filtra por id E por usuarioId?", o: ["Para o SQL ficar mais rápido", "Para que ninguém apague a sessão de outra pessoa enviando outro id", "Porque o Drizzle exige dois filtros"], c: 1, exp: "Sem o filtro de usuário, bastaria trocar o id na requisição para apagar dados alheios (falha conhecida como IDOR)." },
-    { p: "O que acontece com o estado de useOptimistic quando a action falha?", o: ["O item fica removido para sempre", "Ao fim da transição, o estado otimista é descartado e a lista volta ao valor real", "A página recarrega"], c: 1, exp: "O valor otimista só vale durante a transição. Sem atualização do estado real, a lista volta a ser a original." },
-    { p: "Para que serve o arquivo app/loading.tsx?", o: ["Carregar o CSS", "Mostrar um fallback (esqueleto) enquanto a página do servidor ainda está sendo gerada", "Pré-carregar imagens"], c: 1, exp: "O Next envolve a página num Suspense com esse componente como fallback." },
+    { p: "Por que o where de excluirSessao filtra por id E por usuarioId?", o: ["Para o SQL ficar mais rápido", "Porque o Drizzle exige dois filtros", "Para que ninguém apague a sessão de outra pessoa enviando outro id", "Porque o id sozinho pode repetir entre tabelas"], c: 2, exp: "Sem o filtro de usuário, bastaria trocar o id na requisição para apagar dados alheios (falha conhecida como IDOR)." },
+    { p: "O que acontece com o estado de useOptimistic quando a action falha?", o: ["Ao fim da transição, o estado otimista é descartado e a lista volta ao valor real", "O item fica removido para sempre", "A página recarrega", "O erro é ignorado e o item continua sumido até recarregar"], c: 0, exp: "O valor otimista só vale durante a transição. Sem atualização do estado real, a lista volta a ser a original." },
+    { p: "Para que serve o arquivo app/loading.tsx?", o: ["Carregar o CSS", "Pré-carregar imagens", "Mostrar uma barra de progresso do build", "Mostrar um fallback (esqueleto) enquanto a página do servidor ainda está sendo gerada"], c: 3, exp: "O Next envolve a página num Suspense com esse componente como fallback." },
   ],
   pc: [
     "Acrescente ‹atualizarSessao› e ‹excluirSessao› ao ‹app/actions.ts›.",
@@ -2268,9 +2268,9 @@ console.log(listarSessoes("ana"));
     ],
   },
   quiz: [
-    { p: "O proxy.ts verifica se existe o cookie de sessão. Isso basta para proteger os dados?", o: ["Não: ele só faz um redirecionamento rápido; a verificação real (getSession) fica no servidor, em cada página e action", "Sim, é a proteção principal", "Sim, desde que o matcher esteja certo"], c: 0, exp: "Um cookie pode existir e estar expirado ou ser falso. Só o servidor, consultando a sessão, sabe se ela é válida." },
-    { p: "Por que excluirSessao devolve a mesma mensagem para \"não existe\" e \"é de outro usuário\"?", o: ["Para não revelar a um atacante quais ids existem", "Para economizar código", "Porque o banco não sabe a diferença"], c: 0, exp: "Mensagens diferentes permitiriam descobrir, por tentativa, quais registros existem." },
-    { p: "Por que foi preciso recriar o banco local ao ligar usuario_id a user.id?", o: ["Porque o Better Auth apaga tudo", "Porque os dados \"demo\" não tinham usuário correspondente e violariam a nova chave estrangeira", "Porque o Drizzle não faz alter table"], c: 1, exp: "Uma FK exige que todo ‹usuario_id› exista em ‹user›. No ambiente local, recriar é o caminho simples; em produção seria preciso migrar os dados." },
+    { p: "O proxy.ts verifica se existe o cookie de sessão. Isso basta para proteger os dados?", o: ["Sim, é a proteção principal", "Sim, desde que o matcher esteja certo", "Sim, porque roda antes de qualquer rota", "Não: ele só faz um redirecionamento rápido; a verificação real (getSession) fica no servidor, em cada página e action"], c: 3, exp: "Um cookie pode existir e estar expirado ou ser falso. Só o servidor, consultando a sessão, sabe se ela é válida." },
+    { p: "Por que excluirSessao devolve a mesma mensagem para \"não existe\" e \"é de outro usuário\"?", o: ["Para não revelar a um atacante quais ids existem", "Para economizar código", "Porque o banco não sabe a diferença", "Porque o Drizzle só devolve um tipo de erro"], c: 0, exp: "Mensagens diferentes permitiriam descobrir, por tentativa, quais registros existem." },
+    { p: "Por que foi preciso recriar o banco local ao ligar usuario_id a user.id?", o: ["Porque os dados \"demo\" não tinham usuário correspondente e violariam a nova chave estrangeira", "Porque o Better Auth apaga tudo", "Porque o Drizzle não faz alter table", "Porque o Postgres não aceita chaves estrangeiras para tabelas do Better Auth"], c: 0, exp: "Uma FK exige que todo ‹usuario_id› exista em ‹user›. No ambiente local, recriar é o caminho simples; em produção seria preciso migrar os dados." },
   ],
   pc: [
     "Instale ‹better-auth›, configure ‹BETTER_AUTH_SECRET› e ‹BETTER_AUTH_URL› no ‹.env.local› (e no ‹.env.example›, sem o valor real).",
@@ -2568,9 +2568,9 @@ window.__bugs = {
     ],
   },
   quiz: [
-    { p: "Por que o teste E2E cria um e-mail novo com Date.now() a cada execução?", o: ["Para o teste não depender de dados de execuções anteriores (independência)", "Para deixar o teste mais lento", "Porque o Better Auth exige"], c: 0, exp: "Testes que criam os próprios dados podem rodar em qualquer ordem, em paralelo e repetidas vezes." },
-    { p: "Por que as Server Actions deste app são cobertas pelo E2E e não por testes de componente?", o: ["Porque não dá para testá-las", "Porque dependem de banco, sessão e do runtime do Next; o E2E exercita tudo isso de verdade", "Porque o Vitest não suporta TypeScript"], c: 1, exp: "O Vitest não tem bom suporte a Server Components assíncronos e Server Actions; o caminho recomendado é testar a lógica pura em unitários e o fluxo completo com Playwright." },
-    { p: "Para que serve o vite-tsconfig-paths na configuração do Vitest?", o: ["Para o Vitest entender o alias @/ definido no tsconfig", "Para compilar CSS", "Para rodar o Playwright"], c: 0, exp: "Sem ele, imports como ‹@/lib/formatar› falham nos testes." },
+    { p: "Por que o teste E2E cria um e-mail novo com Date.now() a cada execução?", o: ["Para deixar o teste mais lento", "Porque o Better Auth exige", "Porque o Playwright não aceita e-mails repetidos", "Para o teste não depender de dados de execuções anteriores (independência)"], c: 3, exp: "Testes que criam os próprios dados podem rodar em qualquer ordem, em paralelo e repetidas vezes." },
+    { p: "Por que as Server Actions deste app são cobertas pelo E2E e não por testes de componente?", o: ["Porque não dá para testá-las", "Porque dependem de banco, sessão e do runtime do Next; o E2E exercita tudo isso de verdade", "Porque o Vitest não suporta TypeScript", "Porque Server Actions não podem ser importadas em testes"], c: 1, exp: "O Vitest não tem bom suporte a Server Components assíncronos e Server Actions; o caminho recomendado é testar a lógica pura em unitários e o fluxo completo com Playwright." },
+    { p: "Para que serve o vite-tsconfig-paths na configuração do Vitest?", o: ["Para compilar CSS", "Para rodar o Playwright", "Para o Vitest entender o alias @/ definido no tsconfig", "Para o Vitest ler as variáveis do .env"], c: 2, exp: "Sem ele, imports como ‹@/lib/formatar› falham nos testes." },
   ],
   pc: [
     "Instale as dependências de teste e crie ‹vitest.config.mts› e ‹vitest.setup.ts›.",
@@ -2735,9 +2735,9 @@ Cada ideia abaixo exercita uma parte do curso. Escolha uma por semana e faça nu
 Parabéns: você saiu do FTP e do ‹index.php› para um app full stack moderno, tipado, testado, com CI e deploy contínuo. O resto é prática.
 `,
   quiz: [
-    { p: "Por que usar a connection string \"pooled\" do Neon na Vercel?", o: ["É mais barata", "Funções serverless abrem muitas conexões curtas; o pooler evita esgotar o limite de conexões do Postgres", "É obrigatória para SSL"], c: 1, exp: "Cada instância de função pode abrir conexões. O pooler (PgBouncer) as reaproveita, protegendo o banco." },
-    { p: "Qual o efeito do Build Command \"pnpm db:migrate && pnpm build\"?", o: ["Recria o banco a cada deploy", "Roda o seed em produção", "Aplica as migrations pendentes antes de cada build de deploy"], c: 2, exp: "O drizzle-kit aplica só o que ainda não foi aplicado, na ordem. Se a migration falhar, o build para e o deploy anterior continua no ar." },
-    { p: "Por que não usar a mesma DATABASE_URL de produção nos previews?", o: ["Porque a Vercel não deixa", "Porque o preview não tem internet", "Porque previews rodariam migrations e gravariam dados de teste no banco de produção"], c: 2, exp: "Previews são para testar mudanças, inclusive de schema. Eles precisam de um banco isolado (ou um branch do Neon)." },
+    { p: "Por que usar a connection string \"pooled\" do Neon na Vercel?", o: ["É mais barata", "É obrigatória para SSL", "Porque só ela aceita conexões fora dos Estados Unidos", "Funções serverless abrem muitas conexões curtas; o pooler evita esgotar o limite de conexões do Postgres"], c: 3, exp: "Cada instância de função pode abrir conexões. O pooler (PgBouncer) as reaproveita, protegendo o banco." },
+    { p: "Qual o efeito do Build Command \"pnpm db:migrate && pnpm build\"?", o: ["Recria o banco a cada deploy", "Roda o seed em produção", "Roda as migrations só depois que o deploy estiver no ar", "Aplica as migrations pendentes antes de cada build de deploy"], c: 3, exp: "O drizzle-kit aplica só o que ainda não foi aplicado, na ordem. Se a migration falhar, o build para e o deploy anterior continua no ar." },
+    { p: "Por que não usar a mesma DATABASE_URL de produção nos previews?", o: ["Porque a Vercel não deixa", "Porque o preview não tem internet", "Porque o banco de produção é lento demais para previews", "Porque previews rodariam migrations e gravariam dados de teste no banco de produção"], c: 3, exp: "Previews são para testar mudanças, inclusive de schema. Eles precisam de um banco isolado (ou um branch do Neon)." },
   ],
   pc: [
     "Crie o banco no Neon e rode ‹pnpm db:migrate› apontando para ele.",

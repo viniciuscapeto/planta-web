@@ -171,9 +171,9 @@ Deve existir **um só** ‹h1› e nenhum salto de nível descendo.`,
     ]
   },
   quiz: [
-    { p: "Quantos ‹<main>› visíveis uma página deve ter?", o: ["Um", "Quantos quiser", "Nenhum, é opcional e obsoleto"], c: 0, exp: "O <main> marca o conteúdo principal; tecnologias assistivas usam-no para pular direto para ele. Deve haver um só visível." },
-    { p: "Depois de um ‹<h2>›, qual o próximo nível correto para um subtítulo?", o: ["<h3>", "<h4>, porque é menor", "Outro ‹<h2>› com fonte menor no CSS"], c: 0, exp: "Descendo, não se pulam níveis. O tamanho visual se ajusta no CSS, não trocando o nível do título." },
-    { p: "Quando usar ‹<div>› é a escolha certa?", o: ["Quando você só precisa agrupar para estilo, sem significado próprio", "Nunca, div é coisa antiga", "Sempre que houver texto"], c: 0, exp: "div continua útil como caixa neutra. O problema é usá-la onde existe uma tag com significado (nav, main, button...)." }
+    { p: "Quantos ‹<main>› visíveis uma página deve ter?", o: ["Quantos quiser", "Um", "Nenhum, é opcional e obsoleto", "Um por seção da página"], c: 1, exp: "O <main> marca o conteúdo principal; tecnologias assistivas usam-no para pular direto para ele. Deve haver um só visível." },
+    { p: "Depois de um ‹<h2>›, qual o próximo nível correto para um subtítulo?", o: ["<h4>, porque é menor", "Outro ‹<h2>› com fonte menor no CSS", "Um ‹<h1>›, para reiniciar a hierarquia", "<h3>"], c: 3, exp: "Descendo, não se pulam níveis. O tamanho visual se ajusta no CSS, não trocando o nível do título." },
+    { p: "Quando usar ‹<div>› é a escolha certa?", o: ["Nunca, div é coisa antiga", "Quando você só precisa agrupar para estilo, sem significado próprio", "Sempre que houver texto", "Para marcar a navegação principal do site"], c: 1, exp: "div continua útil como caixa neutra. O problema é usá-la onde existe uma tag com significado (nav, main, button...)." }
   ],
   links: [
     { t: "MDN: elementos HTML", u: "https://developer.mozilla.org/pt-BR/docs/Web/HTML/Element" },
@@ -315,9 +315,9 @@ Com ‹width›/‹height› no HTML e essa regra no CSS, a imagem encolhe em te
     ]
   },
   quiz: [
-    { p: "Qual o alt correto para uma imagem puramente decorativa?", o: ["Omitir o atributo alt", "alt=\"imagem decorativa\"", "alt=\"\" (presente e vazio)"], c: 2, exp: "alt vazio avisa as tecnologias assistivas para ignorar a imagem. Sem o atributo, alguns leitores leem o nome do arquivo." },
-    { p: "Para que servem width e height numa ‹<img>› hoje?", o: ["Para o navegador reservar o espaço com a proporção certa e evitar que a página pule", "Para forçar o tamanho fixo em todas as telas", "Nada, estão obsoletos"], c: 0, exp: "Com a proporção conhecida e o CSS max-width:100%; height:auto, o espaço é reservado antes do download e o CLS cai." },
-    { p: "Em qual imagem NÃO se deve usar loading=\"lazy\"?", o: ["Nas fotos do rodapé", "Na imagem principal do topo da página", "Em miniaturas de uma galeria longa"], c: 1, exp: "A imagem principal da primeira tela deve carregar o quanto antes; adiá-la piora o LCP (tempo até o maior conteúdo aparecer)." }
+    { p: "Qual o alt correto para uma imagem puramente decorativa?", o: ["Omitir o atributo alt", "alt=\"imagem decorativa\"", "alt com o nome do arquivo da imagem", "alt=\"\" (presente e vazio)"], c: 3, exp: "alt vazio avisa as tecnologias assistivas para ignorar a imagem. Sem o atributo, alguns leitores leem o nome do arquivo." },
+    { p: "Para que servem width e height numa ‹<img>› hoje?", o: ["Para o navegador reservar o espaço com a proporção certa e evitar que a página pule", "Para forçar o tamanho fixo em todas as telas", "Nada, estão obsoletos", "Para o navegador baixar uma versão menor da imagem"], c: 0, exp: "Com a proporção conhecida e o CSS max-width:100%; height:auto, o espaço é reservado antes do download e o CLS cai." },
+    { p: "Em qual imagem NÃO se deve usar loading=\"lazy\"?", o: ["Nas fotos do rodapé", "Na imagem principal do topo da página", "Em miniaturas de uma galeria longa", "Em imagens dentro de artigos longos, abaixo da dobra"], c: 1, exp: "A imagem principal da primeira tela deve carregar o quanto antes; adiá-la piora o LCP (tempo até o maior conteúdo aparecer)." }
   ],
   links: [
     { t: "MDN: imagens responsivas", u: "https://developer.mozilla.org/pt-BR/docs/Web/HTML/Guides/Responsive_images" },
@@ -505,9 +505,9 @@ form.addEventListener("submit", (e) => {
     ]
   },
   quiz: [
-    { p: "Por que validar de novo no servidor se o navegador já valida?", o: ["Não precisa", "Porque o navegador só valida em inglês", "Porque a validação do navegador pode ser contornada; ela é conforto, não segurança"], c: 2, exp: "Qualquer pessoa pode desligar a validação ou mandar uma requisição direto. O servidor sempre confere." },
-    { p: "Um campo sem atributo ‹name›...", o: ["Não entra no FormData nem no envio do formulário", "É enviado com o id", "Gera erro no console"], c: 0, exp: "O name é a chave do par nome/valor enviado. Sem ele, o campo é ignorado." },
-    { p: "O ‹placeholder› pode substituir o ‹label›?", o: ["Não: some ao digitar, tem pouco contraste e nem sempre é anunciado", "Sim, é a forma moderna", "Só em celulares"], c: 0, exp: "placeholder é dica de formato. O nome do campo vai sempre num label associado." }
+    { p: "Por que validar de novo no servidor se o navegador já valida?", o: ["Não precisa", "Porque a validação do navegador pode ser contornada; ela é conforto, não segurança", "Porque o navegador só valida em inglês", "Porque o servidor valida mais rápido que o navegador"], c: 1, exp: "Qualquer pessoa pode desligar a validação ou mandar uma requisição direto. O servidor sempre confere." },
+    { p: "Um campo sem atributo ‹name›...", o: ["É enviado com o id", "Gera erro no console", "Não entra no FormData nem no envio do formulário", "É enviado com o texto do label como nome"], c: 2, exp: "O name é a chave do par nome/valor enviado. Sem ele, o campo é ignorado." },
+    { p: "O ‹placeholder› pode substituir o ‹label›?", o: ["Sim, é a forma moderna", "Não: some ao digitar, tem pouco contraste e nem sempre é anunciado", "Só em celulares", "Sim, desde que tenha um title"], c: 1, exp: "placeholder é dica de formato. O nome do campo vai sempre num label associado." }
   ],
   links: [
     { t: "MDN: validação de formulários", u: "https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Extensions/Forms/Form_validation" },
@@ -676,9 +676,9 @@ function fechar() {
     ]
   },
   quiz: [
-    { p: "Qual é a primeira regra do ARIA?", o: ["Use role em todos os elementos", "Se existe um elemento HTML nativo com o comportamento, use o nativo", "Sempre prefira aria-label ao texto visível"], c: 1, exp: "Elementos nativos já trazem foco, teclado e semântica. ARIA serve para o que o HTML não cobre." },
-    { p: "Como manter o anel de foco para teclado sem mostrá-lo a cada clique do mouse?", o: ["outline: none", "Estilizar :focus-visible", "tabindex=\"-1\" em tudo"], c: 1, exp: ":focus-visible aplica o estilo quando o navegador julga que o foco deve ser visível, tipicamente na navegação por teclado." },
-    { p: "Uma mensagem \"3 resultados encontrados\" que muda sem recarregar deve ficar...", o: ["Numa região com role=\"status\" que já existe na página", "Num alert() do JavaScript", "Num title do documento"], c: 0, exp: "Regiões vivas (role=status / aria-live) fazem o leitor de tela anunciar a mudança de texto sem tirar o foco do usuário." }
+    { p: "Qual é a primeira regra do ARIA?", o: ["Use role em todos os elementos", "Se existe um elemento HTML nativo com o comportamento, use o nativo", "Sempre prefira aria-label ao texto visível", "Prefira ‹<div role=\"button\">› a ‹<button>›, porque é mais flexível"], c: 1, exp: "Elementos nativos já trazem foco, teclado e semântica. ARIA serve para o que o HTML não cobre." },
+    { p: "Como manter o anel de foco para teclado sem mostrá-lo a cada clique do mouse?", o: ["Estilizar :focus-visible", "outline: none", "tabindex=\"-1\" em tudo", "Usar :hover no lugar de :focus"], c: 0, exp: ":focus-visible aplica o estilo quando o navegador julga que o foco deve ser visível, tipicamente na navegação por teclado." },
+    { p: "Uma mensagem \"3 resultados encontrados\" que muda sem recarregar deve ficar...", o: ["Num alert() do JavaScript", "Num title do documento", "Numa região com role=\"status\" que já existe na página", "Num console.log, que os leitores de tela anunciam"], c: 2, exp: "Regiões vivas (role=status / aria-live) fazem o leitor de tela anunciar a mudança de texto sem tirar o foco do usuário." }
   ],
   links: [
     { t: "MDN: acessibilidade", u: "https://developer.mozilla.org/pt-BR/docs/Web/Accessibility" },
@@ -873,9 +873,9 @@ for (const p of produtos) {
     ]
   },
   quiz: [
-    { p: "Qual a diferença entre ‹show()› e ‹showModal()› num dialog?", o: ["‹showModal()› só funciona dentro de um ‹<form>›", "show só funciona em celular", "showModal deixa o resto da página inerte, prende o foco e fecha com Esc"], c: 2, exp: "showModal abre na top layer como modal de verdade; show abre um diálogo não modal, e a página continua interativa." },
-    { p: "Para que serve ‹<form method=\"dialog\">›?", o: ["Fechar o dialog ao enviar, guardando o value do botão em returnValue", "Enviar o formulário para o servidor", "Validar campos"], c: 0, exp: "É a forma nativa de botões de Cancelar/Confirmar fecharem o diálogo sem JavaScript." },
-    { p: "Quando preferir popover em vez de dialog modal?", o: ["Para confirmações de exclusão", "Para menus e dicas leves que fecham ao clicar fora", "Nunca, popover é obsoleto"], c: 1, exp: "popover=\"auto\" é ideal para coisas descartáveis; ações que exigem decisão ficam num dialog modal." }
+    { p: "Qual a diferença entre ‹show()› e ‹showModal()› num dialog?", o: ["‹showModal()› só funciona dentro de um ‹<form>›", "show só funciona em celular", "Nenhuma: showModal é só o nome antigo de show", "showModal deixa o resto da página inerte, prende o foco e fecha com Esc"], c: 3, exp: "showModal abre na top layer como modal de verdade; show abre um diálogo não modal, e a página continua interativa." },
+    { p: "Para que serve ‹<form method=\"dialog\">›?", o: ["Enviar o formulário para o servidor", "Fechar o dialog ao enviar, guardando o value do botão em returnValue", "Validar campos", "Abrir o dialog automaticamente ao carregar a página"], c: 1, exp: "É a forma nativa de botões de Cancelar/Confirmar fecharem o diálogo sem JavaScript." },
+    { p: "Quando preferir popover em vez de dialog modal?", o: ["Para confirmações de exclusão", "Nunca, popover é obsoleto", "Para formulários longos com vários campos", "Para menus e dicas leves que fecham ao clicar fora"], c: 3, exp: "popover=\"auto\" é ideal para coisas descartáveis; ações que exigem decisão ficam num dialog modal." }
   ],
   links: [
     { t: "MDN: <dialog>", u: "https://developer.mozilla.org/pt-BR/docs/Web/HTML/Reference/Elements/dialog" },
@@ -1045,9 +1045,9 @@ Em Next.js você quase não escreve essas tags à mão: exporta um objeto ‹met
     ]
   },
   quiz: [
-    { p: "Por que as tags og: precisam estar no HTML vindo do servidor?", o: ["Porque são grandes demais para o JavaScript", "Porque os robôs das redes sociais normalmente não executam JavaScript", "Porque o navegador apaga as que o JS cria"], c: 1, exp: "WhatsApp, LinkedIn e afins leem só o HTML inicial. Tags inseridas por JavaScript não aparecem na prévia." },
-    { p: "O que faz ‹<link rel=\"canonical\">›?", o: ["Carrega um CSS", "Bloqueia a indexação", "Indica a URL oficial de uma página acessível por vários endereços"], c: 2, exp: "Evita conteúdo duplicado: buscadores consolidam a relevância na URL canônica." },
-    { p: "A tag ‹meta name=\"keywords\"› ajuda no Google hoje?", o: ["Não, o Google a ignora há muitos anos", "Sim, é a mais importante", "Só se tiver mais de 50 palavras"], c: 0, exp: "Ela foi abusada até perder o valor. Títulos, descrições, conteúdo e desempenho é que contam." }
+    { p: "Por que as tags og: precisam estar no HTML vindo do servidor?", o: ["Porque são grandes demais para o JavaScript", "Porque o navegador apaga as que o JS cria", "Porque só o servidor sabe gerar imagens de prévia", "Porque os robôs das redes sociais normalmente não executam JavaScript"], c: 3, exp: "WhatsApp, LinkedIn e afins leem só o HTML inicial. Tags inseridas por JavaScript não aparecem na prévia." },
+    { p: "O que faz ‹<link rel=\"canonical\">›?", o: ["Indica a URL oficial de uma página acessível por vários endereços", "Carrega um CSS", "Bloqueia a indexação", "Redireciona o visitante para outra página"], c: 0, exp: "Evita conteúdo duplicado: buscadores consolidam a relevância na URL canônica." },
+    { p: "A tag ‹meta name=\"keywords\"› ajuda no Google hoje?", o: ["Não, o Google a ignora há muitos anos", "Sim, é a mais importante", "Só se tiver mais de 50 palavras", "Só em sites com menos de 10 páginas"], c: 0, exp: "Ela foi abusada até perder o valor. Títulos, descrições, conteúdo e desempenho é que contam." }
   ],
   links: [
     { t: "MDN: o que vai no head", u: "https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Structuring_content/Webpage_metadata" },

@@ -128,9 +128,9 @@ return !/["']\s*35\s*["']/.test(t.src.js) || "Deixe o computador fazer a conta: 
     ]
   },
   quiz: [
-    { p: "Em que ordem o computador executa as linhas de um programa simples?", o: ["De cima para baixo, uma de cada vez", "Na ordem que ele achar melhor", "Todas ao mesmo tempo"], c: 0, exp: "Sem nenhuma instrução especial, o computador segue as linhas de cima para baixo, como uma receita." },
-    { p: "O que ‹console.log(\"4 + 4\")› mostra?", o: ["4 + 4", "8", "Um erro"], c: 0, exp: "Com aspas é **texto**: o computador mostra exatamente o que está escrito. Sem aspas, ‹console.log(4 + 4)› mostraria 8." },
-    { p: "Para que serve uma linha que começa com ‹//›?", o: ["É um comentário: o computador ignora", "Divide um número por outro", "Apaga a linha seguinte"], c: 0, exp: "Comentários são anotações para pessoas. O computador pula essas linhas." }
+    { p: "Em que ordem o computador executa as linhas de um programa simples?", o: ["De cima para baixo, uma de cada vez", "Na ordem que ele achar melhor", "Todas ao mesmo tempo", "Primeiro as linhas mais curtas, depois as longas"], c: 0, exp: "Sem nenhuma instrução especial, o computador segue as linhas de cima para baixo, como uma receita." },
+    { p: "O que ‹console.log(\"4 + 4\")› mostra?", o: ["8", "Um erro", "4 + 4", "\"4 + 4\" com as aspas"], c: 2, exp: "Com aspas é **texto**: o computador mostra exatamente o que está escrito. Sem aspas, ‹console.log(4 + 4)› mostraria 8." },
+    { p: "Para que serve uma linha que começa com ‹//›?", o: ["É um comentário: o computador ignora", "Divide um número por outro", "Apaga a linha seguinte", "Marca a linha como a mais importante do programa"], c: 0, exp: "Comentários são anotações para pessoas. O computador pula essas linhas." }
   ],
   links: [
     { t: "MDN: O que é JavaScript?", u: "https://developer.mozilla.org/pt-BR/docs/Learn/JavaScript/First_steps/What_is_JavaScript" },
@@ -265,9 +265,9 @@ return t.logs.some((l) => l.includes(String(idade))) || "Mostre a idade nova no 
     ]
   },
   quiz: [
-    { p: "O que faz a linha ‹let pontos = 10;›?", o: ["Compara pontos com 10", "Mostra 10 na tela", "Cria uma variável chamada pontos e guarda 10 nela"], c: 2, exp: "‹let› cria a variável e o ‹=› guarda o valor da direita dentro dela." },
-    { p: "Qual é o tipo de ‹\"42\"›?", o: ["number (número)", "boolean", "string (texto)"], c: 2, exp: "As aspas transformam qualquer coisa em texto. ‹42› sem aspas é número." },
-    { p: "Quando usar ‹let› em vez de ‹const›?", o: ["Sempre", "Quando o valor vai ser trocado depois", "Quando o valor é um texto"], c: 1, exp: "‹const› não deixa trocar o valor. Se você precisa reatribuir (um contador, um saldo), use ‹let›." }
+    { p: "O que faz a linha ‹let pontos = 10;›?", o: ["Compara pontos com 10", "Mostra 10 na tela", "Cria uma variável chamada pontos e guarda 10 nela", "Soma 10 ao valor que já estava em pontos"], c: 2, exp: "‹let› cria a variável e o ‹=› guarda o valor da direita dentro dela." },
+    { p: "Qual é o tipo de ‹\"42\"›?", o: ["number (número)", "boolean", "undefined", "string (texto)"], c: 3, exp: "As aspas transformam qualquer coisa em texto. ‹42› sem aspas é número." },
+    { p: "Quando usar ‹let› em vez de ‹const›?", o: ["Sempre", "Quando o valor vai ser trocado depois", "Quando o valor é um texto", "Quando o valor é um número"], c: 1, exp: "‹const› não deixa trocar o valor. Se você precisa reatribuir (um contador, um saldo), use ‹let›." }
   ],
   links: [
     { t: "MDN: Variáveis (primeiros passos)", u: "https://developer.mozilla.org/pt-BR/docs/Learn/JavaScript/First_steps/Variables" },
@@ -420,9 +420,9 @@ return !/\b(143|28\.6)\b/.test(s) || "Calcule com as variáveis em vez de escrev
     ]
   },
   quiz: [
-    { p: "Quanto vale ‹10 + 2 * 3›?", o: ["36", "15", "16"], c: 2, exp: "Multiplicação primeiro: 2 * 3 = 6; depois 10 + 6 = 16. Para dar 36 seria preciso ‹(10 + 2) * 3›." },
-    { p: "Quanto vale ‹17 % 5›?", o: ["2", "3.4", "3"], c: 0, exp: "17 dividido por 5 dá 3 e sobram 2. O ‹%› devolve o que sobra." },
-    { p: "O que aparece com ‹console.log(\"5\" + 5)›?", o: ["55", "10", "Um erro"], c: 0, exp: "Um dos lados é texto, então o ‹+› junta: \"5\" com 5 vira \"55\"." }
+    { p: "Quanto vale ‹10 + 2 * 3›?", o: ["16", "36", "15", "18"], c: 0, exp: "Multiplicação primeiro: 2 * 3 = 6; depois 10 + 6 = 16. Para dar 36 seria preciso ‹(10 + 2) * 3›." },
+    { p: "Quanto vale ‹17 % 5›?", o: ["3.4", "2", "3", "0"], c: 1, exp: "17 dividido por 5 dá 3 e sobram 2. O ‹%› devolve o que sobra." },
+    { p: "O que aparece com ‹console.log(\"5\" + 5)›?", o: ["10", "Um erro", "55", "\"5 5\", com um espaço"], c: 2, exp: "Um dos lados é texto, então o ‹+› junta: \"5\" com 5 vira \"55\"." }
   ],
   links: [
     { t: "MDN: Matemática básica em JavaScript", u: "https://developer.mozilla.org/pt-BR/docs/Learn/JavaScript/First_steps/Math" },
@@ -541,9 +541,9 @@ return /Number\s*\(/.test(s) || "Use Number(idadeDigitada) para converter o text
     ]
   },
   quiz: [
-    { p: "Um formulário entregou ‹\"8\"› (texto). O que dá ‹\"8\" + 2›?", o: ["10", "\"82\"", "NaN"], c: 1, exp: "Texto + número junta os dois. Converta antes: ‹Number(\"8\") + 2› dá 10." },
-    { p: "O que significa ‹NaN›?", o: ["Número negativo", "Variável vazia", "Not a Number: uma conta ou conversão não resultou em número"], c: 2, exp: "Aparece, por exemplo, em ‹Number(\"abc\")›. É um aviso de que algo não era número." },
-    { p: "O que ‹(9.5).toFixed(2)› devolve?", o: ["O número 9.5", "O número 10", "O texto \"9.50\""], c: 2, exp: "‹toFixed› arredonda e devolve **texto** com aquela quantidade de casas decimais. Ótimo para mostrar dinheiro." }
+    { p: "Um formulário entregou ‹\"8\"› (texto). O que dá ‹\"8\" + 2›?", o: ["10", "NaN", "\"82\"", "\"10\""], c: 2, exp: "Texto + número junta os dois. Converta antes: ‹Number(\"8\") + 2› dá 10." },
+    { p: "O que significa ‹NaN›?", o: ["Número negativo", "Not a Number: uma conta ou conversão não resultou em número", "Variável vazia", "Um número grande demais para caber na variável"], c: 1, exp: "Aparece, por exemplo, em ‹Number(\"abc\")›. É um aviso de que algo não era número." },
+    { p: "O que ‹(9.5).toFixed(2)› devolve?", o: ["O número 9.5", "O número 10", "O texto \"9.5\"", "O texto \"9.50\""], c: 3, exp: "‹toFixed› arredonda e devolve **texto** com aquela quantidade de casas decimais. Ótimo para mostrar dinheiro." }
   ],
   links: [
     { t: "MDN: Number()", u: "https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/Number/Number" },
@@ -716,9 +716,9 @@ return true;` }
     ]
   },
   quiz: [
-    { p: "Qual a diferença entre ‹=› e ‹===›?", o: ["‹===› guarda o valor com o tipo; ‹=› guarda só o valor", "‹===› é só para textos", "‹=› guarda um valor; ‹===› compara"], c: 2, exp: "‹x = 5› coloca 5 em x. ‹x === 5› pergunta se x vale 5 e devolve true ou false." },
-    { p: "Com ‹idade = 16›, quanto vale ‹idade >= 18 || idade >= 16›?", o: ["false", "true", "16"], c: 1, exp: "Com ‹||› basta uma parte ser verdadeira. ‹16 >= 16› é verdadeiro." },
-    { p: "Num ‹if / else if / else›, quantos blocos rodam?", o: ["Só o primeiro cuja condição é verdadeira (ou o else)", "Todos os verdadeiros", "Sempre o último"], c: 0, exp: "Assim que uma condição dá verdadeira, o bloco dela roda e o resto é pulado. Por isso a ordem das perguntas importa." }
+    { p: "Qual a diferença entre ‹=› e ‹===›?", o: ["‹=› guarda um valor; ‹===› compara", "‹===› guarda o valor com o tipo; ‹=› guarda só o valor", "‹===› é só para textos", "Nenhuma: os dois comparam, mas ‹===› é mais rápido"], c: 0, exp: "‹x = 5› coloca 5 em x. ‹x === 5› pergunta se x vale 5 e devolve true ou false." },
+    { p: "Com ‹idade = 16›, quanto vale ‹idade >= 18 || idade >= 16›?", o: ["false", "16", "true", "Um erro, porque ‹||› só aceita textos"], c: 2, exp: "Com ‹||› basta uma parte ser verdadeira. ‹16 >= 16› é verdadeiro." },
+    { p: "Num ‹if / else if / else›, quantos blocos rodam?", o: ["Todos os verdadeiros", "Só o primeiro cuja condição é verdadeira (ou o else)", "Sempre o último", "Os dois primeiros que forem verdadeiros"], c: 1, exp: "Assim que uma condição dá verdadeira, o bloco dela roda e o resto é pulado. Por isso a ordem das perguntas importa." }
   ],
   links: [
     { t: "MDN: Tomando decisões no seu código", u: "https://developer.mozilla.org/pt-BR/docs/Learn/JavaScript/Building_blocks/conditionals" },
@@ -876,9 +876,9 @@ return (a === 3 && b === 1) || "mesesParaJuntar(900, 300) deveria ser 3 (veio " 
     ]
   },
   quiz: [
-    { p: "Quantas vezes roda ‹for (let i = 0; i < 3; i++)›?", o: ["2", "3", "4"], c: 1, exp: "i vale 0, 1 e 2. Quando chega a 3, ‹3 < 3› é falso e o laço para: três voltas." },
-    { p: "Quando o ‹while› é mais indicado que o ‹for›?", o: ["Quando o laço tem if dentro", "Nunca", "Quando você não sabe de antemão quantas voltas serão"], c: 2, exp: "O ‹for› brilha quando o número de voltas é conhecido. O ‹while› repete até uma situação mudar." },
-    { p: "Por que este laço nunca termina? ‹let x = 0; while (x < 5) { console.log(x); }›", o: ["Porque x começa em 0", "Porque falta um else", "Porque x nunca muda, então x < 5 é sempre verdade"], c: 2, exp: "Nada dentro do laço altera ‹x›. Faltou ‹x++›." }
+    { p: "Quantas vezes roda ‹for (let i = 0; i < 3; i++)›?", o: ["2", "4", "Infinitas, porque i nunca chega a 3", "3"], c: 3, exp: "i vale 0, 1 e 2. Quando chega a 3, ‹3 < 3› é falso e o laço para: três voltas." },
+    { p: "Quando o ‹while› é mais indicado que o ‹for›?", o: ["Quando o laço tem if dentro", "Nunca", "Quando é preciso percorrer uma lista", "Quando você não sabe de antemão quantas voltas serão"], c: 3, exp: "O ‹for› brilha quando o número de voltas é conhecido. O ‹while› repete até uma situação mudar." },
+    { p: "Por que este laço nunca termina? ‹let x = 0; while (x < 5) { console.log(x); }›", o: ["Porque x começa em 0", "Porque falta um else", "Porque o while precisa de um for por dentro", "Porque x nunca muda, então x < 5 é sempre verdade"], c: 3, exp: "Nada dentro do laço altera ‹x›. Faltou ‹x++›." }
   ],
   links: [
     { t: "MDN: Laços de repetição", u: "https://developer.mozilla.org/pt-BR/docs/Learn/JavaScript/Building_blocks/Looping_code" },
@@ -1054,9 +1054,9 @@ return (/aplicarDesconto\s*\(/.test(corpo) && /calcularFrete\s*\(/.test(corpo)) 
     ]
   },
   quiz: [
-    { p: "Em ‹function saudar(nome) { ... }› e ‹saudar(\"Lia\")›, o que é ‹nome›?", o: ["O argumento", "O parâmetro: a vaga que recebe \"Lia\"", "O retorno"], c: 1, exp: "O parâmetro é a variável declarada na função. O valor passado na chamada (\"Lia\") é o argumento." },
-    { p: "O que uma função sem ‹return› devolve?", o: ["0", "O último console.log", "undefined"], c: 2, exp: "Sem ‹return›, o resultado da chamada é ‹undefined›. Mostrar com ‹console.log› não é devolver." },
-    { p: "Qual a principal vantagem de dividir um programa em funções pequenas?", o: ["Ele roda mais rápido", "Cada parte fica simples, com nome claro, e pode ser reaproveitada e testada separadamente", "Ocupa menos memória"], c: 1, exp: "Funções organizam o raciocínio: você resolve pedaços pequenos e monta a solução juntando os pedaços." }
+    { p: "Em ‹function saudar(nome) { ... }› e ‹saudar(\"Lia\")›, o que é ‹nome›?", o: ["O argumento", "O retorno", "Uma variável global que vale \"Lia\" no programa todo", "O parâmetro: a vaga que recebe \"Lia\""], c: 3, exp: "O parâmetro é a variável declarada na função. O valor passado na chamada (\"Lia\") é o argumento." },
+    { p: "O que uma função sem ‹return› devolve?", o: ["undefined", "0", "O último console.log", "null"], c: 0, exp: "Sem ‹return›, o resultado da chamada é ‹undefined›. Mostrar com ‹console.log› não é devolver." },
+    { p: "Qual a principal vantagem de dividir um programa em funções pequenas?", o: ["Ele roda mais rápido", "Cada parte fica simples, com nome claro, e pode ser reaproveitada e testada separadamente", "Ocupa menos memória", "Esconde o código de quem for ler o programa"], c: 1, exp: "Funções organizam o raciocínio: você resolve pedaços pequenos e monta a solução juntando os pedaços." }
   ],
   links: [
     { t: "MDN: Funções (blocos reutilizáveis)", u: "https://developer.mozilla.org/pt-BR/docs/Learn/JavaScript/Building_blocks/Functions" },
@@ -1238,9 +1238,9 @@ return JSON.stringify(r) === "[3,5]" || "positivos([3, -1, 0, 5]) deveria ser [3
     ]
   },
   quiz: [
-    { p: "Em ‹const cores = [\"azul\", \"verde\", \"rosa\"]›, quanto vale ‹cores[1]›?", o: ["\"azul\"", "\"verde\"", "\"rosa\""], c: 1, exp: "A contagem começa do zero: [0] é azul, [1] é verde, [2] é rosa." },
-    { p: "Por que o laço usa ‹i < lista.length› e não ‹<=›?", o: ["Por costume", "Porque length começa em 1", "Porque o último índice é length - 1; com <= o laço passaria do fim"], c: 2, exp: "Numa lista de 3 itens, as posições vão de 0 a 2. ‹i <= 3› tentaria ler a posição 3, que não existe." },
-    { p: "Para achar o maior valor, por que começar com ‹lista[0]› em vez de 0?", o: ["Porque o 0 deixa o laço mais lento", "Porque 0 dá erro", "Porque se todos forem negativos, 0 seria a resposta errada"], c: 2, exp: "Começar com 0 inventa um valor que não está na lista. Começando com o primeiro item, a resposta é sempre um item real." }
+    { p: "Em ‹const cores = [\"azul\", \"verde\", \"rosa\"]›, quanto vale ‹cores[1]›?", o: ["\"azul\"", "\"rosa\"", "\"verde\"", "undefined, porque a contagem começa em 1"], c: 2, exp: "A contagem começa do zero: [0] é azul, [1] é verde, [2] é rosa." },
+    { p: "Por que o laço usa ‹i < lista.length› e não ‹<=›?", o: ["Por costume", "Porque o último índice é length - 1; com <= o laço passaria do fim", "Porque length começa em 1", "Porque ‹<=› não funciona com listas"], c: 1, exp: "Numa lista de 3 itens, as posições vão de 0 a 2. ‹i <= 3› tentaria ler a posição 3, que não existe." },
+    { p: "Para achar o maior valor, por que começar com ‹lista[0]› em vez de 0?", o: ["Porque o 0 deixa o laço mais lento", "Porque 0 dá erro", "Porque ‹lista[0]› é sempre o maior valor", "Porque se todos forem negativos, 0 seria a resposta errada"], c: 3, exp: "Começar com 0 inventa um valor que não está na lista. Começando com o primeiro item, a resposta é sempre um item real." }
   ],
   links: [
     { t: "MDN: Arrays (primeiros passos)", u: "https://developer.mozilla.org/pt-BR/docs/Learn/JavaScript/First_steps/Arrays" },
@@ -1418,9 +1418,9 @@ return (a === 0 && Array.isArray(b) && b.length === 0) || "Com lista vazia, valo
     ]
   },
   quiz: [
-    { p: "Como ler o campo ‹cidade› de ‹const pessoa = { nome: \"Lu\", cidade: \"Recife\" }›?", o: ["‹pessoa.cidade›", "‹pessoa[1]›", "‹cidade.pessoa›"], c: 0, exp: "Objetos são lidos pelo nome do campo, com ponto: ‹pessoa.cidade›. Índices numéricos são para listas." },
-    { p: "Em ‹pedidos[2].total›, o que está acontecendo?", o: ["Pega o terceiro objeto da lista pedidos e lê o campo total dele", "Soma 2 ao total", "Cria um campo chamado 2"], c: 0, exp: "Primeiro ‹pedidos[2]› (posição 2, o terceiro item) e depois ‹.total› daquele objeto." },
-    { p: "O que aparece ao ler um campo que não existe, como ‹produto.cor›?", o: ["Um erro que para o programa", "undefined", "Um texto vazio"], c: 1, exp: "Ler um campo inexistente dá ‹undefined›. Erro só acontece se você tentar ir além dele, como ‹produto.cor.nome›." }
+    { p: "Como ler o campo ‹cidade› de ‹const pessoa = { nome: \"Lu\", cidade: \"Recife\" }›?", o: ["‹pessoa.cidade›", "‹pessoa[1]›", "‹cidade.pessoa›", "‹pessoa(\"cidade\")›"], c: 0, exp: "Objetos são lidos pelo nome do campo, com ponto: ‹pessoa.cidade›. Índices numéricos são para listas." },
+    { p: "Em ‹pedidos[2].total›, o que está acontecendo?", o: ["Soma 2 ao total", "Cria um campo chamado 2", "Pega o segundo objeto da lista e lê o campo total", "Pega o terceiro objeto da lista pedidos e lê o campo total dele"], c: 3, exp: "Primeiro ‹pedidos[2]› (posição 2, o terceiro item) e depois ‹.total› daquele objeto." },
+    { p: "O que aparece ao ler um campo que não existe, como ‹produto.cor›?", o: ["Um erro que para o programa", "Um texto vazio", "null", "undefined"], c: 3, exp: "Ler um campo inexistente dá ‹undefined›. Erro só acontece se você tentar ir além dele, como ‹produto.cor.nome›." }
   ],
   links: [
     { t: "MDN: O básico sobre objetos", u: "https://developer.mozilla.org/pt-BR/docs/Learn/JavaScript/Objects/Basics" },
@@ -1627,9 +1627,9 @@ return true;` }
     ]
   },
   quiz: [
-    { p: "Qual é o primeiro passo antes de programar a solução?", o: ["Escrever o código o mais rápido possível", "Entender o problema com exemplos de entrada e saída esperada", "Escolher o nome das variáveis"], c: 1, exp: "Se você não sabe qual resposta espera para um caso concreto, não tem como saber se o código está certo." },
-    { p: "‹TypeError: Cannot read properties of undefined (reading 'preco')› indica o quê?", o: ["O preço é negativo", "Você tentou ler .preco de algo que é undefined", "Faltou um ponto e vírgula"], c: 1, exp: "Algo como ‹lista[5].preco› quando a posição 5 não existe. Descubra por que o valor antes do ‹.preco› está undefined." },
-    { p: "Uma conta deu ‹NaN›. Qual a suspeita mais provável?", o: ["Algum valor undefined ou texto não numérico entrou na conta", "O computador errou a conta", "O número é grande demais"], c: 0, exp: "‹NaN› aparece quando a conta recebe algo que não é número, muitas vezes um ‹undefined› vindo de um nome de campo ou posição errados." }
+    { p: "Qual é o primeiro passo antes de programar a solução?", o: ["Escrever o código o mais rápido possível", "Escolher o nome das variáveis", "Entender o problema com exemplos de entrada e saída esperada", "Procurar um código pronto parecido"], c: 2, exp: "Se você não sabe qual resposta espera para um caso concreto, não tem como saber se o código está certo." },
+    { p: "‹TypeError: Cannot read properties of undefined (reading 'preco')› indica o quê?", o: ["O preço é negativo", "Você tentou ler .preco de algo que é undefined", "Faltou um ponto e vírgula", "A variável preco foi declarada duas vezes"], c: 1, exp: "Algo como ‹lista[5].preco› quando a posição 5 não existe. Descubra por que o valor antes do ‹.preco› está undefined." },
+    { p: "Uma conta deu ‹NaN›. Qual a suspeita mais provável?", o: ["O computador errou a conta", "Algum valor undefined ou texto não numérico entrou na conta", "O número é grande demais", "Faltou arredondar com toFixed"], c: 1, exp: "‹NaN› aparece quando a conta recebe algo que não é número, muitas vezes um ‹undefined› vindo de um nome de campo ou posição errados." }
   ],
   links: [
     { t: "MDN: O que deu errado? Solucionando problemas", u: "https://developer.mozilla.org/pt-BR/docs/Learn/JavaScript/First_steps/What_went_wrong" },
@@ -1834,9 +1834,9 @@ return "resumo(1000, ...) deveria ser \"" + esp + "\", veio \"" + r + "\".";` }
     ]
   },
   quiz: [
-    { p: "Por que ‹resumo› deve chamar ‹totalGastos› em vez de repetir o laço?", o: ["Porque é obrigatório", "Porque o laço não funciona dentro de resumo", "Para não duplicar lógica: se a regra do total mudar, muda num lugar só"], c: 2, exp: "Reaproveitar funções evita código repetido e bugs em dobro." },
-    { p: "Para guardar 'o maior gasto' (com descrição e tudo), o que a variável ‹maior› deve guardar?", o: ["Só o valor", "O objeto inteiro do gasto", "A posição na lista como texto"], c: 1, exp: "Guardando o objeto, você tem acesso a ‹maior.descricao›, ‹maior.valor› e ‹maior.categoria› no final." },
-    { p: "Qual destes NÃO é um bom caso de teste para ‹totalPorCategoria›?", o: ["Uma lista com um número no lugar de objetos, sem explicar o que esperar", "Uma categoria que existe", "Uma categoria que não existe (deve dar 0)"], c: 0, exp: "Um bom teste tem entrada clara e resposta esperada definida. Casos de borda (categoria inexistente, lista vazia) são ótimos." }
+    { p: "Por que ‹resumo› deve chamar ‹totalGastos› em vez de repetir o laço?", o: ["Porque é obrigatório", "Para não duplicar lógica: se a regra do total mudar, muda num lugar só", "Porque o laço não funciona dentro de resumo", "Porque uma função não pode ter dois laços"], c: 1, exp: "Reaproveitar funções evita código repetido e bugs em dobro." },
+    { p: "Para guardar 'o maior gasto' (com descrição e tudo), o que a variável ‹maior› deve guardar?", o: ["Só o valor", "O objeto inteiro do gasto", "A posição na lista como texto", "Só a descrição"], c: 1, exp: "Guardando o objeto, você tem acesso a ‹maior.descricao›, ‹maior.valor› e ‹maior.categoria› no final." },
+    { p: "Qual destes NÃO é um bom caso de teste para ‹totalPorCategoria›?", o: ["Uma categoria que existe", "Uma categoria que não existe (deve dar 0)", "Uma lista vazia (deve dar 0)", "Uma lista com um número no lugar de objetos, sem explicar o que esperar"], c: 3, exp: "Um bom teste tem entrada clara e resposta esperada definida. Casos de borda (categoria inexistente, lista vazia) são ótimos." }
   ],
   links: [
     { t: "MDN: Guia de JavaScript (para continuar)", u: "https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide" },

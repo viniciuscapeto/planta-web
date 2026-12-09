@@ -1,7 +1,7 @@
 // Fotos de telas: node dev/foto.mjs <pasta-saida> <largura> "#/planta" "#/tempo" ...
 // prefixe com "js:" um passo para executar JS na página atual (ex.: "js:document.querySelector('.btn').click()")
 import { spawn } from "node:child_process";
-import { CHROME, EXTRA } from "./chrome.mjs";
+import { CHROME, EXTRA, fecharChrome } from "./chrome.mjs";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
@@ -34,4 +34,4 @@ for (const p of passos) {
   writeFileSync(f, Buffer.from(r.result.data, "base64")); console.log(f);
 }
 if (erros.length) console.log("ERROS:\n" + erros.join("\n"));
-ws.close(); ch.kill(); process.exit(0);
+ws.close(); fecharChrome(ch); process.exit(0);

@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "vitest-real",
   "private": true,
   "description": "Roda os labs de teste (mini-Vitest e mini-Testing Library) com o Vitest e a Testing Library de verdade (dev/vitest-real/conferir.mjs)",

@@ -8,15 +8,19 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const raiz = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 let mods = process.argv.slice(2);
 if (!mods.length) mods = readdirSync(join(raiz, "aulas")).filter(f => f.endsWith(".js")).map(f => f.replace(/\.js$/, ""));
-const porta = 9300 + Math.floor(Math.random() * 600);
-const ch = abrirChrome([`--remote-debugging-port=${porta}`, "--disable-gpu", "--allow-file-access-from-files", "--window-size=1280,900", "about:blank"]);
 const dorme = ms => new Promise(r => setTimeout(r, ms));
-let alvo;
-for (let i = 0; i < 60 && !alvo; i++) {
-  await dorme(250);
-  try { alvo = (await (await fetch(`http://127.0.0.1:${porta}/json/list`)).json()).find(t => t.type === "page"); } catch {}
+// no runner do CI, a 1ª partida do Chrome às vezes passa de 15 s: espera até 45 s e, se não abrir, tenta de novo
+let porta, ch, alvo;
+for (let tentativa = 1; tentativa <= 2 && !alvo; tentativa++) {
+  porta = 9300 + Math.floor(Math.random() * 600);
+  ch = abrirChrome([`--remote-debugging-port=${porta}`, "--disable-gpu", "--allow-file-access-from-files", "--window-size=1280,900", "about:blank"]);
+  for (let i = 0; i < 180 && !alvo; i++) {
+    await dorme(250);
+    try { alvo = (await (await fetch(`http://127.0.0.1:${porta}/json/list`)).json()).find(t => t.type === "page"); } catch {}
+  }
+  if (!alvo) { console.error(`Chrome não abriu em 45 s (tentativa ${tentativa} de 2)`); fecharChrome(ch); }
 }
-if (!alvo) { console.error("Chrome não abriu"); fecharChrome(ch); process.exit(2); }
+if (!alvo) process.exit(2);
 const ws = new WebSocket(alvo.webSocketDebuggerUrl);
 await new Promise(r => ws.addEventListener("open", r, { once: true }));
 let seq = 0; const pend = new Map();

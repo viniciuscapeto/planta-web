@@ -625,6 +625,56 @@ Crie uma pasta só para estudos, por exemplo ‹C:\dev\estudos›, fora de pasta
 
 >💡 Se o computador da empresa bloquear instalações, quase tudo dos módulos 1 a 8 funciona dentro desta plataforma. Deixe as tarefas "no seu computador" para quando tiver uma máquina liberada.
 `,
+  lab: {
+    tipo: "js",
+    enun: R`Antes de começar o curso, um script confere se a sua máquina está pronta. Ele já rodou os três comandos e guardou a saída de cada um em ‹saidas›. Escreva ‹conferirAmbiente(saidas)›, que devolve a **lista de problemas** (vazia se estiver tudo certo), nesta ordem:
+
+1. **Node**: a saída é como ‹v24.11.0›. Se faltar (‹null›), o problema é ‹"Node não instalado"›. Se a versão principal for menor que 24, ‹"Node 22 é antigo: instale o 24 LTS"› (com o número que veio). Se for 24 ou mais mas **ímpar** (as ímpares não são LTS), ‹"Node 25 não é LTS: use uma versão par"›.
+2. **pnpm**: a saída é como ‹10.20.0›. Se faltar, ‹"pnpm não instalado: rode corepack enable"›. Se a principal for menor que 10, ‹"pnpm 9 é antigo: atualize para o 10"›.
+3. **Git**: a saída é como ‹git version 2.51.0.windows.1›. Se faltar, ‹"Git não instalado"›.
+
+Dica de leitura: ‹"v24.11.0".replace("v", "").split(".")› dá ‹["24", "11", "0"]›, e ‹Number("24")› dá 24.`,
+    arquivos: { js: R`function conferirAmbiente(saidas) {
+  const problemas = [];
+  // TODO: Node, pnpm e Git, nesta ordem
+  return problemas;
+}
+
+const minhaMaquina = { node: "v24.11.0", pnpm: "10.20.0", git: "git version 2.51.0.windows.1" };
+console.log(conferirAmbiente(minhaMaquina));
+console.log(conferirAmbiente({ node: "v22.12.0", pnpm: null, git: null }));
+` },
+    sol: { js: R`function principal(versao) {
+  return Number(versao.replace("v", "").split(".")[0]);
+}
+
+function conferirAmbiente(saidas) {
+  const problemas = [];
+  if (!saidas.node) problemas.push("Node não instalado");
+  else {
+    const n = principal(saidas.node);
+    if (n < 24) problemas.push("Node " + n + " é antigo: instale o 24 LTS");
+    else if (n % 2 === 1) problemas.push("Node " + n + " não é LTS: use uma versão par");
+  }
+  if (!saidas.pnpm) problemas.push("pnpm não instalado: rode corepack enable");
+  else if (principal(saidas.pnpm) < 10) problemas.push("pnpm " + principal(saidas.pnpm) + " é antigo: atualize para o 10");
+  if (!saidas.git) problemas.push("Git não instalado");
+  return problemas;
+}
+
+const minhaMaquina = { node: "v24.11.0", pnpm: "10.20.0", git: "git version 2.51.0.windows.1" };
+console.log(conferirAmbiente(minhaMaquina));
+console.log(conferirAmbiente({ node: "v22.12.0", pnpm: null, git: null }));
+` },
+    dica: R`Crie uma função ‹principal(versao)› que devolve ‹Number(versao.replace("v", "").split(".")[0])›. Para o Node: ‹if (!saidas.node)› → não instalado; senão compare ‹n < 24› e depois ‹n % 2 === 1› (ímpar). O pnpm é igual, com 10. O Git só precisa existir.`,
+    testes: [
+      { d: "Máquina pronta: nenhum problema", f: R`const r = conferirAmbiente({ node: "v24.11.0", pnpm: "10.20.0", git: "git version 2.51.0.windows.1" }); return (Array.isArray(r) && r.length === 0) || "Com Node 24, pnpm 10 e Git, a lista deveria vir vazia. Veio: " + JSON.stringify(r)` },
+      { d: "Node antigo ou não LTS", f: R`const a = conferirAmbiente({ node: "v22.12.0", pnpm: "10.1.0", git: "git version 2.40.0" }); if (JSON.stringify(a) !== JSON.stringify(["Node 22 é antigo: instale o 24 LTS"])) return "Com Node v22.12.0, esperava ['Node 22 é antigo: instale o 24 LTS']. Veio: " + JSON.stringify(a); const b = conferirAmbiente({ node: "v25.2.1", pnpm: "10.1.0", git: "git version 2.40.0" }); return JSON.stringify(b) === JSON.stringify(["Node 25 não é LTS: use uma versão par"]) || "Com Node v25.2.1 (ímpar), esperava ['Node 25 não é LTS: use uma versão par']. Veio: " + JSON.stringify(b)` },
+      { d: "Node 26 (par e mais novo) também serve", f: R`const r = conferirAmbiente({ node: "v26.0.0", pnpm: "11.0.0", git: "git version 2.52.0" }); return r.length === 0 || "Node 26 e pnpm 11 são mais novos e servem. Veio: " + JSON.stringify(r)` },
+      { d: "pnpm ausente ou antigo", f: R`const a = conferirAmbiente({ node: "v24.1.0", pnpm: null, git: "git version 2.40.0" }); if (JSON.stringify(a) !== JSON.stringify(["pnpm não instalado: rode corepack enable"])) return "Sem pnpm, esperava ['pnpm não instalado: rode corepack enable']. Veio: " + JSON.stringify(a); const b = conferirAmbiente({ node: "v24.1.0", pnpm: "9.15.4", git: "git version 2.40.0" }); return JSON.stringify(b) === JSON.stringify(["pnpm 9 é antigo: atualize para o 10"]) || "Com pnpm 9.15.4, esperava ['pnpm 9 é antigo: atualize para o 10']. Veio: " + JSON.stringify(b)` },
+      { d: "Tudo faltando, na ordem Node, pnpm, Git", f: R`const r = conferirAmbiente({ node: null, pnpm: null, git: null }); return JSON.stringify(r) === JSON.stringify(["Node não instalado", "pnpm não instalado: rode corepack enable", "Git não instalado"]) || "Esperava os três problemas, na ordem Node, pnpm, Git. Veio: " + JSON.stringify(r)` },
+    ],
+  },
   quiz: [
     { p: "Por que preferir a versão LTS do Node?", o: ["Porque é a estável, com suporte e correções por mais tempo", "Porque é a mais nova", "Porque é a única gratuita", "Porque instala sozinha o pnpm e o Git"], c: 0, exp: "LTS (Long Term Support) é a linha recomendada para trabalho: estável e mantida por bastante tempo." },
     { p: "Qual comando sobe o servidor de desenvolvimento de um projeto Next.js com pnpm?", o: ["pnpm build", "pnpm dev", "git push", "pnpm start"], c: 1, exp: "pnpm dev roda o script \"dev\" do package.json, que em projetos Next.js é \"next dev\"." },

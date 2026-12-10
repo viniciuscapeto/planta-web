@@ -156,6 +156,75 @@ O Dockerfile tem **estágios** (*multi-stage build*): instala, compila e, no fin
 
 >💡 Domínio próprio: nas plataformas, você aponta o DNS do domínio (um registro ‹CNAME› ou ‹A›) e o certificado HTTPS é emitido e renovado sozinho. Nada de comprar certificado SSL e instalar à mão.
 `,
+  lab: {
+    tipo: "js",
+    enun: R`Faça o "cérebro" de uma plataforma de deploy. ‹planoDeDeploy(evento, projeto)› recebe o que aconteceu no GitHub e devolve ‹{ ambiente, url, variaveis }›:
+
+1. **push na ‹main›** → ‹ambiente: "production"›, ‹url: projeto.nome + ".vercel.app"›;
+2. **qualquer outro push ou um pull request** → ‹ambiente: "preview"›, com a URL ‹NOME-git-BRANCH-TIME.vercel.app›, onde BRANCH é o nome do branch em **slug**: minúsculas, sem acento, e todo trecho que não for letra ou número vira um único ‹-›, sem ‹-› nas pontas (‹"Nova Tela!"› vira ‹nova-tela›; ‹"feat/Botão_azul"› vira ‹feat-botao-azul›);
+3. ‹variaveis› vem de ‹projeto.variaveis[ambiente]›: o preview **nunca** recebe as variáveis de produção.
+
+Formato do evento: ‹{ tipo: "push" | "pull_request", branch: "..." }›. Para tirar acentos: ‹texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "")›.`,
+    arquivos: { js: R`const projeto = {
+  nome: "diario",
+  time: "seunome",
+  variaveis: {
+    production: { DATABASE_URL: "postgres://prod-db/diario" },
+    preview: { DATABASE_URL: "postgres://teste-db/diario" },
+  },
+};
+
+function slug(texto) {
+  // TODO
+  return texto;
+}
+
+function planoDeDeploy(evento, projeto) {
+  // TODO: produção só no push na main
+  return { ambiente: "production", url: projeto.nome + ".vercel.app", variaveis: projeto.variaveis.production };
+}
+
+console.log(planoDeDeploy({ tipo: "push", branch: "main" }, projeto));
+console.log(planoDeDeploy({ tipo: "pull_request", branch: "Nova Tela!" }, projeto));
+` },
+    sol: { js: R`const projeto = {
+  nome: "diario",
+  time: "seunome",
+  variaveis: {
+    production: { DATABASE_URL: "postgres://prod-db/diario" },
+    preview: { DATABASE_URL: "postgres://teste-db/diario" },
+  },
+};
+
+function slug(texto) {
+  return texto
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function planoDeDeploy(evento, projeto) {
+  const producao = evento.tipo === "push" && evento.branch === "main";
+  const ambiente = producao ? "production" : "preview";
+  const url = producao
+    ? projeto.nome + ".vercel.app"
+    : projeto.nome + "-git-" + slug(evento.branch) + "-" + projeto.time + ".vercel.app";
+  return { ambiente, url, variaveis: projeto.variaveis[ambiente] };
+}
+
+console.log(planoDeDeploy({ tipo: "push", branch: "main" }, projeto));
+console.log(planoDeDeploy({ tipo: "pull_request", branch: "Nova Tela!" }, projeto));
+` },
+    dica: R`No ‹slug›: ‹normalize("NFD")› e o ‹replace› dos acentos, ‹toLowerCase()›, ‹replace(/[^a-z0-9]+/g, "-")› e por fim ‹replace(/^-+|-+$/g, "")›. No plano: ‹const producao = evento.tipo === "push" && evento.branch === "main"›; o ambiente sai daí, e as variáveis são ‹projeto.variaveis[ambiente]›.`,
+    testes: [
+      { d: "Push na main vai para produção", f: R`const r = planoDeDeploy({ tipo: "push", branch: "main" }, projeto); return (r.ambiente === "production" && r.url === "diario.vercel.app" && r.variaveis === projeto.variaveis.production) || "Push na main: esperava production, diario.vercel.app e as variáveis de production. Veio: " + JSON.stringify(r)` },
+      { d: "Pull request vira preview com URL própria", f: R`const r = planoDeDeploy({ tipo: "pull_request", branch: "Nova Tela!" }, projeto); return (r.ambiente === "preview" && r.url === "diario-git-nova-tela-seunome.vercel.app") || "PR do branch 'Nova Tela!': esperava preview em diario-git-nova-tela-seunome.vercel.app. Veio: " + JSON.stringify(r)` },
+      { d: "Push em outro branch também é preview", f: R`const r = planoDeDeploy({ tipo: "push", branch: "ajuste-rodape" }, projeto); return (r.ambiente === "preview" && r.url === "diario-git-ajuste-rodape-seunome.vercel.app") || "Push no branch ajuste-rodape não é produção: esperava preview. Veio: " + JSON.stringify(r)` },
+      { d: "Slug: acentos, barras e símbolos", f: R`const casos = [["feat/Botão_azul", "feat-botao-azul"], ["  Corrige   LOGIN  ", "corrige-login"], ["v2.0--beta", "v2-0-beta"]]; for (const [ent, esp] of casos) { const v = slug(ent); if (v !== esp) return "slug(" + JSON.stringify(ent) + ") deveria ser " + JSON.stringify(esp) + ", veio " + JSON.stringify(v); } return true` },
+      { d: "O preview nunca usa o banco de produção", f: R`const tudo = [planoDeDeploy({ tipo: "pull_request", branch: "x" }, projeto), planoDeDeploy({ tipo: "push", branch: "teste" }, projeto), planoDeDeploy({ tipo: "pull_request", branch: "main" }, projeto)]; const ruim = tudo.find(r => r.ambiente !== "preview" || (r.variaveis && r.variaveis.DATABASE_URL || "").includes("prod")); return !ruim || "Um preview (ou um PR, mesmo vindo da main) recebeu ambiente ou variáveis de produção: " + JSON.stringify(ruim)` },
+    ],
+  },
   quiz: [
     { p: "O que é um preview deploy?", o: ["Um deploy de produção feito à noite", "Uma imagem Docker de teste", "Um deploy automático de cada branch/PR, com URL própria, para revisar antes do merge", "Uma cópia da produção usada como backup"], c: 2, exp: "Cada pull request ganha um ambiente próprio. O revisor testa o resultado real sem baixar o código, e só depois do merge vai para produção." },
     { p: "Por que não guardar estado (ex.: sessões) na memória do servidor num deploy serverless?", o: ["Porque as funções sobem e somem sob demanda e podem existir várias cópias ao mesmo tempo", "Porque é proibido pelo Next.js", "Porque a memória é muito cara", "Porque a memória é apagada a cada requisição por segurança"], c: 0, exp: "Cada requisição pode cair numa instância diferente, e instâncias são descartadas. Estado precisa ir para banco, cache externo ou cookies." },

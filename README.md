@@ -28,7 +28,8 @@ css/app.css        tema "planta" (azul) e tema "papel" (claro)
 js/lab.js          motor: markdown, realce de código, editor, labs, quiz, progresso (PW.P)
 js/dados.js        dados das telas: zonas, fluxos, simulador, eras, dicionário, fases e perfis
 aulas/m00…m14.js   módulos de aulas (cada um faz window.MODULOS.push); m00b = lógica do zero
-ferramentas/       conferir-next.mjs: o aluno roda no próprio PC para conferir o projeto Next (m09 e m13)
+ferramentas/       conferir-next.mjs: o aluno roda no próprio PC para conferir o projeto Next (m09 e m13);
+                   conferir.html + conferir-pasta.mjs: o mesmo no navegador, com a pasta que o aluno escolhe
 js/app.js          roteador por hash e todas as telas
 total.json         totais (módulos, aulas, labs, minutos), lidos pela página central
 dev/               ferramentas de quem escreve as aulas (não são usadas pelo site)
@@ -69,6 +70,8 @@ node dev/total.mjs                  # atualiza total.json; rode depois de mudar 
 Para cada lab, `validar.mjs` confere que a **solução passa** em todos os testes e que o **código inicial não passa**.
 
 O lab de Playwright (testes-5) roda num mini-Playwright dentro da página. Para provar que ele se comporta como o de verdade, `dev/playwright-real/conferir.mjs` roda os mesmos testes no `@playwright/test` e no mini-Playwright (no jsdom) e compara o resultado de cada teste, com a solução, o código inicial e códigos extras (maiúsculas, pedaços de texto, `exact`, `toContainText`, `toHaveText` e o modo estrito), nas 4 versões do app: `npm install` nessa pasta, depois `node conferir.mjs` (com `PW_CHANNEL=chrome`, usa o Chrome do PC). O CI roda isso no job `playwright-real`.
+
+O conferidor do projeto tem duas portas: `node conferir-next.mjs` no terminal e a página `ferramentas/conferir.html` no navegador. As regras ficam só no `conferir-next.mjs`, numa função `regras(PASTA)` entre as marcas `REGRAS (início)` e `REGRAS (fim)`, que só enxerga o projeto pelas funções de `PASTA` (`existe`, `ler`, `listar`, `procura`, `git`). No terminal, elas usam o `fs` e o programa `git`. Na página, o `conferir-pasta.mjs` lê o trecho das regras do próprio arquivo e monta as mesmas funções a partir da pasta escolhida (`showDirectoryPicker` no Chrome e no Edge, `<input webkitdirectory>` nos outros), lendo o `.git` direto: o índice nas versões 2, 3 e 4 (para o `ls-files`), as refs soltas e o `packed-refs`, e os commits soltos (para o `[ahead N]` do `status -sb`). `node dev/conferir_navegador.mjs` compara os dois, item por item, em 15 estados do projeto (sem git, arquivos faltando, `src/`, `.env.local` no Git, índice v4, à frente, atrás, divergente, depois de um `git gc`, minha-loja com pastas que a busca tem de pular...). `dev/playwright-real/conferir-pagina.mjs` abre a página no Chromium e escolhe a pasta pelos dois caminhos. O CI roda os dois.
 
 Os outros labs de teste rodam num mini-Vitest (testes-1, 2, 4 e 6) e numa mini-Testing Library (testes-3). `dev/vitest-real/conferir.mjs` roda o mesmo código no Vitest e na `@testing-library/react` de verdade (jsdom) e compara teste por teste, contra a função certa e contra cada versão com bug que o verificador do lab usa, inclusive erros clássicos de aluno: `npm install` nessa pasta, depois `node conferir.mjs`. O CI roda isso no job `vitest-real`. Regra que os dois conferidores protegem: na Testing Library, o `name` é exato e diferencia maiúsculas; no Playwright, ignora maiúsculas e aceita um pedaço do texto (a não ser com `exact: true`).
 

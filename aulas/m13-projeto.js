@@ -270,6 +270,8 @@ node conferir-next.mjs --rodar   # também roda lint, typecheck, testes e build
 
 Ao fim de cada aula, rode o conferidor antes do commit: a aula que você acabou de fazer deve aparecer com ✓. Os itens com **!** são avisos (não reprovam a aula).
 
+**Sem terminal:** a página [Conferidor no navegador](ferramentas/conferir.html) faz as mesmas conferências (as regras são lidas do próprio ‹conferir-next.mjs›). Clique em "Escolher a pasta do projeto" e escolha a pasta ‹diario-estudos›. O navegador pede permissão para ler a pasta, e nada sai do seu computador. Ela também lê o ‹.git› (o que está commitado e se falta ‹git push›). Só o ‹--rodar› precisa do terminal. No Chrome e no Edge, o botão "Conferir de novo" relê a pasta sem precisar escolher outra vez.
+
 >! Requisitos no PC: **Node 24 LTS**, **pnpm 10**, **Git**, **VS Code** e **Docker Desktop** (para o Postgres local). Sem Docker, você pode usar um banco gratuito no **Neon** desde o início: só troca a ‹DATABASE_URL›.
 `,
   lab: {

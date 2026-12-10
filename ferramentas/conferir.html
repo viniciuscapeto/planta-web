@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conferidor do projeto · Planta Web</title>
+<meta name="theme-color" content="#0c2340">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c2340'/%3E%3Cg fill='none' stroke='%238cc4ff' stroke-width='2'%3E%3Crect x='5' y='6' width='10' height='9'/%3E%3Crect x='17' y='6' width='10' height='9'/%3E%3Crect x='5' y='17' width='22' height='9'/%3E%3C/g%3E%3Cpath d='M15 10.5h2' stroke='%23ffc94d' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+  :root { --bp: #0c2340; --line: #8cc4ff; --amber: #ffc94d; --paper: #f7f5ef; --card: #fffdf8; --ink: #17212e; --mute: #5d6977; --rule: #dcd6c8;
+    --blue: #1d5fc2; --green: #1a8a55; --green2: #e2f4ea; --red: #b8322a; --red2: #fbe8e5; --gold: #a86b00; --gold2: #fdf1d6;
+    --f-txt: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; --f-mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 var(--f-txt); }
+  header { background: var(--bp); color: #e8f3ff; padding: 18px 20px; }
+  header a { color: var(--line); }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; color: #9fbbd9; font-size: 14px; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px; }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 12px; display: flex; gap: 18px; flex-wrap: wrap; }
+  legend { font-weight: 600; margin-bottom: 6px; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; background: var(--blue); color: #fff; }
+  button.sec { background: transparent; color: var(--blue); border: 1px solid var(--blue); }
+  button:disabled { opacity: .6; cursor: default; }
+  code { font-family: var(--f-mono); font-size: .9em; background: #efece3; padding: 1px 5px; border-radius: 4px; }
+  .nota { color: var(--mute); font-size: 14px; }
+  #estado { margin: 10px 0 0; }
+  .aula { border-top: 1px solid var(--rule); padding: 10px 0; }
+  .aula:first-child { border-top: 0; }
+  .aula h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+  .aula h3 a { color: inherit; }
+  .aula ul { margin: 6px 0 0; padding-left: 26px; }
+  .aula li { margin: 2px 0; white-space: pre-wrap; }
+  .ok { color: var(--green); } .falta { color: var(--red); } .av { color: var(--gold); }
+  .resumo { font-weight: 600; padding: 10px 12px; border-radius: 8px; margin-bottom: 10px; }
+  .resumo.ok { background: var(--green2); } .resumo.falta { background: var(--red2); color: var(--ink); }
+  .esconde { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Conferidor do projeto, no navegador</h1>
+  <p>O mesmo conferidor do <code>node conferir-next.mjs</code>, sem terminal. <a href="../#/aula/projeto-1">Voltar ao Projeto-guia</a></p>
+</header>
+<main>
+  <div class="card">
+    <fieldset>
+      <legend>Qual projeto?</legend>
+      <label><input type="radio" name="modo" value="diario" checked> Diário de Estudos (Projeto-guia)</label>
+      <label><input type="radio" name="modo" value="loja"> minha-loja (módulo Next.js)</label>
+    </fieldset>
+    <p>Escolha a <b>pasta do projeto</b> (a que tem o <code>package.json</code> e a pasta oculta <code>.git</code>, por exemplo <code>diario-estudos</code>).</p>
+    <button id="escolher">Escolher a pasta do projeto</button>
+    <button id="denovo" class="sec esconde">Conferir de novo</button>
+    <input id="lista" type="file" webkitdirectory multiple class="esconde">
+    <p id="estado" class="nota" role="status" aria-live="polite"></p>
+    <p class="nota">Nada sai do seu computador: a página só <b>lê</b> os arquivos, aqui no navegador, e não altera nada. As regras são as mesmas do conferidor do terminal. Só o <code>--rodar</code> (lint, typecheck, testes e build) precisa do terminal: <code>node conferir-next.mjs --rodar</code>.</p>
+  </div>
+  <div id="resultado" class="card esconde" aria-live="polite"></div>
+</main>
+<script type="module">
+import { regrasDoTexto, lerPasta, pastaDaFoto, fonteDoHandle, fonteDaLista } from "./conferir-pasta.mjs";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const modo = () => document.querySelector('input[name="modo"]:checked').value;
+let fonte = null, regrasP = null;
+
+/* as regras vêm do próprio conferir-next.mjs (o mesmo arquivo que o aluno baixa para o terminal) */
+async function regras() {
+  return regrasP ??= fetch("conferir-next.mjs", { cache: "no-cache" }).then(r => {
+    if (!r.ok) throw new Error(`não consegui baixar o conferir-next.mjs (HTTP ${r.status})`);
+    return r.text();
+  }).then(regrasDoTexto).catch(e => { regrasP = null; throw e; });
+}
+
+async function conferir() {
+  if (!fonte) return;
+  const res = $("resultado");
+  $("estado").textContent = "Lendo a pasta…";
+  $("escolher").disabled = $("denovo").disabled = true;
+  try {
+    const foto = await lerPasta(fonte, m => { $("estado").textContent = "Lendo a pasta… " + m; });
+    const R = (await regras())(pastaDaFoto(foto));
+    const aulas = modo() === "loja" ? R.LOJA : R.DIARIO;
+    if (!foto.arquivos.has("package.json")) {
+      res.innerHTML = `<div class="resumo falta">✗ Não achei o package.json nesta pasta.</div><p>Escolha a pasta do projeto em si (<code>${modo() === "loja" ? "minha-loja" : "diario-estudos"}</code>), não uma pasta acima nem abaixo dela.</p>`;
+    } else {
+      let prontas = 0, proxima = null, html = "";
+      for (const A of aulas) {
+        const { falhas, avisos } = R.conferir(A);
+        const ok = !falhas.length;
+        if (ok) prontas++; else proxima ??= A;
+        html += `<div class="aula"><h3><span class="${ok ? "ok" : "falta"}">${ok ? "✓" : "✗"}</span> <a href="../#/aula/${A.aula}">${A.aula}</a> ${esc(A.t)}</h3>`;
+        if (falhas.length || avisos.length) html += `<ul>${falhas.map(f => `<li class="falta">${esc(f)}</li>`).join("")}${avisos.map(a => `<li class="av">! ${esc(a)}</li>`).join("")}</ul>`;
+        html += "</div>";
+      }
+      const resumo = proxima ? `${prontas} de ${aulas.length} aulas prontas. Próximo passo: ${proxima.aula} (${esc(proxima.t)}).` : `Tudo pronto: ${prontas} de ${aulas.length} aulas conferidas.`;
+      res.innerHTML = `<div class="resumo ${proxima ? "falta" : "ok"}">${resumo}</div>` + (R.SRC ? `<p class="nota">Código em <code>src/</code>.</p>` : "") + html +
+        `<p class="nota">Itens com <span class="av">!</span> são avisos: não reprovam a aula.</p>`;
+    }
+    res.classList.remove("esconde");
+    $("estado").textContent = `Conferido às ${new Date().toLocaleTimeString("pt-BR")}: ${foto.arquivos.size} arquivos lidos${foto.git ? ", com o .git" : ", sem .git"}.`;
+    $("denovo").classList.remove("esconde");
+  } catch (e) {
+    $("estado").textContent = "Não consegui conferir: " + e.message;
+  } finally {
+    $("escolher").disabled = $("denovo").disabled = false;
+  }
+}
+
+$("escolher").addEventListener("click", async () => {
+  /* Chrome e Edge: escolhe a pasta e pode conferir de novo sem escolher outra vez */
+  if (window.showDirectoryPicker) {
+    try { fonte = fonteDoHandle(await window.showDirectoryPicker({ id: "conferir-projeto", mode: "read" })); }
+    catch (e) { if (e.name !== "AbortError") $("estado").textContent = "Não consegui abrir a pasta: " + e.message; return; }
+    conferir();
+  } else $("lista").click();   /* Firefox e Safari: a lista de arquivos da pasta (o navegador pergunta antes) */
+});
+$("lista").addEventListener("change", () => {
+  const fs = [...$("lista").files];
+  if (!fs.length) return;
+  /* esta forma traz também o node_modules: as regras não olham, mas são muitos arquivos */
+  fonte = fonteDaLista(fs);
+  conferir();
+});
+$("denovo").addEventListener("click", () => window.showDirectoryPicker ? conferir() : $("lista").click());
+for (const r of document.querySelectorAll('input[name="modo"]')) r.addEventListener("change", conferir);
+</script>
+</body>
+</html>

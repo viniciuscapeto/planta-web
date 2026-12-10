@@ -33,6 +33,11 @@ jobs:
           git -C "$F" remote add origin https://github.com/exemplo/diario-estudos.git
           node ferramentas/conferir-next.mjs --pasta "$F" --tudo
 
+      # a página ferramentas/conferir.html usa as mesmas regras, lendo a pasta e o .git sem o programa git:
+      # em vários estados do projeto (sem git, src/, índice v4, à frente, atrás, depois de um gc...), item por item
+      - name: Conferidor no navegador igual ao do terminal
+        run: node dev/conferir_navegador.mjs
+
   playwright-real:
     # o lab testes-5 usa um mini-Playwright no navegador; aqui os mesmos testes rodam no @playwright/test de verdade
     name: Lab testes-5 com o Playwright de verdade
@@ -49,6 +54,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: O que o lab promete, e o mini-Playwright (jsdom) igual ao real, teste por teste
         run: node conferir.mjs
+      - name: A página do conferidor (ferramentas/conferir.html) no Chromium, com a pasta do projeto
+        run: node conferir-pagina.mjs
 
   vitest-real:
     # os labs testes-1, 2, 4 e 6 usam um mini-Vitest, e o testes-3 uma mini-Testing Library; aqui o mesmo código

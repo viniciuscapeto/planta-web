@@ -171,7 +171,7 @@ export default function App() {
     "Crie o projeto: ‹pnpm create next-app@latest minha-loja›. Aceite os padrões recomendados (TypeScript, ESLint, Tailwind, App Router, Turbopack, alias ‹@/*›).",
     "Entre na pasta e rode ‹pnpm dev›. Abra http://localhost:3000 e edite ‹app/page.tsx›: a página atualiza sozinha (Fast Refresh).",
     "Abra o código-fonte da página (Ctrl+U) e confirme que o texto já vem no HTML, ao contrário de uma SPA pura.",
-    "Opcional: baixe o conferidor para a pasta ‹minha-loja› (‹curl.exe -O https://viniciuscapeto.github.io/planta-web/ferramentas/conferir-next.mjs›; no Mac/Linux, ‹curl -O›) e rode ‹node conferir-next.mjs --loja›. Ele diz, aula por aula deste módulo, o que já está feito no seu projeto.",
+    "Opcional: baixe o conferidor para a pasta ‹minha-loja› (‹curl.exe -O https://viniciuscapeto.github.io/planta-web/ferramentas/conferir-next.mjs›; no Mac/Linux, ‹curl -O›) e rode ‹node conferir-next.mjs --loja›. Ele diz, aula por aula deste módulo, o que já está feito no seu projeto. Sem terminal, a página [Conferidor no navegador](ferramentas/conferir.html) faz o mesmo: marque minha-loja e escolha a pasta.",
   ],
   links: [
     { t: "nextjs.org: documentação do App Router", u: "https://nextjs.org/docs/app" },

@@ -6,7 +6,8 @@ const M = window.MODULOS = window.MODULOS || [];
    Escrito como função de verdade e convertido em texto (vira o "setup" dos labs). */
 function MINI_VITEST() {
   const fila = [], prefixo = [];
-  let resultados = [], silencioso = false, rodando = null, antes = [], depois = [];
+  /* ganchos por describe, como no Vitest: o beforeEach de um describe só vale para os testes de dentro dele */
+  let resultados = [], silencioso = false, rodando = null, raiz = { antes: [], depois: [], pai: null }, atual = raiz;
   class Falha extends Error {}
   const fmt = v => {
     try {
@@ -16,12 +17,22 @@ function MINI_VITEST() {
       return JSON.stringify(v);
     } catch (_) { return String(v); }
   };
-  const igual = (a, b) => {
+  /* igualdade profunda como a do Vitest (dev/vitest-real/bateria.mjs compara caso a caso): toEqual ignora
+     propriedades undefined e a classe; toStrictEqual (estrito) não ignora. Datas, regex, Map e Set pelo conteúdo. */
+  const tipo = o => Object.prototype.toString.call(o);
+  const igual = (a, b, estrito) => {
     if (Object.is(a, b)) return true;
     if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
-    if (Array.isArray(a) !== Array.isArray(b)) return false;
-    const ka = Object.keys(a), kb = Object.keys(b);
-    return ka.length === kb.length && ka.every(k => igual(a[k], b[k]));
+    if (tipo(a) !== tipo(b)) return false;
+    if (estrito && Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
+    if (a instanceof Date) return Object.is(a.getTime(), b.getTime());
+    if (a instanceof RegExp) return a.source === b.source && a.flags === b.flags;
+    if (a instanceof Map) return a.size === b.size && [...a].every(([k, v]) => b.has(k) && igual(v, b.get(k), estrito));
+    if (a instanceof Set) return a.size === b.size && [...a].every(v => b.has(v) || [...b].some(w => igual(v, w, estrito)));
+    if (Array.isArray(a) && a.length !== b.length) return false;
+    const chaves = o => Object.keys(o).filter(k => estrito || o[k] !== undefined);
+    const ka = chaves(a), kb = chaves(b);
+    return ka.length === kb.length && ka.every(k => Object.prototype.hasOwnProperty.call(b, k) && igual(a[k], b[k], estrito));
   };
   const casaErro = (erro, e) => {
     if (e == null) return true;
@@ -29,27 +40,37 @@ function MINI_VITEST() {
     if (typeof e === "string") return msg.includes(e);
     if (e instanceof RegExp) return e.test(msg);
     if (typeof e === "function") return erro instanceof e;
+    /* um objeto Error: o lançado tem de ser igual (mesmo nome, como TypeError, e mesma mensagem inteira) */
+    if (e instanceof Error) return !!erro && erro.name === e.name && erro.message === e.message;
     return true;
   };
+  const numero = (v, quem) => { if (typeof v !== "number" && typeof v !== "bigint") throw new Falha(quem + " precisa ser um número, recebeu " + fmt(v)); };
   const exigeMock = v => { if (!v || !v._mock) throw new Falha("o valor passado para expect não é um mock: crie com vi.fn()"); };
   function matchers(valor, neg) {
     const ok = (cond, msg, msgNeg) => { if (neg ? cond : !cond) throw new Falha(neg ? msgNeg : msg); };
     return {
       toBe: e => ok(Object.is(valor, e), "esperava " + fmt(e) + ", recebeu " + fmt(valor), "esperava algo diferente de " + fmt(e)),
       toEqual: e => ok(igual(valor, e), "esperava " + fmt(e) + ", recebeu " + fmt(valor), "esperava algo diferente de " + fmt(e)),
-      toStrictEqual: e => ok(igual(valor, e), "esperava " + fmt(e) + ", recebeu " + fmt(valor), "esperava algo diferente de " + fmt(e)),
+      toStrictEqual: e => ok(igual(valor, e, true), "esperava " + fmt(e) + ", recebeu " + fmt(valor) + " (toStrictEqual também compara a classe e as propriedades undefined)", "esperava algo diferente de " + fmt(e)),
       toBeTruthy: () => ok(!!valor, "esperava um valor verdadeiro, recebeu " + fmt(valor), "esperava um valor falso, recebeu " + fmt(valor)),
       toBeFalsy: () => ok(!valor, "esperava um valor falso, recebeu " + fmt(valor), "esperava um valor verdadeiro, recebeu " + fmt(valor)),
       toBeNull: () => ok(valor === null, "esperava null, recebeu " + fmt(valor), "esperava algo diferente de null"),
       toBeUndefined: () => ok(valor === undefined, "esperava undefined, recebeu " + fmt(valor), "esperava algo definido"),
       toBeDefined: () => ok(valor !== undefined, "esperava algo definido, recebeu undefined", "esperava undefined"),
-      toContain: e => ok(valor != null && typeof valor.includes === "function" && valor.includes(e), fmt(valor) + " não contém " + fmt(e), fmt(valor) + " contém " + fmt(e)),
+      /* texto: contém o pedaço; array: tem o item com === (um objeto igual noutra referência não conta) */
+      toContain: e => {
+        if (valor == null || (typeof valor !== "string" && typeof valor[Symbol.iterator] !== "function")) throw new Falha("toContain precisa de um texto ou array, recebeu " + fmt(valor));
+        ok(typeof valor === "string" ? valor.includes(e) : Array.from(valor).indexOf(e) !== -1, fmt(valor) + " não contém " + fmt(e) + (typeof e === "object" && e ? " (com objetos, use toContainEqual no Vitest)" : ""), fmt(valor) + " contém " + fmt(e));
+      },
       toHaveLength: n => ok(valor != null && valor.length === n, "esperava tamanho " + n + ", recebeu " + (valor && valor.length), "esperava tamanho diferente de " + n),
-      toBeGreaterThan: n => ok(valor > n, "esperava " + fmt(valor) + " > " + n, "esperava " + fmt(valor) + " <= " + n),
-      toBeGreaterThanOrEqual: n => ok(valor >= n, "esperava " + fmt(valor) + " >= " + n, "esperava " + fmt(valor) + " < " + n),
-      toBeLessThan: n => ok(valor < n, "esperava " + fmt(valor) + " < " + n, "esperava " + fmt(valor) + " >= " + n),
-      toBeLessThanOrEqual: n => ok(valor <= n, "esperava " + fmt(valor) + " <= " + n, "esperava " + fmt(valor) + " > " + n),
-      toMatch: re => ok(typeof re === "string" ? String(valor).includes(re) : re.test(String(valor)), fmt(valor) + " não casa com " + re, fmt(valor) + " casa com " + re),
+      toBeGreaterThan: n => { numero(valor, "o valor"); numero(n, "o esperado"); ok(valor > n, "esperava " + fmt(valor) + " > " + n, "esperava " + fmt(valor) + " <= " + n); },
+      toBeGreaterThanOrEqual: n => { numero(valor, "o valor"); numero(n, "o esperado"); ok(valor >= n, "esperava " + fmt(valor) + " >= " + n, "esperava " + fmt(valor) + " < " + n); },
+      toBeLessThan: n => { numero(valor, "o valor"); numero(n, "o esperado"); ok(valor < n, "esperava " + fmt(valor) + " < " + n, "esperava " + fmt(valor) + " >= " + n); },
+      toBeLessThanOrEqual: n => { numero(valor, "o valor"); numero(n, "o esperado"); ok(valor <= n, "esperava " + fmt(valor) + " <= " + n, "esperava " + fmt(valor) + " > " + n); },
+      toMatch: re => {
+        if (typeof valor !== "string") throw new Falha("toMatch precisa de um texto, recebeu " + fmt(valor));
+        ok(typeof re === "string" ? valor.includes(re) : re.test(valor), fmt(valor) + " não casa com " + re, fmt(valor) + " casa com " + re);
+      },
       toThrow: e => {
         if (typeof valor !== "function") throw new Falha("toThrow precisa receber uma função: expect(() => f(x)).toThrow()");
         let erro = null;
@@ -84,14 +105,17 @@ function MINI_VITEST() {
   async function rodar() {
     while (fila.length) {
       const c = fila.shift();
+      const cadeia = [];
+      for (let s = c.escopo; s; s = s.pai) cadeia.unshift(s);
+      let erro = null;
       try {
-        for (const f of antes) await f();
+        for (const s of cadeia) for (const f of s.antes) await f();
         await c.fn();
-        for (const f of depois) await f();
-        registra(c.nome, true);
-      } catch (e) {
-        registra(c.nome, false, e instanceof Falha ? e.message : (e && e.name ? e.name + ": " + e.message : String(e)));
-      }
+      } catch (e) { erro = e; }
+      /* o afterEach roda mesmo quando o teste falha (de dentro para fora) */
+      for (const s of cadeia.slice().reverse()) for (const f of s.depois) { try { await f(); } catch (e) { erro = erro || e; } }
+      if (!erro) registra(c.nome, true);
+      else registra(c.nome, false, erro instanceof Falha ? erro.message : (erro && erro.name ? erro.name + ": " + erro.message : String(erro)));
     }
     rodando = null;
     if (!silencioso) {
@@ -99,19 +123,24 @@ function MINI_VITEST() {
       console.log("Resumo: " + p + " passou/passaram, " + (resultados.length - p) + " falhou/falharam");
     }
   }
-  window.describe = (n, fn) => { prefixo.push(n); try { fn(); } finally { prefixo.pop(); } };
+  window.describe = (n, fn) => {
+    prefixo.push(n); const fora = atual; atual = { antes: [], depois: [], pai: fora };
+    try { fn(); } finally { prefixo.pop(); atual = fora; }
+  };
   window.it = window.test = (n, fn) => {
-    fila.push({ nome: prefixo.concat([n]).join(" › "), fn });
+    fila.push({ nome: prefixo.concat([n]).join(" › "), fn, escopo: atual });
     if (!rodando) rodando = new Promise(r => setTimeout(r, 0)).then(rodar);
   };
-  window.beforeEach = fn => { antes.push(fn); };
-  window.afterEach = fn => { depois.push(fn); };
+  window.beforeEach = fn => { atual.antes.push(fn); };
+  window.afterEach = fn => { atual.depois.push(fn); };
   window.vi = {
     fn: impl => {
+      /* mock.results guarda { type, value }, como no Vitest: type "return" ou "throw" */
       const f = function (...a) {
         f.mock.calls.push(a);
-        const r = f._impl ? f._impl.apply(this, a) : undefined;
-        f.mock.results.push(r);
+        let r;
+        try { r = f._impl ? f._impl.apply(this, a) : undefined; } catch (e) { f.mock.results.push({ type: "throw", value: e }); throw e; }
+        f.mock.results.push({ type: "return", value: r });
         return r;
       };
       f._mock = true;
@@ -142,12 +171,12 @@ function MINI_VITEST() {
     await window.__esperar();
     const guardados = {};
     for (const k in troca) { guardados[k] = window[k]; window[k] = troca[k]; }
-    const salvo = { resultados, antes, depois };
-    resultados = []; antes = []; depois = []; silencioso = true; fila.length = 0;
+    const salvo = { resultados, raiz };
+    resultados = []; raiz = atual = { antes: [], depois: [], pai: null }; silencioso = true; fila.length = 0;
     try { new Function(codigo)(); } catch (e) { resultados.push({ nome: "(código)", ok: false, erro: String(e) }); }
     await window.__esperar();
     const r = resultados;
-    resultados = salvo.resultados; antes = salvo.antes; depois = salvo.depois; silencioso = false;
+    resultados = salvo.resultados; raiz = atual = salvo.raiz; silencioso = false;
     for (const k in troca) window[k] = guardados[k];
     return r;
   };
@@ -156,32 +185,71 @@ const RUNNER = "(" + MINI_VITEST.toString() + ")();\n";
 
 /* Mini Testing Library: consultas por papel e por rótulo, como o usuário enxerga a tela */
 function MINI_TL() {
+  /* como a Testing Library (dev/vitest-real/bateria.mjs compara cada consulta e cada papel com a de verdade) */
   const limpa = s => String(s || "").replace(/\s+/g, " ").trim();
+  /* escondido para quem usa leitor de tela: hidden, aria-hidden, display: none ou visibility: hidden (nele ou acima) */
+  const escondido = el => {
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+      if (e.hidden || e.getAttribute("aria-hidden") === "true") return true;
+      const s = getComputedStyle(e);
+      if (s.display === "none" || s.visibility === "hidden") return true;
+    }
+    return false;
+  };
+  /* o papel: o role escrito no elemento ganha do papel que a tag já tem */
+  const papelDe = el => {
+    const r = (el.getAttribute("role") || "").trim().split(/\s+/)[0];
+    if (r) return r;
+    const t = el.tagName, tipo = (el.getAttribute("type") || "text").toLowerCase();
+    if (t === "BUTTON") return "button";
+    if (t === "A" || t === "AREA") return el.hasAttribute("href") ? "link" : null;
+    if (/^H[1-6]$/.test(t)) return "heading";
+    if (t === "UL" || t === "OL" || t === "MENU") return "list";
+    if (t === "LI") return "listitem";
+    if (t === "TEXTAREA") return "textbox";
+    if (t === "SELECT") return el.multiple || el.size > 1 ? "listbox" : "combobox";
+    if (t === "IMG") return el.getAttribute("alt") === "" ? "presentation" : "img";
+    if (t === "INPUT") return { button: "button", submit: "button", reset: "button", image: "button", checkbox: "checkbox", radio: "radio",
+      search: "searchbox", number: "spinbutton", range: "slider", email: "textbox", tel: "textbox", url: "textbox", text: "textbox" }[tipo] || null;
+    return null;
+  };
+  /* papéis cujo nome vem do texto de dentro (o de um li ou de um textbox, não) */
+  const DO_CONTEUDO = new Set(["button", "link", "heading", "checkbox", "radio", "tab", "menuitem", "option", "cell", "columnheader", "rowheader", "tooltip", "switch", "treeitem"]);
+  const textoDe = n => {
+    if (n.nodeType === 3) return n.data;
+    if (n.nodeType !== 1 || escondido(n)) return "";
+    if (n.getAttribute("aria-label")) return " " + n.getAttribute("aria-label") + " ";
+    if (n.tagName === "IMG") return " " + (n.getAttribute("alt") || "") + " ";
+    return [...n.childNodes].map(textoDe).join("");
+  };
   const nomeAcessivel = el => {
-    if (el.getAttribute("aria-label")) return limpa(el.getAttribute("aria-label"));
     const lb = el.getAttribute("aria-labelledby");
-    if (lb) return limpa(lb.split(/\s+/).map(id => (document.getElementById(id) || {}).textContent || "").join(" "));
-    if (el.labels && el.labels.length) return limpa([...el.labels].map(l => l.textContent).join(" "));
+    if (lb) return limpa(lb.split(/\s+/).map(id => { const x = document.getElementById(id); return x ? textoDe(x) : ""; }).join(" "));
+    if (el.getAttribute("aria-label") && limpa(el.getAttribute("aria-label"))) return limpa(el.getAttribute("aria-label"));
+    if (el.labels && el.labels.length) return limpa([...el.labels].map(l => [...l.childNodes].filter(n => n !== el).map(textoDe).join("")).join(" "));
     if (el.tagName === "IMG") return limpa(el.getAttribute("alt"));
-    if (el.tagName === "INPUT" && /^(submit|button)$/i.test(el.type)) return limpa(el.value);
-    return limpa(el.textContent);
+    if (el.tagName === "INPUT" && /^(submit|button|reset)$/i.test(el.type)) return limpa(el.value || ({ submit: "Submit", reset: "Reset" })[el.type.toLowerCase()]);
+    if (DO_CONTEUDO.has(papelDe(el))) { const t = limpa(textoDe(el)); if (t) return t; }
+    return limpa(el.getAttribute("title"));
   };
+  /* os papéis que a mini-TL conhece pela tag (os outros só com role escrito no elemento) */
   const PAPEIS = {
-    button: 'button, [role="button"], input[type="submit"], input[type="button"]',
-    textbox: 'input:not([type]), input[type="text"], input[type="email"], input[type="search"], textarea, [role="textbox"]',
-    list: 'ul, ol, [role="list"]',
-    listitem: 'li, [role="listitem"]',
-    heading: 'h1, h2, h3, h4, h5, h6, [role="heading"]',
-    checkbox: 'input[type="checkbox"], [role="checkbox"]',
-    link: 'a[href], [role="link"]',
+    button: "button, input", textbox: "input, textarea", searchbox: "input", spinbutton: "input", combobox: "select",
+    list: "ul, ol, menu", listitem: "li", heading: "h1, h2, h3, h4, h5, h6", checkbox: "input", link: "a, area",
   };
-  /* como a Testing Library: texto exato, diferenciando maiúsculas (dev/vitest-real/conferir.mjs compara com a de verdade) */
+  /* texto exato, diferenciando maiúsculas */
   const casa = (txt, alvo) => alvo == null || (alvo instanceof RegExp ? alvo.test(txt) : txt === String(alvo));
+  /* queryBy*: nada é null, um é o elemento, mais de um é erro (como na Testing Library) */
+  const um = (lista, descr) => {
+    if (lista.length > 1) throw new Error("Found multiple elements " + descr + " (achei " + lista.length + ": use queryAllBy...)");
+    return lista[0] || null;
+  };
   const tl = {
     nomeAcessivel,
-    queryAllByRole: (papel, op) => [...document.querySelectorAll(PAPEIS[papel] || '[role="' + papel + '"]')].filter(e => casa(nomeAcessivel(e), (op || {}).name)),
-    queryByRole: (papel, op) => tl.queryAllByRole(papel, op)[0] || null,
-    queryByLabelText: txt => [...document.querySelectorAll("input, textarea, select")].find(e => (e.getAttribute("aria-label") || (e.labels && e.labels.length) || e.getAttribute("aria-labelledby")) && casa(nomeAcessivel(e), txt)) || null,
+    queryAllByRole: (papel, op) => [...document.querySelectorAll((PAPEIS[papel] ? PAPEIS[papel] + ", " : "") + "[role]")]
+      .filter(e => papelDe(e) === papel && !escondido(e) && casa(nomeAcessivel(e), (op || {}).name)),
+    queryByRole: (papel, op) => um(tl.queryAllByRole(papel, op), "with the role " + JSON.stringify(papel)),
+    queryByLabelText: txt => um([...document.querySelectorAll("input, textarea, select")].filter(e => (e.getAttribute("aria-label") || (e.labels && e.labels.length) || e.getAttribute("aria-labelledby")) && casa(nomeAcessivel(e), txt)), "with the label text " + JSON.stringify(String(txt))),
   };
   window.tl = tl;
 }
@@ -225,14 +293,17 @@ function MINI_PW() {
       nth(i) { return locator(() => achar().slice(i, i + 1), descr + ".nth(" + i + ")"); },
     };
   }
-  const folhas = () => [...document.body.querySelectorAll("*")].filter(e => !["SCRIPT", "STYLE"].includes(e.tagName) && limpa(e.textContent) && ![...e.children].some(f => limpa(f.textContent)));
+  /* getByText como o Playwright: o elemento cujo texto (com o dos filhos) casa, e nenhum filho dele casa sozinho;
+     assim "Arroz 5 kg" acha o <li>Arroz <b>5 kg</b></li>, e "5 kg" acha o <b> */
+  const porTexto = (txt, exato) => [...document.body.querySelectorAll("*")].filter(e => !["SCRIPT", "STYLE", "TEMPLATE"].includes(e.tagName)
+    && casaTexto(limpa(e.textContent), txt, exato) && ![...e.children].some(f => casaTexto(limpa(f.textContent), txt, exato)));
   const page = {
     async goto() { window.montarApp(); await dorme(0); },
     /* como o Playwright: o texto (name, label, text) casa sem diferenciar maiúsculas e pode ser só um pedaço;
        com { exact: true }, tem de ser igual (dev/playwright-real/conferir.mjs compara com o de verdade) */
     getByRole: (papel, op) => locator(() => tl.queryAllByRole(papel).filter(e => !op || op.name == null || casaTexto(tl.nomeAcessivel(e), op.name, !!op.exact)), "getByRole(" + JSON.stringify(papel) + (op ? ", " + JSON.stringify(op) : "") + ")"),
-    getByLabel: (txt, op) => locator(() => [...document.querySelectorAll("input, textarea, select")].filter(e => (e.labels && e.labels.length || e.getAttribute("aria-label")) && casaTexto(tl.nomeAcessivel(e), txt, !!(op && op.exact))), "getByLabel(" + JSON.stringify(txt) + ")"),
-    getByText: (txt, op) => locator(() => folhas().filter(e => casaTexto(limpa(e.textContent), txt, !!(op && op.exact))), "getByText(" + JSON.stringify(txt) + ")"),
+    getByLabel: (txt, op) => locator(() => [...document.querySelectorAll("input, textarea, select")].filter(e => (e.labels && e.labels.length || e.getAttribute("aria-label") || e.getAttribute("aria-labelledby")) && casaTexto(tl.nomeAcessivel(e), txt, !!(op && op.exact))), "getByLabel(" + JSON.stringify(txt) + ")"),
+    getByText: (txt, op) => locator(() => porTexto(txt, !!(op && op.exact)), "getByText(" + JSON.stringify(txt) + ")"),
     locator: css => locator(() => [...document.querySelectorAll(css)], "locator(" + JSON.stringify(css) + ")"),
   };
   /* expect(locator) é assíncrono e tenta de novo até o limite; expect(valor) continua o do Vitest */

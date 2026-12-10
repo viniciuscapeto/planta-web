@@ -18,11 +18,17 @@ const tmp = join(aqui, ".tmp");
 const anota = (titulo, texto) => { if (process.env.GITHUB_ACTIONS) console.log(`::error title=${titulo}::${String(texto).replace(/%/g, "%25").replace(/\r?\n/g, "%0A")}`); };
 
 const janela = {};
-new Function("window", readFileSync(join(raiz, "aulas/m11-testes.js"), "utf8"))(janela);
+for (const m of ["aulas/m11-testes.js", "aulas/m13-projeto.js"]) new Function("window", readFileSync(join(raiz, m), "utf8"))(janela);
 const aulas = janela.MODULOS.flatMap(m => m.aulas);
 const lab = id => aulas.find(a => a.id === id).lab;
 const RUNNER = lab("testes-6").setup;   // o testes-6 usa só o executor; os outros labs são executor + o que vem depois
 if (!RUNNER.startsWith("(function MINI_VITEST")) { console.error("O setup do testes-6 não é o mini-Vitest puro."); process.exit(2); }
+// o lab projeto-8 (aulas/m13-projeto.js) tem uma cópia do mini-Vitest (cada módulo é carregado sozinho): tem de ser igual
+const funcao = arq => { const t = readFileSync(join(raiz, arq), "utf8").replace(/\r\n/g, "\n"); const i = t.indexOf("function MINI_VITEST() {"); return i < 0 ? null : t.slice(i, t.indexOf("\nconst RUNNER = ", i)).trimEnd(); };
+if (funcao("aulas/m13-projeto.js") !== funcao("aulas/m11-testes.js")) {
+  console.error("O MINI_VITEST de aulas/m13-projeto.js é diferente do de aulas/m11-testes.js: copie o do m11 para o m13.");
+  anota("Mini-Vitest do m13", "a cópia em aulas/m13-projeto.js é diferente da de aulas/m11-testes.js"); process.exit(1);
+}
 
 // erros clássicos de aluno, para a comparação não ficar só no caminho feliz
 const EXTRAS = {
@@ -75,7 +81,7 @@ async function rodarMini(setup, troca, codigo) {
 rmSync(tmp, { recursive: true, force: true });
 mkdirSync(tmp, { recursive: true });
 const casos = [];   // { arquivo, lab, codigo, versao, mini }
-for (const id of ["testes-1", "testes-2", "testes-4", "testes-6"]) {
+for (const id of ["testes-1", "testes-2", "testes-4", "testes-6", "projeto-8"]) {   // o projeto-8 (m13) usa a mesma cópia do mini
   const l = lab(id);
   const resto = l.setup.slice(RUNNER.length);
   const versoes = [["certa", null], ...l.testes.map(t => t.f.match(/__reexecutar\(t\.src\.js,\s*(\{[^}]*\})\)/)).filter(Boolean).map(m => [m[1].match(/__bugs\.(\w+)/)?.[1] || m[1], m[1]])];
@@ -144,8 +150,44 @@ afterAll(() => writeFileSync(${JSON.stringify(join(tmp, `r${i}.json`))}, JSON.st
   reactCasos.push({ nome, json: join(tmp, `r${i}.json`) });
 });
 
+// ---------- a bateria: tudo o que o mini-Vitest e a mini-TL têm, não só o que os labs usam ----------
+const { BATERIA_VT, API_VT, HTML_TL, CONSULTAS_TL, API_TL, PAPEIS_TL } = await import("./bateria.mjs");
+writeFileSync(join(tmp, "bateria.test.mjs"), `import { describe, it, test, expect, vi, beforeEach, afterEach } from "vitest";\n${BATERIA_VT}`);
+const bateriaMini = await rodarMini(RUNNER, null, BATERIA_VT);
+// as consultas como código (com as regex)
+const consultasJS = "[" + CONSULTAS_TL.map(c => "[" + c.map(x => x instanceof RegExp ? String(x) : x && x.name instanceof RegExp ? `{ name: ${x.name} }` : JSON.stringify(x)).join(", ") + "]").join(",\n  ") + "]";
+writeFileSync(join(tmp, "tl-bateria.test.mjs"), `// @vitest-environment jsdom
+import { it } from "vitest";
+import { screen } from "@testing-library/react";
+import { writeFileSync } from "node:fs";
+import { instalar } from "./mini-tl.js";
+const tl = instalar();
+const resumo = r => r == null ? "nada" : Array.isArray(r) ? r.length + ": " + r.map(resumo).join(", ") : r.tagName ? r.tagName.toLowerCase() + "(" + (r.textContent || r.getAttribute("aria-label") || "").trim() + ")" : String(r);
+const roda = f => { try { return resumo(f()); } catch (e) { return "erro"; } };   // a mensagem é diferente de propósito (em português no mini)
+it("consultas", () => {
+  document.body.innerHTML = ${JSON.stringify(HTML_TL)};
+  const res = ${consultasJS}.map(([f, ...a]) => ({ c: f + "(" + a.map(x => x && x.name instanceof RegExp ? "{name:" + x.name + "}" : JSON.stringify(x)).join(", ") + ")", mini: roda(() => tl[f](...a)), real: roda(() => screen[f](...a)) }));
+  writeFileSync(${JSON.stringify(join(tmp, "tl-bateria.json"))}, JSON.stringify(res));
+});
+`);
+// o que o mini tem de verdade (lido dele, não da lista), para a lista da bateria não ficar para trás
+const apiMini = (() => {
+  const ctx = vm.createContext({ console: { log() {} }, setTimeout, clearTimeout }); ctx.window = ctx; ctx.globalThis = ctx;
+  const antes = new Set(Object.keys(ctx)); vm.runInContext(RUNNER, ctx);
+  const f = ctx.vi.fn(), s = ctx.vi.spyOn({ g() {} }, "g");
+  return {
+    matchers: Object.keys(ctx.expect(1)).filter(k => !["not", "resolves", "rejects"].includes(k)),
+    expect: Object.keys(ctx.expect(1)).filter(k => ["not", "resolves", "rejects"].includes(k)),
+    globais: Object.keys(ctx).filter(k => !antes.has(k) && !k.startsWith("__")),
+    vi: Object.keys(ctx.vi),
+    mock: [...new Set([...Object.keys(f), ...Object.keys(s)])].filter(k => !k.startsWith("_")),
+  };
+})();
+const apiTL = (() => { const t = l3.setup.match(/const tl = \{([\s\S]*?)\n  \};/); return t ? [...t[1].matchAll(/^\s+(\w+)[,:]/gm)].map(m => m[1]) : []; })();
+const papeisTL = (() => { const t = l3.setup.match(/const PAPEIS = \{([\s\S]*?)\};/); return t ? [...t[1].matchAll(/(\w+):\s*"/g)].map(m => m[1]) : []; })();
+
 writeFileSync(join(tmp, "vitest.config.mjs"), `import react from "@vitejs/plugin-react";
-export default { plugins: [react()], test: { include: ["*.test.mjs", "*.test.jsx"], testTimeout: 15000, isolate: true } };
+export default { plugins: [react()], test: { include: ["*.test.mjs", "*.test.jsx"], testTimeout: 15000, isolate: true, sequence: { concurrent: false } } };
 `);
 
 // ---------- o Vitest de verdade ----------
@@ -181,6 +223,31 @@ for (const c of reactCasos) {
   console.log(`  ${dif.length || Object.keys(res).length !== 5 ? "✘" : "✔"} ${c.nome}: ${txt}`);
   if (dif.length || Object.keys(res).length !== 5) { falhas++; resumo.push(`testes-3 (${c.nome}): ${txt}`); }
 }
+console.log("Bateria: tudo o que os minis têm, caso a caso (não só o que os labs usam)");
+{
+  const real = porArquivo["bateria.test.mjs"] || [{ nome: "(o Vitest não rodou a bateria)", ok: false }];
+  const r = new Map(real.map(x => [x.nome, x.ok])), m = new Map(bateriaMini.map(x => [x.nome, x.ok]));
+  const dif = [...new Set([...r.keys(), ...m.keys()])].filter(n => r.get(n) !== m.get(n));
+  console.log(`  ${dif.length ? "✘" : "✔"} mini-Vitest: ${real.length} casos, ${real.filter(x => x.ok).length} passam e ${real.filter(x => !x.ok).length} falham${dif.length ? "" : " nos dois"}`);
+  for (const n of dif) { falhas++; const d = `${n}: real ${r.has(n) ? (r.get(n) ? "passa" : "falha") : "não tem"}, mini ${m.has(n) ? (m.get(n) ? "passa" : "falha") : "não tem"}`; console.log("       " + d); resumo.push("bateria mini-Vitest · " + d); }
+  let tlr = [];
+  try { tlr = JSON.parse(readFileSync(join(tmp, "tl-bateria.json"), "utf8")); } catch { falhas++; resumo.push("bateria mini-TL: não rodou"); console.log("  ✘ mini-Testing Library: a bateria não rodou"); }
+  const difTL = tlr.filter(x => x.mini !== x.real);
+  if (tlr.length) console.log(`  ${difTL.length ? "✘" : "✔"} mini-Testing Library: ${tlr.length} consultas no mesmo HTML${difTL.length ? "" : ", mesmo resultado nas duas"}`);
+  for (const x of difTL) { falhas++; const d = `${x.c}: real ${x.real} · mini ${x.mini}`; console.log("       " + d); resumo.push("bateria mini-TL · " + d); }
+  // a bateria cobre tudo o que os minis têm?
+  const faltam = [];
+  for (const [grupo, nomes] of Object.entries(apiMini)) for (const n of nomes) {
+    if (!API_VT[grupo]?.includes(n)) faltam.push(`mini-Vitest tem ${grupo}.${n}, que não está na lista API_VT da bateria`);
+    else if (!new RegExp(`\\b${n}\\b`).test(BATERIA_VT)) faltam.push(`mini-Vitest: nenhum caso da bateria usa ${n}`);
+  }
+  for (const n of apiTL) if (!API_TL.includes(n)) faltam.push(`mini-TL tem ${n}, que não está na lista API_TL`); else if (n !== "nomeAcessivel" && !CONSULTAS_TL.some(c => c[0] === n)) faltam.push(`mini-TL: nenhuma consulta da bateria usa ${n}`);
+  for (const p of papeisTL) if (!PAPEIS_TL.includes(p)) faltam.push(`mini-TL tem o papel ${p}, que não está em PAPEIS_TL`); else if (!CONSULTAS_TL.some(c => c[1] === p)) faltam.push(`mini-TL: nenhuma consulta da bateria usa o papel ${p}`);
+  if (!apiTL.length || !papeisTL.length) faltam.push("não consegui ler as consultas e os papéis da mini-TL no setup do testes-3");
+  console.log(`  ${faltam.length ? "✘" : "✔"} a bateria cobre tudo: ${Object.values(apiMini).flat().length} nomes do mini-Vitest, ${apiTL.length} consultas e ${papeisTL.length} papéis da mini-TL`);
+  for (const f of faltam) { falhas++; console.log("       " + f); resumo.push(f); }
+}
+
 if (!process.env.MANTER) rmSync(tmp, { recursive: true, force: true });
 if (resumo.length) anota("Vitest e Testing Library de verdade x labs de teste", resumo.join("\n"));
 console.log(falhas ? `\n${falhas} diferença(s).` : "\nTudo certo: os labs se comportam como o Vitest e a Testing Library de verdade.");

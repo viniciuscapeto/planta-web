@@ -83,7 +83,13 @@ test("filter e first resolvem o modo estrito", async ({ page }) => {
 };
 const CODIGOS = { solução: lab.sol.js, inicial: lab.arquivos.js, ...EXTRAS };
 
-const pagina = versao => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Registrar sessão</title></head><body>
+// a bateria: tudo o que o mini-Playwright tem, numa página própria (a "versão" bateria)
+const { montarBateria, BATERIA_PW, API_PW } = await import("./bateria-pw.mjs");
+CODIGOS.bateria = BATERIA_PW;
+
+const pagina = versao => versao === "bateria"
+  ? `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Bateria</title></head><body><script>(${montarBateria})();</script></body></html>`
+  : `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Registrar sessão</title></head><body>
 <script>window.__dorme = ms => new Promise(r => setTimeout(r, ms));
 ${app}
 montar(${JSON.stringify(versao)});</script></body></html>`;
@@ -126,7 +132,8 @@ async function rodarMini(codigo, versao) {
   const w = dom.window;
   if (!w.MessageChannel) w.MessageChannel = MessageChannel;
   w.eval(lab.setup);
-  if (versao !== "certo") w.eval(`window.montarApp = window.__apps.${versao};`);
+  if (versao === "bateria") w.eval(`window.montarApp = ${montarBateria};`);
+  else if (versao !== "certo") w.eval(`window.montarApp = window.__apps.${versao};`);
   let r;
   try { w.eval(codigo); r = await w.__esperar(); } catch (e) { r = [{ nome: "(erro ao carregar)", ok: false, erro: String(e) }]; }
   w.close();
@@ -157,7 +164,7 @@ console.log("\n2. Mini-Playwright do lab (jsdom) x Playwright " + JSON.parse(rea
 const chave = l => l.map(x => `${x.ok ? "✔" : "✘"} ${x.nome}`).sort().join(" | ");
 for (const nome of Object.keys(CODIGOS)) {
   console.log(`  ${nome}`);
-  for (const versao of VERSOES) {
+  for (const versao of nome === "bateria" ? ["bateria"] : VERSOES) {
     const [m, r] = [await rodarMini(CODIGOS[nome], versao), await real(nome, versao)];
     const igual = chave(m) === chave(r);
     console.log(`    ${igual ? "✔" : "✘"} app "${versao}": ${r.filter(x => x.ok).length} de ${r.length} passam${igual ? " nos dois" : ""}`);
@@ -167,6 +174,22 @@ for (const nome of Object.keys(CODIGOS)) {
       console.log("         " + d); resumo.push(`${nome} no app "${versao}": ${d}`);
     }
   }
+}
+// a bateria cobre tudo o que o mini-Playwright tem? (lido do próprio mini, no jsdom)
+{
+  const dom = new JSDOM("<!doctype html><html><body></body></html>", { runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: new VirtualConsole() });
+  const w = dom.window; if (!w.MessageChannel) w.MessageChannel = MessageChannel;
+  w.eval(lab.setup);
+  const loc = w.page.locator("x");
+  const tem = { page: Object.keys(w.page), locator: Object.keys(loc).filter(k => !k.startsWith("_")), matchers: Object.keys(w.expect(loc)).filter(k => k !== "not") };
+  w.close();
+  const faltam = [];
+  for (const [grupo, nomes] of Object.entries(tem)) for (const n of nomes) {
+    if (!API_PW[grupo]?.includes(n)) faltam.push(`o mini-Playwright tem ${grupo}.${n}, que não está na lista API_PW da bateria`);
+    else if (!new RegExp(`\\.${n}\\(`).test(BATERIA_PW)) faltam.push(`nenhum caso da bateria usa .${n}(`);
+  }
+  console.log(`\n3. ${faltam.length ? "✘" : "✔"} a bateria cobre tudo o que o mini-Playwright tem: ${Object.values(tem).flat().length} nomes (page, locator e matchers)`);
+  for (const f of faltam) { falhas++; console.log("     " + f); resumo.push(f); }
 }
 servidor.close();
 rmSync(tmp, { recursive: true, force: true });

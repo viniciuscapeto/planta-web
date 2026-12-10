@@ -4,38 +4,102 @@ const M = window.MODULOS = window.MODULOS || [];
 const BT = "`";   /* crase, para trechos de código que precisam dela */
 const D = "${";   /* início de interpolação literal */
 
-/* Mini Vitest para o laboratório de testes (mesma API do Vitest, simplificada) */
+/* Mini Vitest para o laboratório de testes: CÓPIA EXATA do MINI_VITEST de aulas/m11-testes.js (cada módulo é carregado sozinho).
+   O dev/vitest-real/conferir.mjs confere que as duas são iguais; mude lá e copie para cá. */
 function MINI_VITEST() {
   const fila = [], prefixo = [];
-  let resultados = [], silencioso = false, rodando = null;
+  /* ganchos por describe, como no Vitest: o beforeEach de um describe só vale para os testes de dentro dele */
+  let resultados = [], silencioso = false, rodando = null, raiz = { antes: [], depois: [], pai: null }, atual = raiz;
   class Falha extends Error {}
-  const fmt = v => { try { return v === undefined ? "undefined" : JSON.stringify(v); } catch (_) { return String(v); } };
-  const igual = (a, b) => {
+  const fmt = v => {
+    try {
+      if (typeof v === "function") return v._mock ? "mock" : "função";
+      if (v instanceof Error) return "Error(" + JSON.stringify(v.message) + ")";
+      if (v === undefined) return "undefined";
+      return JSON.stringify(v);
+    } catch (_) { return String(v); }
+  };
+  /* igualdade profunda como a do Vitest (dev/vitest-real/bateria.mjs compara caso a caso): toEqual ignora
+     propriedades undefined e a classe; toStrictEqual (estrito) não ignora. Datas, regex, Map e Set pelo conteúdo. */
+  const tipo = o => Object.prototype.toString.call(o);
+  const igual = (a, b, estrito) => {
     if (Object.is(a, b)) return true;
     if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
-    const ka = Object.keys(a), kb = Object.keys(b);
-    return Array.isArray(a) === Array.isArray(b) && ka.length === kb.length && ka.every(k => igual(a[k], b[k]));
+    if (tipo(a) !== tipo(b)) return false;
+    if (estrito && Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
+    if (a instanceof Date) return Object.is(a.getTime(), b.getTime());
+    if (a instanceof RegExp) return a.source === b.source && a.flags === b.flags;
+    if (a instanceof Map) return a.size === b.size && [...a].every(([k, v]) => b.has(k) && igual(v, b.get(k), estrito));
+    if (a instanceof Set) return a.size === b.size && [...a].every(v => b.has(v) || [...b].some(w => igual(v, w, estrito)));
+    if (Array.isArray(a) && a.length !== b.length) return false;
+    const chaves = o => Object.keys(o).filter(k => estrito || o[k] !== undefined);
+    const ka = chaves(a), kb = chaves(b);
+    return ka.length === kb.length && ka.every(k => Object.prototype.hasOwnProperty.call(b, k) && igual(a[k], b[k], estrito));
   };
+  const casaErro = (erro, e) => {
+    if (e == null) return true;
+    const msg = erro && erro.message != null ? erro.message : String(erro);
+    if (typeof e === "string") return msg.includes(e);
+    if (e instanceof RegExp) return e.test(msg);
+    if (typeof e === "function") return erro instanceof e;
+    /* um objeto Error: o lançado tem de ser igual (mesmo nome, como TypeError, e mesma mensagem inteira) */
+    if (e instanceof Error) return !!erro && erro.name === e.name && erro.message === e.message;
+    return true;
+  };
+  const numero = (v, quem) => { if (typeof v !== "number" && typeof v !== "bigint") throw new Falha(quem + " precisa ser um número, recebeu " + fmt(v)); };
+  const exigeMock = v => { if (!v || !v._mock) throw new Falha("o valor passado para expect não é um mock: crie com vi.fn()"); };
   function matchers(valor, neg) {
     const ok = (cond, msg, msgNeg) => { if (neg ? cond : !cond) throw new Falha(neg ? msgNeg : msg); };
     return {
       toBe: e => ok(Object.is(valor, e), "esperava " + fmt(e) + ", recebeu " + fmt(valor), "esperava algo diferente de " + fmt(e)),
       toEqual: e => ok(igual(valor, e), "esperava " + fmt(e) + ", recebeu " + fmt(valor), "esperava algo diferente de " + fmt(e)),
-      toBeTruthy: () => ok(!!valor, "esperava valor verdadeiro, recebeu " + fmt(valor), "esperava valor falso"),
-      toBeFalsy: () => ok(!valor, "esperava valor falso, recebeu " + fmt(valor), "esperava valor verdadeiro"),
-      toContain: e => ok(valor != null && valor.includes && valor.includes(e), fmt(valor) + " não contém " + fmt(e), fmt(valor) + " contém " + fmt(e)),
+      toStrictEqual: e => ok(igual(valor, e, true), "esperava " + fmt(e) + ", recebeu " + fmt(valor) + " (toStrictEqual também compara a classe e as propriedades undefined)", "esperava algo diferente de " + fmt(e)),
+      toBeTruthy: () => ok(!!valor, "esperava um valor verdadeiro, recebeu " + fmt(valor), "esperava um valor falso, recebeu " + fmt(valor)),
+      toBeFalsy: () => ok(!valor, "esperava um valor falso, recebeu " + fmt(valor), "esperava um valor verdadeiro, recebeu " + fmt(valor)),
+      toBeNull: () => ok(valor === null, "esperava null, recebeu " + fmt(valor), "esperava algo diferente de null"),
+      toBeUndefined: () => ok(valor === undefined, "esperava undefined, recebeu " + fmt(valor), "esperava algo definido"),
+      toBeDefined: () => ok(valor !== undefined, "esperava algo definido, recebeu undefined", "esperava undefined"),
+      /* texto: contém o pedaço; array: tem o item com === (um objeto igual noutra referência não conta) */
+      toContain: e => {
+        if (valor == null || (typeof valor !== "string" && typeof valor[Symbol.iterator] !== "function")) throw new Falha("toContain precisa de um texto ou array, recebeu " + fmt(valor));
+        ok(typeof valor === "string" ? valor.includes(e) : Array.from(valor).indexOf(e) !== -1, fmt(valor) + " não contém " + fmt(e) + (typeof e === "object" && e ? " (com objetos, use toContainEqual no Vitest)" : ""), fmt(valor) + " contém " + fmt(e));
+      },
       toHaveLength: n => ok(valor != null && valor.length === n, "esperava tamanho " + n + ", recebeu " + (valor && valor.length), "esperava tamanho diferente de " + n),
-      toMatch: re => ok(typeof re === "string" ? String(valor).includes(re) : re.test(String(valor)), fmt(valor) + " não casa com " + re, fmt(valor) + " casa com " + re),
+      toBeGreaterThan: n => { numero(valor, "o valor"); numero(n, "o esperado"); ok(valor > n, "esperava " + fmt(valor) + " > " + n, "esperava " + fmt(valor) + " <= " + n); },
+      toBeGreaterThanOrEqual: n => { numero(valor, "o valor"); numero(n, "o esperado"); ok(valor >= n, "esperava " + fmt(valor) + " >= " + n, "esperava " + fmt(valor) + " < " + n); },
+      toBeLessThan: n => { numero(valor, "o valor"); numero(n, "o esperado"); ok(valor < n, "esperava " + fmt(valor) + " < " + n, "esperava " + fmt(valor) + " >= " + n); },
+      toBeLessThanOrEqual: n => { numero(valor, "o valor"); numero(n, "o esperado"); ok(valor <= n, "esperava " + fmt(valor) + " <= " + n, "esperava " + fmt(valor) + " > " + n); },
+      toMatch: re => {
+        if (typeof valor !== "string") throw new Falha("toMatch precisa de um texto, recebeu " + fmt(valor));
+        ok(typeof re === "string" ? valor.includes(re) : re.test(valor), fmt(valor) + " não casa com " + re, fmt(valor) + " casa com " + re);
+      },
       toThrow: e => {
         if (typeof valor !== "function") throw new Falha("toThrow precisa receber uma função: expect(() => f(x)).toThrow()");
         let erro = null;
         try { valor(); } catch (x) { erro = x || new Error("erro"); }
-        const casa = erro !== null && (e == null || (e instanceof RegExp ? e.test(erro.message) : String(erro.message).includes(e)));
-        ok(casa, erro === null ? "esperava que lançasse erro, mas não lançou" : "lançou " + fmt(erro.message) + ", esperava " + fmt(e), "esperava que NÃO lançasse erro");
+        ok(erro !== null && casaErro(erro, e),
+          erro === null ? "esperava que lançasse um erro, mas não lançou" : "lançou " + fmt(erro) + ", esperava " + fmt(e),
+          "esperava que NÃO lançasse erro, mas lançou " + fmt(erro));
       },
+      toHaveBeenCalled: () => { exigeMock(valor); ok(valor.mock.calls.length > 0, "esperava que o mock fosse chamado, mas não foi", "esperava que o mock NÃO fosse chamado"); },
+      toHaveBeenCalledTimes: n => { exigeMock(valor); ok(valor.mock.calls.length === n, "esperava " + n + " chamada(s), houve " + valor.mock.calls.length, "esperava número de chamadas diferente de " + n); },
+      toHaveBeenCalledWith: (...args) => { exigeMock(valor); ok(valor.mock.calls.some(c => igual(c, args)), "nenhuma chamada com " + fmt(args) + "; chamadas: " + fmt(valor.mock.calls), "houve chamada com " + fmt(args)); },
     };
   }
-  window.expect = valor => { const m = matchers(valor, false); m.not = matchers(valor, true); return m; };
+  window.expect = valor => {
+    const m = matchers(valor, false);
+    m.not = matchers(valor, true);
+    m.rejects = {
+      toThrow: async e => {
+        let erro = null;
+        try { await valor; } catch (x) { erro = x || new Error("erro"); }
+        if (erro === null) throw new Falha("esperava que a promise fosse rejeitada, mas ela resolveu");
+        if (!casaErro(erro, e)) throw new Falha("rejeitou com " + fmt(erro) + ", esperava " + fmt(e));
+      },
+    };
+    m.resolves = new Proxy({}, { get: (_, nome) => async (...a) => matchers(await valor, false)[nome](...a) });
+    return m;
+  };
   const registra = (nome, ok, erro) => {
     resultados.push({ nome, ok, erro });
     if (!silencioso) console.log((ok ? "✓ " : "✗ ") + nome + (ok ? "" : "  →  " + erro));
@@ -43,8 +107,17 @@ function MINI_VITEST() {
   async function rodar() {
     while (fila.length) {
       const c = fila.shift();
-      try { await c.fn(); registra(c.nome, true); }
-      catch (e) { registra(c.nome, false, e instanceof Falha ? e.message : (e && e.name ? e.name + ": " + e.message : String(e))); }
+      const cadeia = [];
+      for (let s = c.escopo; s; s = s.pai) cadeia.unshift(s);
+      let erro = null;
+      try {
+        for (const s of cadeia) for (const f of s.antes) await f();
+        await c.fn();
+      } catch (e) { erro = e; }
+      /* o afterEach roda mesmo quando o teste falha (de dentro para fora) */
+      for (const s of cadeia.slice().reverse()) for (const f of s.depois) { try { await f(); } catch (e) { erro = erro || e; } }
+      if (!erro) registra(c.nome, true);
+      else registra(c.nome, false, erro instanceof Falha ? erro.message : (erro && erro.name ? erro.name + ": " + erro.message : String(erro)));
     }
     rodando = null;
     if (!silencioso) {
@@ -52,26 +125,60 @@ function MINI_VITEST() {
       console.log("Resumo: " + p + " passou/passaram, " + (resultados.length - p) + " falhou/falharam");
     }
   }
-  window.describe = (n, fn) => { prefixo.push(n); try { fn(); } finally { prefixo.pop(); } };
+  window.describe = (n, fn) => {
+    prefixo.push(n); const fora = atual; atual = { antes: [], depois: [], pai: fora };
+    try { fn(); } finally { prefixo.pop(); atual = fora; }
+  };
   window.it = window.test = (n, fn) => {
-    fila.push({ nome: prefixo.concat([n]).join(" › "), fn });
+    fila.push({ nome: prefixo.concat([n]).join(" › "), fn, escopo: atual });
     if (!rodando) rodando = new Promise(r => setTimeout(r, 0)).then(rodar);
+  };
+  window.beforeEach = fn => { atual.antes.push(fn); };
+  window.afterEach = fn => { atual.depois.push(fn); };
+  window.vi = {
+    fn: impl => {
+      /* mock.results guarda { type, value }, como no Vitest: type "return" ou "throw" */
+      const f = function (...a) {
+        f.mock.calls.push(a);
+        let r;
+        try { r = f._impl ? f._impl.apply(this, a) : undefined; } catch (e) { f.mock.results.push({ type: "throw", value: e }); throw e; }
+        f.mock.results.push({ type: "return", value: r });
+        return r;
+      };
+      f._mock = true;
+      f._impl = impl;
+      f.mock = { calls: [], results: [] };
+      f.mockImplementation = i => { f._impl = i; return f; };
+      f.mockReturnValue = v => { f._impl = () => v; return f; };
+      f.mockResolvedValue = v => { f._impl = () => Promise.resolve(v); return f; };
+      f.mockRejectedValue = v => { f._impl = () => Promise.reject(v); return f; };
+      f.mockClear = () => { f.mock.calls = []; f.mock.results = []; return f; };
+      return f;
+    },
+    spyOn: (obj, k) => {
+      const orig = obj[k];
+      const f = window.vi.fn((...a) => orig.apply(obj, a));
+      f.mockRestore = () => { obj[k] = orig; };
+      obj[k] = f;
+      return f;
+    },
   };
   window.__esperar = async () => {
     await new Promise(r => setTimeout(r, 0));
     while (rodando) await rodando;
     return resultados;
   };
+  /* roda o código de testes do aluno de novo, trocando funções globais (ex.: por versões com bug) */
   window.__reexecutar = async (codigo, troca) => {
     await window.__esperar();
     const guardados = {};
     for (const k in troca) { guardados[k] = window[k]; window[k] = troca[k]; }
-    const salvo = resultados;
-    resultados = []; silencioso = true; fila.length = 0;
+    const salvo = { resultados, raiz };
+    resultados = []; raiz = atual = { antes: [], depois: [], pai: null }; silencioso = true; fila.length = 0;
     try { new Function(codigo)(); } catch (e) { resultados.push({ nome: "(código)", ok: false, erro: String(e) }); }
     await window.__esperar();
     const r = resultados;
-    resultados = salvo; silencioso = false;
+    resultados = salvo.resultados; raiz = atual = salvo.raiz; silencioso = false;
     for (const k in troca) window[k] = guardados[k];
     return r;
   };

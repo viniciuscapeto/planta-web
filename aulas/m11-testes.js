@@ -175,7 +175,8 @@ function MINI_TL() {
     checkbox: 'input[type="checkbox"], [role="checkbox"]',
     link: 'a[href], [role="link"]',
   };
-  const casa = (txt, alvo) => alvo == null || (alvo instanceof RegExp ? alvo.test(txt) : txt.toLowerCase() === String(alvo).toLowerCase());
+  /* como a Testing Library: texto exato, diferenciando maiúsculas (dev/vitest-real/conferir.mjs compara com a de verdade) */
+  const casa = (txt, alvo) => alvo == null || (alvo instanceof RegExp ? alvo.test(txt) : txt === String(alvo));
   const tl = {
     nomeAcessivel,
     queryAllByRole: (papel, op) => [...document.querySelectorAll(PAPEIS[papel] || '[role="' + papel + '"]')].filter(e => casa(nomeAcessivel(e), (op || {}).name)),
@@ -227,9 +228,11 @@ function MINI_PW() {
   const folhas = () => [...document.body.querySelectorAll("*")].filter(e => !["SCRIPT", "STYLE"].includes(e.tagName) && limpa(e.textContent) && ![...e.children].some(f => limpa(f.textContent)));
   const page = {
     async goto() { window.montarApp(); await dorme(0); },
-    getByRole: (papel, op) => locator(() => tl.queryAllByRole(papel, op), "getByRole(" + JSON.stringify(papel) + (op ? ", " + JSON.stringify(op) : "") + ")"),
-    getByLabel: txt => locator(() => [...document.querySelectorAll("input, textarea, select")].filter(e => (e.labels && e.labels.length || e.getAttribute("aria-label")) && casaTexto(tl.nomeAcessivel(e), txt, true)), "getByLabel(" + JSON.stringify(txt) + ")"),
-    getByText: txt => locator(() => folhas().filter(e => casaTexto(limpa(e.textContent), txt)), "getByText(" + JSON.stringify(txt) + ")"),
+    /* como o Playwright: o texto (name, label, text) casa sem diferenciar maiúsculas e pode ser só um pedaço;
+       com { exact: true }, tem de ser igual (dev/playwright-real/conferir.mjs compara com o de verdade) */
+    getByRole: (papel, op) => locator(() => tl.queryAllByRole(papel).filter(e => !op || op.name == null || casaTexto(tl.nomeAcessivel(e), op.name, !!op.exact)), "getByRole(" + JSON.stringify(papel) + (op ? ", " + JSON.stringify(op) : "") + ")"),
+    getByLabel: (txt, op) => locator(() => [...document.querySelectorAll("input, textarea, select")].filter(e => (e.labels && e.labels.length || e.getAttribute("aria-label")) && casaTexto(tl.nomeAcessivel(e), txt, !!(op && op.exact))), "getByLabel(" + JSON.stringify(txt) + ")"),
+    getByText: (txt, op) => locator(() => folhas().filter(e => casaTexto(limpa(e.textContent), txt, !!(op && op.exact))), "getByText(" + JSON.stringify(txt) + ")"),
     locator: css => locator(() => [...document.querySelectorAll(css)], "locator(" + JSON.stringify(css) + ")"),
   };
   /* expect(locator) é assíncrono e tenta de novo até o limite; expect(valor) continua o do Vitest */
@@ -243,7 +246,7 @@ function MINI_PW() {
     return {
       toBeVisible: () => confere(() => loc._achar().some(visivel), loc._descr + " deveria estar visível"),
       toHaveText: e => confere(() => { const x = textos(); return x.length === 1 && casaTexto(x[0], e, true); }, loc._descr + " deveria ter o texto " + JSON.stringify(String(e)) + "; tem " + JSON.stringify(textos())),
-      toContainText: e => confere(() => textos().some(x => casaTexto(x, e)), loc._descr + " deveria conter " + JSON.stringify(String(e)) + "; tem " + JSON.stringify(textos())),
+      toContainText: e => confere(() => textos().some(x => e instanceof RegExp ? e.test(x) : x.includes(String(e))), loc._descr + " deveria conter " + JSON.stringify(String(e)) + "; tem " + JSON.stringify(textos())),
       toHaveCount: n => confere(() => loc._achar().length === n, loc._descr + " deveria achar " + n + " elemento(s); achou " + loc._achar().length),
       toHaveValue: v => confere(() => { const a = loc._achar(); return a.length === 1 && a[0].value === String(v); }, loc._descr + " deveria ter o valor " + JSON.stringify(String(v))),
     };
@@ -1220,6 +1223,8 @@ test("registra uma sessão de estudo", async ({ page }) => {
 ~~~
 
 Repare como a API se parece com a da Testing Library: ‹getByRole›, ‹getByLabel›, ‹getByText›. São os **locators** recomendados, pelo mesmo motivo: encontram elementos como o usuário encontra. Seletores CSS (‹page.locator(".btn-primary")›) existem, mas quebram com qualquer mudança visual.
+
+>! Parecida, mas não igual: no Playwright, ‹{ name: "registrar" }› acha o botão "Registrar sessão" (ele **ignora maiúsculas e aceita um pedaço** do texto; para exigir o texto inteiro, use ‹{ name: "Registrar", exact: true }›). Na Testing Library é o contrário: ‹getByRole("button", { name: "registrar" })› só acha um botão chamado exatamente "registrar", com as mesmas maiúsculas. E o ‹toContainText› do Playwright diferencia maiúsculas. Os labs seguem as duas regras, conferidas contra as ferramentas de verdade.
 
 ## Como o Playwright "enxerga" a página
 

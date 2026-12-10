@@ -44,8 +44,25 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - name: Solução passa no app certo e no visual mudado, falha nos 2 bugs; o código inicial quebra no visual
+      - name: O que o lab promete, e o mini-Playwright (jsdom) igual ao real, teste por teste
+        run: node conferir.mjs
+
+  vitest-real:
+    # os labs testes-1, 2, 4 e 6 usam um mini-Vitest, e o testes-3 uma mini-Testing Library; aqui o mesmo código
+    # roda no Vitest e na @testing-library/react de verdade, e o resultado de cada teste tem de ser igual
+    name: Labs de teste com o Vitest e a Testing Library de verdade
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dev/vitest-real
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - name: Mini-Vitest e mini-Testing Library iguais aos de verdade, teste por teste
         run: node conferir.mjs

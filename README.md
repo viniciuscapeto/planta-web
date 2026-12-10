@@ -68,7 +68,9 @@ node dev/total.mjs                  # atualiza total.json; rode depois de mudar 
 
 Para cada lab, `validar.mjs` confere que a **solução passa** em todos os testes e que o **código inicial não passa**.
 
-O lab de Playwright (testes-5) roda num mini-Playwright dentro da página. Para provar que ele se comporta como o de verdade, `dev/playwright-real/conferir.mjs` roda os mesmos testes no `@playwright/test`: `npm install` nessa pasta, depois `node conferir.mjs` (com `PW_CHANNEL=chrome`, usa o Chrome do PC). O CI roda isso no job `playwright-real`.
+O lab de Playwright (testes-5) roda num mini-Playwright dentro da página. Para provar que ele se comporta como o de verdade, `dev/playwright-real/conferir.mjs` roda os mesmos testes no `@playwright/test` e no mini-Playwright (no jsdom) e compara o resultado de cada teste, com a solução, o código inicial e códigos extras (maiúsculas, pedaços de texto, `exact`, `toContainText`, `toHaveText` e o modo estrito), nas 4 versões do app: `npm install` nessa pasta, depois `node conferir.mjs` (com `PW_CHANNEL=chrome`, usa o Chrome do PC). O CI roda isso no job `playwright-real`.
+
+Os outros labs de teste rodam num mini-Vitest (testes-1, 2, 4 e 6) e numa mini-Testing Library (testes-3). `dev/vitest-real/conferir.mjs` roda o mesmo código no Vitest e na `@testing-library/react` de verdade (jsdom) e compara teste por teste, contra a função certa e contra cada versão com bug que o verificador do lab usa, inclusive erros clássicos de aluno: `npm install` nessa pasta, depois `node conferir.mjs`. O CI roda isso no job `vitest-real`. Regra que os dois conferidores protegem: na Testing Library, o `name` é exato e diferencia maiúsculas; no Playwright, ignora maiúsculas e aceita um pedaço do texto (a não ser com `exact: true`).
 
 ## Adicionar ou alterar aulas
 

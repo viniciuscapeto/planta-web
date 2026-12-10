@@ -4,6 +4,7 @@
   "description": "Roda os testes do lab testes-5 com o Playwright de verdade (dev/playwright-real/conferir.mjs)",
   "type": "module",
   "devDependencies": {
-    "@playwright/test": "1.65.2"
+    "@playwright/test": "1.65.2",
+    "jsdom": "31.1.0"
   }
 }

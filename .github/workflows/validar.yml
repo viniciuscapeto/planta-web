@@ -32,3 +32,20 @@ jobs:
           git -C "$F" -c user.name=ci -c user.email=ci@exemplo.com commit -qm fixture
           git -C "$F" remote add origin https://github.com/exemplo/diario-estudos.git
           node ferramentas/conferir-next.mjs --pasta "$F" --tudo
+
+  playwright-real:
+    # o lab testes-5 usa um mini-Playwright no navegador; aqui os mesmos testes rodam no @playwright/test de verdade
+    name: Lab testes-5 com o Playwright de verdade
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dev/playwright-real
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Solução passa no app certo e no visual mudado, falha nos 2 bugs; o código inicial quebra no visual
+        run: node conferir.mjs

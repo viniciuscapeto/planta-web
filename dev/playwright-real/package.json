@@ -1,0 +1,9 @@
+{
+  "name": "playwright-real",
+  "private": true,
+  "description": "Roda os testes do lab testes-5 com o Playwright de verdade (dev/playwright-real/conferir.mjs)",
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

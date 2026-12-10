@@ -68,6 +68,8 @@ node dev/total.mjs                  # atualiza total.json; rode depois de mudar 
 
 Para cada lab, `validar.mjs` confere que a **solução passa** em todos os testes e que o **código inicial não passa**.
 
+O lab de Playwright (testes-5) roda num mini-Playwright dentro da página. Para provar que ele se comporta como o de verdade, `dev/playwright-real/conferir.mjs` roda os mesmos testes no `@playwright/test`: `npm install` nessa pasta, depois `node conferir.mjs` (com `PW_CHANNEL=chrome`, usa o Chrome do PC). O CI roda isso no job `playwright-real`.
+
 ## Adicionar ou alterar aulas
 
 1. Siga o `dev/FORMATO.md`.

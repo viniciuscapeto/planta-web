@@ -247,9 +247,9 @@ PW.Editor = Editor;
 
 /* ---------- carregadores (CDN) ---------- */
 const CDN = {
-  babel: "https://cdn.jsdelivr.net/npm/@babel/standalone@7.27.0/babel.min.js",
-  react: "https://cdn.jsdelivr.net/npm/react@19.1.0/+esm",
-  reactDom: "https://cdn.jsdelivr.net/npm/react-dom@19.1.0/client/+esm",
+  babel: "https://cdn.jsdelivr.net/npm/@babel/standalone@7.29.18/babel.min.js",
+  react: "https://cdn.jsdelivr.net/npm/react@19.3.1/+esm",
+  reactDom: "https://cdn.jsdelivr.net/npm/react-dom@19.3.1/client/+esm",
   pglite: "https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.2.17/dist/index.js",
 };
 PW.CDN = CDN;
@@ -301,9 +301,9 @@ PW.carregarTS = carregarTS;
 /* tipos do React (@types/react + csstype), para checar labs em .tsx. Só são baixados quando um lab .tsx roda.
    Ficam num node_modules em memória: o import "react" (e o "react/jsx-runtime" do JSX) resolve para eles. */
 const TIPOS_REACT = {
-  "/node_modules/@types/react/index.d.ts": "https://cdn.jsdelivr.net/npm/@types/react@19.1.17/index.d.ts",
-  "/node_modules/@types/react/global.d.ts": "https://cdn.jsdelivr.net/npm/@types/react@19.1.17/global.d.ts",
-  "/node_modules/@types/react/jsx-runtime.d.ts": "https://cdn.jsdelivr.net/npm/@types/react@19.1.17/jsx-runtime.d.ts",
+  "/node_modules/@types/react/index.d.ts": "https://cdn.jsdelivr.net/npm/@types/react@19.3.3/index.d.ts",
+  "/node_modules/@types/react/global.d.ts": "https://cdn.jsdelivr.net/npm/@types/react@19.3.3/global.d.ts",
+  "/node_modules/@types/react/jsx-runtime.d.ts": "https://cdn.jsdelivr.net/npm/@types/react@19.3.3/jsx-runtime.d.ts",
   "/node_modules/csstype/index.d.ts": "https://cdn.jsdelivr.net/npm/csstype@3.2.4/index.d.ts",
 };
 let tiposReactP = null;

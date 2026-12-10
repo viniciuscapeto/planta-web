@@ -44,7 +44,7 @@ Os labs rodam o código do aluno num **iframe sandbox** com origem opaca: dentro
 | `web` | HTML, CSS e JS. Tailwind 4 disponível via `@tailwindcss/browser` |
 | `js` | JavaScript puro, com saída de console |
 | `ts` | TypeScript. O Babel remove os tipos para rodar, e o compilador TypeScript (strict, carregado do jsdelivr) checa os tipos na página. Labs ts podem ter itens `tipos` |
-| `react` | React 19 via jsdelivr (`+esm`) e JSX pelo Babel standalone. O componente vem de `export default` |
+| `react` | React 19.3.1 via jsdelivr (`+esm`; o import map aponta para a mesma versão que o `react-dom` importa, então há um React só) e JSX pelo Babel standalone 7.29. O componente vem de `export default`. O `dev/vitest-real` falha se a versão dele ficar diferente da dos labs |
 | `sql` | Postgres de verdade no navegador (PGlite) |
 
 Cada lab tem **testes** em JavaScript. Um teste devolve `true` quando passa, ou uma string com a mensagem de erro. O objeto auxiliar `t` dá acesso a `$`, `$$`, `text`, `css`, `click`, `type`, `submit`, `wait`, `until`, `logs`, `has`, `erros`, `db` e `src`, entre outros.

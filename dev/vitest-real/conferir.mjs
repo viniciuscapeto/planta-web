@@ -23,6 +23,16 @@ const aulas = janela.MODULOS.flatMap(m => m.aulas);
 const lab = id => aulas.find(a => a.id === id).lab;
 const RUNNER = lab("testes-6").setup;   // o testes-6 usa só o executor; os outros labs são executor + o que vem depois
 if (!RUNNER.startsWith("(function MINI_VITEST")) { console.error("O setup do testes-6 não é o mini-Vitest puro."); process.exit(2); }
+// a prova vale para o React que os labs usam: o do js/lab.js (jsdelivr) tem de ser o mesmo deste package.json
+{
+  const lab = readFileSync(join(raiz, "js/lab.js"), "utf8");
+  const noLab = { react: lab.match(/npm\/react@([\d.]+)\/\+esm/)?.[1], "react-dom": lab.match(/npm\/react-dom@([\d.]+)\/client/)?.[1] };
+  for (const [p, v] of Object.entries(noLab)) {
+    const prova = JSON.parse(readFileSync(join(aqui, "node_modules", p, "package.json"), "utf8")).version;
+    if (v !== prova) { console.error(`O js/lab.js usa ${p}@${v}, e esta prova usa ${p}@${prova}: deixe os dois iguais.`); anota("Versão do React", `${p}: lab ${v}, prova ${prova}`); process.exit(1); }
+  }
+  console.log(`React dos labs (js/lab.js) e desta prova: ${noLab.react}`);
+}
 // o lab projeto-8 (aulas/m13-projeto.js) tem uma cópia do mini-Vitest (cada módulo é carregado sozinho): tem de ser igual
 const funcao = arq => { const t = readFileSync(join(raiz, arq), "utf8").replace(/\r\n/g, "\n"); const i = t.indexOf("function MINI_VITEST() {"); return i < 0 ? null : t.slice(i, t.indexOf("\nconst RUNNER = ", i)).trimEnd(); };
 if (funcao("aulas/m13-projeto.js") !== funcao("aulas/m11-testes.js")) {
